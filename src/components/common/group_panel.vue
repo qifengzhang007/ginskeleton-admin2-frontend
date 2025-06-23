@@ -1,5 +1,5 @@
 <template>
-  <div class="group-panel-area">
+  <div class="group-panel-area" v-show="panelIsShow">
     <div class="group-panel-head" @click="panelIsOpen=!panelIsOpen">
       <span class="group-icon">
         <template v-if="panelIsOpen">
@@ -31,16 +31,23 @@ export default {
       type: String,
       default: "基本分组"
     },
-    collapse: {
+    // 分组是否展开，默认展开
+    groupIsOpen: {
+      type: Boolean,
+      default: true
+    },
+    //整个 分组是否显示，默认显示
+    groupIsShow: {
       type: Boolean,
       default: true
     }
   },
   setup(props, context) {
 
-    const {title, collapse} = toRefs(props)
+    const {title, groupIsOpen} = toRefs(props)
     const stateData = reactive({
-      panelIsOpen: collapse.value,  // 分组面板的图标默认是否打开
+      panelIsOpen: groupIsOpen.value,  // 分组面板的图标默认是否打开
+      panelIsShow:groupIsShow.value
     })
 
     return {
