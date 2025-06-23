@@ -95,6 +95,7 @@
 
 <script>
 import {reactive, toRefs, watch} from "vue";
+import {debounce} from 'lodash-es'; // 对象变化监听防抖
 import commonFunc from '@/libs/common_func'
 import SeekbarForDrawer from '@/components/common/seekbar_for_drawer.vue'
 import ChildrenTable from '@/components/common/children_table.vue'
@@ -263,15 +264,20 @@ export default {
       }
     })
 
+    // 防抖函数 ，一次性处理 200ms 内的多次变化
+    const fDebounce=debounce((newCurdFormData)=>{
+      stateData.childrenTable.action = newCurdFormData.action
+      if ((newCurdFormData.action === 'update' || newCurdFormData.action === 'insert_by_copy')) {
+        stateData.childrenTable.allRows = newCurdFormData.button_list
+      }
+    },200)
+
     // 监听表单属性变量变化，修改界面如果子表有数据，需要填充子表
-    watch(() => propCreateEdit.value.curdFormData, (pNewCurdFormData, oldCurdFormData) => {
-      // 如果监听的是大对象，启动防抖函数处理，避免对象成员频繁变化时，多次触发事件
-      commonFunc.fDebounce(pNewCurdFormData, (newCurdFormData) => {
-        stateData.childrenTable.action = newCurdFormData.action
-        if ((newCurdFormData.action === 'update' || newCurdFormData.action === 'insert_by_copy')) {
-          stateData.childrenTable.allRows = newCurdFormData.button_list
-        }
-      })
+    watch(() => propCreateEdit.value.curdFormData, (newCurdFormData, oldCurdFormData) => {
+      // 如果不使用防抖函数处理，由于watch函数监听的是一个对象，对象成员变化时，会多次触发事件
+      // console.log("newCurdFormData:", newCurdFormData)
+      // 使用防抖函数以后，会在200ms内将多次事件合并为一次处理即可
+      fDebounce(newCurdFormData)
 
     }, {deep: true, immediate: true})
 

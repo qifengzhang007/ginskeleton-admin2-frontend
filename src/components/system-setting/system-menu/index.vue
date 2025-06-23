@@ -265,7 +265,6 @@ export default {
           break;
         case 'update':
         case "insert_by_copy":
-          console.log("action:" + action)
           let selectedRows = stateData.tableRef.getSelectionRows()
           if (commonFunc.Curd.EditCheck(selectedRows.length === 1, 2000, '请选中一条数据为模板进行新增操作')) {
             stateData.curdCreateEdit.curdFormData = Object.assign({}, selectedRows[0])
