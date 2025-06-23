@@ -1,5 +1,5 @@
 <template>
-  <el-dialog v-model="propDelete.isShow" :title="propDelete.actionName" width="420px" draggable top="35vh" @close="fClose">
+  <el-dialog v-model="propDelete.isShow" :title="propDelete.actionName" width="450px" draggable top="50vh" @close="fClose">
     <template #header>
       <div>
         <el-icon>
@@ -9,7 +9,7 @@
       </div>
     </template>
     <div class="dialog-content">
-      <span style="{font-size: 13px}">	 本次将删除 <span class="high-light">{{ propDelete.delCounts }} </span> 条数据, 确认删除吗 ？</span>
+      <span style="font-size: 13px">	 本次将删除 <span class="high-light">{{ propDelete.delCounts }} </span> 条数据, 确认删除吗 ？</span>
       <br/> <br/>
       <template v-if="propDelete.serverResCode===400">
         删除结果：<span class="high-light">失败 , {{ propDelete.serverResMsg }}</span>
@@ -49,11 +49,11 @@ export default {
     }
 
     watch(() => propDelete.value.serverResCode, (newVal, oldVal) => {
-      if (newVal === 200) {
-        propDelete.value.isShow = false
-        commonFunc.Curd.SuccessTips("删除成功!")
-      }
-    },
+          if (newVal === 200) {
+            propDelete.value.isShow = false
+            commonFunc.Curd.SuccessTips("删除成功!")
+          }
+        },
     )
     // 对话框关闭时所有的变量恢复为默认值
     const fClose = () => {
@@ -79,9 +79,11 @@ export default {
 }
 
 .dialog-content {
-  display: block;
-  vertical-align: middle;
-  min-height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: left;
+  min-height: 80px;
+  text-align: center;
 }
 
 .dialog-footer {
