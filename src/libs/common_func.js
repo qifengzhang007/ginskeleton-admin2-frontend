@@ -2,6 +2,7 @@
 这里主要封装一些业务使用的公共函数
  */
 import config from '@/config/index'
+import {debounce} from 'lodash-es'; // 对象变化监听防抖
 
 export default {
     name: 'commonFunc',
@@ -332,6 +333,16 @@ export default {
         // 格式化为yyyy-mm-dd H:i:s格式
         return date.toLocaleString('zh-CN', options).replace(/\//g, '-');
     },
-
+    /*
+    * 对象防抖函数： 一个大对象修改属性后，对于watch函数的深度监听模式来说，会触发多次监听事件，使用该函数可以减少监听函数的触发次数
+    * @obj 监听的对象
+    * @fnCallBack 监听函数
+    * @delay 延迟时间，默认 250 ms
+    * */
+    fDebounce (relaObj,fnCallBack,delay = 250){
+        return debounce(() => {
+            fnCallBack(relaObj);
+        }, delay);
+    }
 
 }

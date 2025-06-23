@@ -54,7 +54,7 @@
           <el-row justify="space-between">
             <el-col :span="11">
               <el-form-item label="排序" prop="sort">
-                <el-input-number   controls-position="right"  clearable v-model.number="propCreateEdit.curdFormData.sort" placeholder="设置菜单的展示顺序,系统会降序展示"/>
+                <el-input-number controls-position="right" clearable v-model.number="propCreateEdit.curdFormData.sort" placeholder="设置菜单的展示顺序,系统会降序展示"/>
               </el-form-item>
             </el-col>
             <el-col :span="11">
@@ -264,11 +264,15 @@ export default {
     })
 
     // 监听表单属性变量变化，修改界面如果子表有数据，需要填充子表
-    watch(() => propCreateEdit.value.curdFormData, (newCurdFormData, oldCurdFormData) => {
-      stateData.childrenTable.action = newCurdFormData.action
-      if ((newCurdFormData.action === 'update' || newCurdFormData.action === 'insert_by_copy')) {
-        stateData.childrenTable.allRows = newCurdFormData.button_list
-      }
+    watch(() => propCreateEdit.value.curdFormData, (pNewCurdFormData, oldCurdFormData) => {
+      // 如果监听的是大对象，启动防抖函数处理，避免对象成员频繁变化时，多次触发事件
+      commonFunc.fDebounce(pNewCurdFormData, (newCurdFormData) => {
+        stateData.childrenTable.action = newCurdFormData.action
+        if ((newCurdFormData.action === 'update' || newCurdFormData.action === 'insert_by_copy')) {
+          stateData.childrenTable.allRows = newCurdFormData.button_list
+        }
+      })
+
     }, {deep: true, immediate: true})
 
 
