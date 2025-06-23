@@ -47,7 +47,7 @@ export default {
     const {title, groupIsOpen} = toRefs(props)
     const stateData = reactive({
       panelIsOpen: groupIsOpen.value,  // 分组面板的图标默认是否打开
-      panelIsShow:groupIsShow.value
+      panelIsShow: groupIsShow.value
     })
 
     return {
@@ -61,10 +61,10 @@ export default {
 <style scoped>
 
 .group-panel-head {
-  display: block;
+  display: flex;
   height: 26px;
   line-height: 26px;
-  vertical-align: middle;
+  align-items: center;
   margin-bottom: 8px;
 }
 
