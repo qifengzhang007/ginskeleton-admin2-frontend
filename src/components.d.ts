@@ -90,5 +90,6 @@ declare module 'vue' {
     SystemSettingUser: typeof import('./components/system-setting/user/index.vue')['default']
     SystemSettingUserCreate_edit: typeof import('./components/system-setting/user/create_edit.vue')['default']
     SystemSettingUserProfile: typeof import('./components/system-setting/user/profile.vue')['default']
+    Wf: typeof import('./components/wf/index.vue')['default']
   }
 }

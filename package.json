@@ -9,6 +9,8 @@
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.1",
+    "@logicflow/core": "^2.0.16",
+    "@logicflow/extension": "^2.0.21",
     "axios": "^1.9.0",
     "default-passive-events": "^4.0.0",
     "element-plus": "^2.9.11",
