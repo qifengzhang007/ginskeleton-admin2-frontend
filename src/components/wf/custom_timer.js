@@ -52,7 +52,7 @@ class CustomCircleModel extends CircleNodeModel {
         super(data, graphModel);
 
         // 半径：控制圆形大小
-        this.r = 40;
+        this.r = 35;
     }
 }
 
