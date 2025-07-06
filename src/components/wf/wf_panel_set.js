@@ -16,7 +16,8 @@ export default {
                 type: 'custom-start',
                 text: '开始',
                 label: '开始节点',
-                icon: panelStartIcon
+                icon: panelStartIcon,
+                style: 'iconStyle'
             },
             {
                 type: 'custom-approve',

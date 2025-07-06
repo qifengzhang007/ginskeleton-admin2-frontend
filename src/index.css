@@ -242,3 +242,9 @@ div.el-drawer div.el-drawer__body {
 input.el-input__inner{
     text-align: left !important;
 }
+
+/* 工作流拖拽面板样式*/
+.lf-dnd-item:not(:last-child) {
+    margin-bottom: 10px !important;
+    border-bottom: dashed 1px rgb(130, 130, 130) !important;
+}

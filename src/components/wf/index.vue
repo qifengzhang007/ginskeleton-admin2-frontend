@@ -123,12 +123,6 @@ export default {
   height: calc(100% - 10px);
 }
 
-.small-icon {
-  width: 20px;
-  height: 20px;
-  border: 1px red solid;
-}
-
 .panel-start-icon .lf-dnd-shape {
   width: 20px; /* 设置图标宽度 */
   height: 20px; /* 设置图标高度 */
