@@ -85,6 +85,7 @@ export default {
         grid: true,
         plugins: [Control, Menu, DndPanel, ProximityConnect],
         themeMode: 'radius', // 设置圆角主题
+        adjustEdgeStartAndEnd: true,    // 开启边自动调整
       })
 
       // 注册自定义组件
