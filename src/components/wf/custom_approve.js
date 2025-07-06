@@ -1,0 +1,64 @@
+// 修改导入方式，使用命名导入
+import {RectNode, RectNodeModel, h} from "@logicflow/core";
+import userIcon from '@/assets/wf-icon/user.png' 
+
+class CustomRectView extends RectNode {
+    // 自定义图标形状，将图标放置在矩形左上角
+    getIconShape() {
+        const {model} = this.props;
+        const {x, y, width, height} = model;
+        const iconSize = 25; // 图标大小
+
+        return h('image', {
+            x: x - width / 2+5, // 矩形左上角 x 坐标
+            y: y - height / 2+5, // 矩形左上角 y 坐标
+            width: iconSize,
+            height: iconSize,
+            href: userIcon,
+            // 添加 crossOrigin 属性，避免跨域问题
+            crossOrigin: 'anonymous'
+        });
+    }
+
+    // 自定义节点外观
+    getShape() {
+        const {model} = this.props;
+        const {x, y, width, height} = model;
+        const style = model.getNodeStyle();
+        return h('g', {}, [
+            h('rect', {
+                ...style,
+                x: x - width / 2,
+                y: y - height / 2,
+                width,
+                height
+            }),
+            this.getIconShape()
+        ]);
+    }
+}
+
+class CustomRectModel extends RectNodeModel {
+    constructor(data, graphModel) {
+        // 确保 data.text 存在，若不存在则设为空字符串
+        const textValue = typeof data.text === 'object' ? data.text.value : data.text || '';
+        data.text = {
+            // 自定义文本坐标：向下移动 40px
+            value: textValue,
+            x: data.x,
+            y: data.y
+        };
+        // 只传递 data 参数
+        super(data, graphModel);
+
+        // 宽度和高度：控制矩形大小
+        this.width = 120;
+        this.height = 80;
+    }
+}
+
+export default {
+    type: 'custom-approve',
+    view: CustomRectView,
+    model: CustomRectModel,
+};
