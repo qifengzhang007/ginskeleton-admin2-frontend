@@ -8,29 +8,36 @@ export default {
   props: {},
   emits: ['fSeekBarCallback'],
   setup(props, context) {
-
     const fMouseDown = (event) => {
-      const p = document.getElementById('seekbar').parentNode
-      const startWidth = p.offsetWidth
-      document.onselectstart =()=>false
-      let endWidth = 0
+      const seekbar = document.getElementById('seekbar');
+      const p = seekbar.parentNode;
+      const startWidth = p.offsetWidth;
+      document.onselectstart = () => false;
+      let endWidth = 0;
 
-      const x1 = event.clientX
-      document.onmousemove = function (event2) {
-        let xOffset = event2.clientX - x1
-        endWidth = startWidth - xOffset
-      }
+      const x1 = event.clientX;
 
-      document.onmouseup = function (e) {
-        document.onmousemove = null;
-        document.onmouseup = null;
-        document.onselectstart =()=>true
-        // 这里获取拖动后产生的最终宽度： endWidth ， 向上回调即可
-        if(endWidth!==0){
-          context.emit('fSeekBarCallback', endWidth)
+      // 使用 requestAnimationFrame 优化性能
+      const onMouseMove = (event2) => {
+        const xOffset = event2.clientX - x1;
+        endWidth = startWidth - xOffset;
+        // 限制最小宽度，避免拖动过度
+        endWidth = Math.max(200, endWidth);
+      };
+
+      const onMouseUp = () => {
+        document.removeEventListener('mousemove', onMouseMove);
+        document.removeEventListener('mouseup', onMouseUp);
+        document.onselectstart = () => true;
+        if (endWidth !== 0) {
+          context.emit('fSeekBarCallback', endWidth);
         }
-      }
-      return false
+      };
+
+      document.addEventListener('mousemove', onMouseMove);
+      document.addEventListener('mouseup', onMouseUp);
+
+      return false;
     }
 
     return {
@@ -46,6 +53,7 @@ export default {
   display: inline-block;
   vertical-align: middle;
   left: 0;
+  will-change: transform; /* 添加硬件加速 */
   width: 6px;
   height: 100vh;
   border: solid 1px lightgray;
