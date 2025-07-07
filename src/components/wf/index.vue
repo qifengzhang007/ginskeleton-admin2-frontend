@@ -86,6 +86,21 @@ export default {
         plugins: [Control, Menu, DndPanel, ProximityConnect],
         themeMode: 'radius', // 设置圆角主题
         adjustEdgeStartAndEnd: true,    // 开启边自动调整
+        keyboard: {
+          enabled: true,
+          shortcuts: [
+            {
+              // 增加 delete键 删除功能
+              keys: ["delete"],
+              callback: () => {
+                const elements = wf.getSelectElements(true);
+                wf.clearSelectElements();
+                elements.edges.forEach((edge) => wf.deleteEdge(edge.id));
+                elements.nodes.forEach((node) => wf.deleteNode(node.id));
+              },
+            },
+          ],
+        },
       })
 
       // 注册自定义组件
