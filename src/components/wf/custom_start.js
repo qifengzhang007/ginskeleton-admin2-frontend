@@ -53,6 +53,16 @@ class CustomCircleModel extends CircleNodeModel {
 
         // 半径：控制圆形大小
         this.r = 30;
+        // 添加校验规则：开始节点只能作为源节点连接其他节点
+        const noIncomingEdges = {
+            message: '开始节点不能被其他节点连接',
+            validate: (sourceNode, targetNode) => {
+                // 当作为目标节点时返回false，禁止连接
+                return targetNode.id !== this.id;
+            }
+        };
+        // 开始节点不能被其他节点连接
+        this.targetRules.push(noIncomingEdges);
     }
 }
 
