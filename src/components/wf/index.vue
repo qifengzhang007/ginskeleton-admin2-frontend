@@ -7,17 +7,20 @@
 import {reactive, toRefs, onMounted, useTemplateRef} from 'vue'
 // 修改导入方式，使用命名导入
 import LogicFlow from "@logicflow/core";
-import {Control, Menu, DndPanel, ProximityConnect} from '@logicflow/extension'
-import '@logicflow/core/dist/index.css';
-import '@logicflow/extension/lib/style/index.css'
+import {Control, Menu, DndPanel, ProximityConnect,SelectionSelect  } from '@logicflow/extension'
 import CustomStart from './custom_start.js'
 import CustomStop from './custom_stop.js'
 import CustomApprove from './custom_approve.js'
-import CustomDiverge  from './custom_diverge.js'
-import CustomMerge  from './custom_merge.js'
-import  wfPanel  from  './wf_panel_set.js'
+import CustomDiverge from './custom_diverge.js'
+import CustomMerge from './custom_merge.js'
+import wfPanel from './wf_panel_set.js'
 import CustomText from './custom_text.js'
 import CustomTimer from './custom_timer.js'
+
+import '@logicflow/core/dist/index.css';
+import '@logicflow/extension/lib/style/index.css'
+import '@logicflow/core/es/index.css';
+import '@logicflow/extension/es/index.css';
 
 export default {
   name: "WF",
@@ -83,9 +86,15 @@ export default {
       const wf = new LogicFlow({
         container: wfContainer.value,
         grid: true,
-        plugins: [Control, Menu, DndPanel, ProximityConnect],
+        plugins: [Control, Menu, DndPanel, ProximityConnect,SelectionSelect ],
+        pluginsOptions: {
+          selectionSelect: {
+            exclusiveMode: false,
+          },
+        },
         themeMode: 'radius', // 设置圆角主题
-        adjustEdgeStartAndEnd: true,    // 开启边自动调整
+        // adjustEdgeStartAndEnd: true,    // 开启边自动调整
+        stopMoveGraph: true,  // 禁止移动画布
         keyboard: {
           enabled: true,
           shortcuts: [
@@ -102,6 +111,17 @@ export default {
           ],
         },
       })
+      // 设置为框选模式
+      wf.openSelectionSelect();
+      wf.extension.selectionSelect.setSelectionSense(false, false);
+
+      wf.openSelectionSelect({
+        multipleSelectKey: 'shift',
+        trigger: 'click',
+        // 解决被动事件监听器问题
+        isStopPropagation: false
+      });
+
 
       // 注册自定义组件
       wf.register(CustomStart)

@@ -6,7 +6,7 @@ import './index.css'
 import store from "./store/system-setting/index";
 import ElementPlus from 'element-plus'
 import zhCn from 'element-plus/es/locale/lang/zh-cn'
-import 'default-passive-events'
+// import 'default-passive-events'
 import { getElementLabelLine } from 'element-tree-line';
 import 'element-tree-line/dist/style.css';
 
