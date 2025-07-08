@@ -53,8 +53,8 @@ class CustomRectModel extends RectNodeModel {
             // 业务类型标识
             bizType: 'approve',
             // 当前审批人
-            approvers: [],
-            // 审批方式 (0=拒绝、1:=同意、2=会签、3=通知(告知)
+            approvers: ["123","456"],
+            // 审批方式 (0=拒绝、1:=同意、2=会签、3=通知(告知) 4 = 自动通过、5=等待审批
             approveType: 1,
             //  表单只读字段列表
             readonlyFields: [],

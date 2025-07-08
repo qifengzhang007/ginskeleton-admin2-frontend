@@ -48,6 +48,25 @@ class CustomCircleModel extends CircleNodeModel {
             x: data.x,
             y: data.y
         };
+        // 自定义业务需要的属性字段
+        data.properties = {
+            // 业务类型标识
+            bizType: 'timer',
+            // 当前审批人
+            approvers: [],
+            // 审批方式 (0=拒绝、1:=同意、2=会签、3=通知(告知) 4 = 自动通过 、5=等待审批(包括定时审批节点)
+            approveType: 5,
+            //  表单只读字段列表
+            readonlyFields: [],
+            //表单可编辑字段列表
+            editableFields: [],
+            //  表单隐藏字段列表
+            hiddenFields: [],
+            startAfterSecond:10,  //默认值 30 秒以后
+            startAtTime :'',  // 开始执行时间通过指定的多少秒后参数计算即可
+            // 自定义业务数据
+            ...data.properties // 保留外部传入的属性
+        };
         // 只传递 data 参数
         super(data, graphModel);
 

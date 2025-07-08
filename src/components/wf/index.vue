@@ -7,7 +7,7 @@
 import {reactive, toRefs, onMounted, useTemplateRef} from 'vue'
 // 修改导入方式，使用命名导入
 import LogicFlow from "@logicflow/core";
-import {Control, Menu, DndPanel, ProximityConnect,SelectionSelect  } from '@logicflow/extension'
+import {Control, Menu, DndPanel, ProximityConnect, SelectionSelect} from '@logicflow/extension'
 import CustomStart from './custom_start.js'
 import CustomStop from './custom_stop.js'
 import CustomApprove from './custom_approve.js'
@@ -85,8 +85,16 @@ export default {
 
       const wf = new LogicFlow({
         container: wfContainer.value,
-        grid: true,
-        plugins: [Control, Menu, DndPanel, ProximityConnect,SelectionSelect ],
+        grid: {
+          size: 12,
+          visible: true,
+          type: 'mesh',
+          config: {
+            color: '#dadfea',
+            thickness: 1,
+          },
+        },
+        plugins: [Control, Menu, DndPanel, ProximityConnect, SelectionSelect],
         pluginsOptions: {
           selectionSelect: {
             exclusiveMode: false,
@@ -111,17 +119,26 @@ export default {
           ],
         },
       })
+
       // 设置为框选模式
       wf.openSelectionSelect();
       wf.extension.selectionSelect.setSelectionSense(false, false);
 
-      wf.openSelectionSelect({
-        multipleSelectKey: 'shift',
-        trigger: 'click',
-        // 解决被动事件监听器问题
-        isStopPropagation: false
-      });
+      // 设置主题
+      wf.setTheme({
+        snapline: {
+          stroke: '#1b3459', // 对齐线颜色
+          strokeWidth: 1, // 对齐线宽度
+        },
+      })
 
+      wf.on('node:click,edge:click', (data) => {
+        // 根据节点类型，可以自定设置属性
+        // data.data.properties.startAtTime = '2025-07-08 00:00:00'
+        // data.data.properties.startAfterSecond = '3600'
+        console.log("节点/边线被单击事件：", data)
+
+      })
 
       // 注册自定义组件
       wf.register(CustomStart)
