@@ -7,7 +7,7 @@
 import {reactive, toRefs, onMounted, useTemplateRef} from 'vue'
 // 修改导入方式，使用命名导入
 import LogicFlow from "@logicflow/core";
-import {Control, Menu, DndPanel, ProximityConnect, SelectionSelect} from '@logicflow/extension'
+import {Control, Menu, DndPanel, ProximityConnect} from '@logicflow/extension'
 import CustomStart from './custom_start.js'
 import CustomStop from './custom_stop.js'
 import CustomApprove from './custom_approve.js'
@@ -94,15 +94,10 @@ export default {
             thickness: 1,
           },
         },
-        plugins: [Control, Menu, DndPanel, ProximityConnect, SelectionSelect],
-        pluginsOptions: {
-          selectionSelect: {
-            exclusiveMode: false,
-          },
-        },
+        plugins: [Control, Menu, DndPanel, ProximityConnect],
         themeMode: 'radius', // 设置圆角主题
         // adjustEdgeStartAndEnd: true,    // 开启边自动调整
-        stopMoveGraph: true,  // 禁止移动画布
+        // stopMoveGraph: true,  // 禁止移动画布
         keyboard: {
           enabled: true,
           shortcuts: [
@@ -121,8 +116,8 @@ export default {
       })
 
       // 设置为框选模式
-      wf.openSelectionSelect();
-      wf.extension.selectionSelect.setSelectionSense(false, false);
+      // wf.openSelectionSelect();
+      // wf.extension.selectionSelect.setSelectionSense(false, false);
 
       // 设置主题
       wf.setTheme({
