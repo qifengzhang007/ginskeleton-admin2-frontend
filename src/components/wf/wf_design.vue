@@ -1,9 +1,16 @@
 <template>
+  <Split :splitRatio="70">
+    <template #left>
+      <div ref="wf-container" id="wf-container"/>
+    </template>
 
-  <div ref="wf-container" id="wf-container"/>
-
+    <template #right>
+      <div> 右侧区域</div>
+    </template>
+  </Split>
 </template>
 <script>
+import Split from '@/components/common/split.vue'
 import {reactive, toRefs, onMounted, useTemplateRef} from 'vue'
 // 修改导入方式，使用命名导入
 import LogicFlow from "@logicflow/core";
@@ -24,6 +31,9 @@ import '@logicflow/extension/es/index.css';
 
 export default {
   name: "WfDesign",
+  components: {
+    Split,
+  },
   props: {
     propWf: {
       type: Object,

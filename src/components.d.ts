@@ -91,5 +91,6 @@ declare module 'vue' {
     SystemSettingUserCreate_edit: typeof import('./components/system-setting/user/create_edit.vue')['default']
     SystemSettingUserProfile: typeof import('./components/system-setting/user/profile.vue')['default']
     WfDesign: typeof import('./components/wf/wf_design.vue')['default']
+    WfWf_design: typeof import('./components/wf/wf_design.vue')['default']
   }
 }
