@@ -91,7 +91,5 @@ declare module 'vue' {
     SystemSettingUserCreate_edit: typeof import('./components/system-setting/user/create_edit.vue')['default']
     SystemSettingUserProfile: typeof import('./components/system-setting/user/profile.vue')['default']
     Wf: typeof import('./components/wf/index.vue')['default']
-    WfCustom_circle: typeof import('./components/wf/custom_circle.vue')['default']
-    WfCustomCircle: typeof import('./components/wf/custom-circle.vue')['default']
   }
 }

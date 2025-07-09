@@ -12,7 +12,6 @@
     "@logicflow/core": "^2.0.16",
     "@logicflow/extension": "^2.0.21",
     "axios": "^1.9.0",
-    "default-passive-events": "^4.0.0",
     "element-plus": "^2.9.11",
     "element-tree-line": "^0.2.1",
     "lodash-es": "^4.17.21",
@@ -21,23 +20,20 @@
     "qs": "^6.14.0",
     "screenfull": "^6.0.2",
     "unplugin-icons": "^22.1.0",
-    "vite": "npm:rolldown-vite@latest",
-    "vue": "^3.5.16",
+    "vue": "^3.5.17",
     "vue-router": "^4.5.1"
   },
   "devDependencies": {
     "@babel/cli": "^7.27.2",
     "@babel/core": "^7.27.4",
     "@babel/runtime": "^7.27.4",
-    "@vitejs/plugin-vue": "^5.2.4",
-    "@vue/compiler-sfc": "^3.5.16",
+    "@vue/compiler-sfc": "^3.5.17",
     "babel-plugin-import": "^1.13.8",
     "unplugin-auto-import": "^19.3.0",
     "unplugin-vue-components": "^28.7.0",
     "vite-plugin-imp": "^2.4.0",
-    "vite-plugin-inspect": "^11.1.0"
-  },
-  "resolutions": {
+    "vite-plugin-inspect": "^11.1.0",
+    "@vitejs/plugin-vue": "^6.0.0",
     "vite": "npm:rolldown-vite@latest"
   }
 }
