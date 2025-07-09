@@ -1,9 +1,9 @@
 <template>
-  <WF/>
+  <WfDesign/>
 </template>
 
 <script setup>
-import WF from '@/components/wf/index.vue'
+import WfDesign from '_c/wf/wf_design.vue'
 </script>
 
 <style scoped>

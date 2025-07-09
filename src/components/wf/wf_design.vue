@@ -23,7 +23,7 @@ import '@logicflow/core/es/index.css';
 import '@logicflow/extension/es/index.css';
 
 export default {
-  name: "WF",
+  name: "WfDesign",
   props: {
     propWf: {
       type: Object,
@@ -114,10 +114,6 @@ export default {
           ],
         },
       })
-
-      // 设置为框选模式
-      // wf.openSelectionSelect();
-      // wf.extension.selectionSelect.setSelectionSense(false, false);
 
       // 设置主题
       wf.setTheme({
