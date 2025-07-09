@@ -106,7 +106,7 @@ export default {
         },
         plugins: [Control, Menu, DndPanel, ProximityConnect],
         themeMode: 'radius', // 设置圆角主题
-        // adjustEdgeStartAndEnd: true,    // 开启边自动调整
+        snapToGrid:true,
         // stopMoveGraph: true,  // 禁止移动画布
         keyboard: {
           enabled: true,
