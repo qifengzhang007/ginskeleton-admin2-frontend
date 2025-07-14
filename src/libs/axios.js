@@ -56,7 +56,11 @@ class HttpRequest {
                         type: 'error',
                     })
                     setTimeout(() => {
-                        router.push({name: config.defaultRoute.notLoginDefaultRouterName})
+                        router.replace({name: config.defaultRoute.notLoginDefaultRouterName}).then(() => {
+                            // console.log('token过期页面跳转到登录页面');
+                        }).catch((err) => {
+                            console.error('token过期页面跳转到登录页面失败，请关注错误信息:', err);
+                        });
                     }, 1000);
                     break
                 case 405:
