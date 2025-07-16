@@ -8,11 +8,13 @@
       <div>
         <el-tabs v-model="activeTabName" class="demo-tabs" @tab-click="fTabClick">
           <el-tab-pane label="基本信息" name="first">
-            <WfDesignBaseInfoSet  @fWfDesignSaveCallback="fWfDesignSaveCallback"/>
+            <WfDesignBaseInfoSet @fWfDesignSaveCallback="fWfDesignSaveCallback"/>
           </el-tab-pane>
 
           <el-tab-pane label="表单控制" name="second">表单控制</el-tab-pane>
-          <el-tab-pane label="参与人" name="third">参与人</el-tab-pane>
+          <el-tab-pane label="参与人" name="third">
+            <WfDesignJoinUsersSet/>
+          </el-tab-pane>
           <el-tab-pane label="事件处理" name="fourth">事件处理</el-tab-pane>
         </el-tabs>
       </div>
@@ -42,7 +44,7 @@ import '@logicflow/extension/es/index.css';
 
 // 导入关联组件
 import WfDesignBaseInfoSet from './wf_design_base_info_set.vue'
-
+import WfDesignJoinUsersSet from './wf_design_join_users_set.vue'
 // 导入测试表单
 // import CreatedEdit  from '@/components/system-setting/button/create_edit.vue'
 
@@ -51,6 +53,7 @@ export default {
   components: {
     Split,
     WfDesignBaseInfoSet,
+    WfDesignJoinUsersSet,
     // CreatedEdit
   },
   props: {
@@ -126,8 +129,8 @@ export default {
       console.log("tab被点击事件：", tab, event)
     }
     // 保存工作流数据
-    const fWfDesignSaveCallback=()=>{
-      console.log("工作流设计主界面 - 保存工作流数据",stateData.wfBaseInfoSet)
+    const fWfDesignSaveCallback = () => {
+      console.log("工作流设计主界面 - 保存工作流数据", stateData.wfBaseInfoSet)
     }
 
     onMounted(() => {

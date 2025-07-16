@@ -130,10 +130,9 @@ export default {
       // reader.readAsText(file);
 
     }
-    const fSaveWf = async () => {
+    const fSaveWf = () => {
       // 先执行 import() 确保加载完成
-
-      const module = await import(wfBaseInfoSet.form_file_name)
+      // const module = await import(wfBaseInfoSet.form_file_name)
       console.log('module:', module)
 
       context.emit('fWfDesignSaveCallback')
