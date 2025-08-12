@@ -335,6 +335,10 @@ export default {
               })
               break;
             case 'update':
+              if(propCreateEdit.value.curdFormData.fid===propCreateEdit.value.curdFormData.uuid){
+                commonFunc.Curd.FailTips("上级节点不允许选择本条数据，会导致程序陷入死循环.")
+                return
+              }
               editByJson(propCreateEdit.value.curdFormData).then(res => {
                 if (res.data.code === 200) {
                   commonFunc.Curd.SuccessTips(res.data.msg)
