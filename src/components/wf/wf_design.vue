@@ -5,13 +5,26 @@
     </template>
 
     <template #right>
-      <div> 右侧区域</div>
+      <div>
+        <el-tabs v-model="activeTabName" class="demo-tabs" @tab-click="fTabClick">
+          <el-tab-pane label="基本信息" name="first">
+            <WfDesignBaseInfoSet @fWfDesignSaveCallback="fWfDesignSaveCallback"/>
+          </el-tab-pane>
+
+          <el-tab-pane label="表单控制" name="second">表单控制</el-tab-pane>
+          <el-tab-pane label="参与人" name="third">
+            <WfDesignJoinUsersSet/>
+          </el-tab-pane>
+          <el-tab-pane label="事件处理" name="fourth">事件处理</el-tab-pane>
+        </el-tabs>
+      </div>
     </template>
   </Split>
 </template>
 <script>
 import Split from '@/components/common/split.vue'
-import {reactive, toRefs, onMounted, useTemplateRef} from 'vue'
+import commonFunc from '@/libs/common_func'
+import {reactive, toRefs, onMounted, provide, useTemplateRef} from 'vue'
 // 修改导入方式，使用命名导入
 import LogicFlow from "@logicflow/core";
 import {Control, Menu, DndPanel, ProximityConnect} from '@logicflow/extension'
@@ -29,10 +42,19 @@ import '@logicflow/extension/lib/style/index.css'
 import '@logicflow/core/es/index.css';
 import '@logicflow/extension/es/index.css';
 
+// 导入关联组件
+import WfDesignBaseInfoSet from './wf_design_base_info_set.vue'
+import WfDesignJoinUsersSet from './wf_design_join_users_set.vue'
+// 导入测试表单
+// import CreatedEdit  from '@/components/system-setting/button/create_edit.vue'
+
 export default {
   name: "WfDesign",
   components: {
     Split,
+    WfDesignBaseInfoSet,
+    WfDesignJoinUsersSet,
+    // CreatedEdit
   },
   props: {
     propWf: {
@@ -40,13 +62,22 @@ export default {
       default: {}
     }
   },
-  // 修正 setup 函数位置，将其移到 props 对象外部
   setup(props, context) {
-    const {propWf} = toRefs(props)
+    // const {propWf} = toRefs(props)
 
     let wfContainer = useTemplateRef('wf-container')
 
     const stateData = reactive({
+      activeTabName: "first",
+      wfBaseInfoSet: {
+        form_file_name: '/src/components/system-setting/button/create_edit.vue',
+        wf_no: 'wf-2025-001',
+        wf_name: 'wf-测试工作流',
+        wf_version: 'v1',
+        wf_created_time: commonFunc.DatetimeFormat(),
+        wf_updated_time: commonFunc.DatetimeFormat(),
+        wf_remark: '开发调试中...',
+      },
       renderData: {
         // 节点数据
         nodes: [
@@ -91,6 +122,17 @@ export default {
       }
     })
 
+    // 将需要的数据提供给子组件
+    provide("wfBaseInfoSet", stateData.wfBaseInfoSet)
+
+    const fTabClick = (tab, event) => {
+      console.log("tab被点击事件：", tab, event)
+    }
+    // 保存工作流数据
+    const fWfDesignSaveCallback = () => {
+      console.log("工作流设计主界面 - 保存工作流数据", stateData.wfBaseInfoSet)
+    }
+
     onMounted(() => {
 
       const wf = new LogicFlow({
@@ -106,7 +148,7 @@ export default {
         },
         plugins: [Control, Menu, DndPanel, ProximityConnect],
         themeMode: 'radius', // 设置圆角主题
-        snapToGrid:true,
+        snapToGrid: true,
         // stopMoveGraph: true,  // 禁止移动画布
         keyboard: {
           enabled: true,
@@ -160,6 +202,8 @@ export default {
 
     return {
       ...toRefs(stateData),
+      fTabClick,
+      fWfDesignSaveCallback
     }
   }
 }

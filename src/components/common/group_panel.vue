@@ -44,10 +44,10 @@ export default {
   },
   setup(props, context) {
 
-    const {title, groupIsOpen} = toRefs(props)
+    const {title, groupIsOpen,groupIsShow} = toRefs(props)
     const stateData = reactive({
-      panelIsOpen: groupIsOpen.value,  // 分组面板的图标默认是否打开
-      panelIsShow: groupIsShow.value
+      panelIsOpen: groupIsOpen.value ?? false,  // 分组面板的图标默认是否打开
+      panelIsShow: groupIsShow.value ?? false
     })
 
     return {
