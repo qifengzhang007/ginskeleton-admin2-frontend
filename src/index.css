@@ -243,6 +243,11 @@ input.el-input__inner{
     text-align: left !important;
 }
 
+/*表单标签宽度统一加宽 20px*/
+.el-form-item__label{
+    width:140px !important;
+}
+
 /* 工作流拖拽面板样式*/
 .lf-dnd-item:not(:last-child) {
     margin-bottom: 10px !important;
