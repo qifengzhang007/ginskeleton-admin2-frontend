@@ -13,13 +13,13 @@ export default {
     // 列车时刻表
     trainTimetable: {
         reportId: "reportTrainTrainTimetable",   //每个需要使用iframe渲染的报表必须设置唯一的报表id
-        reportUrl: commonFunc.getReportServerIp() + "/jmreport/view/737519583182499840"
+        reportUrl: commonFunc.getReportServerIp() + "/jmreport/view/1145348837237624832"
     },
 
     // 员工基本信息表
     employees: {
         reportId: "reportEmployees",  //每个需要使用iframe渲染的报表必须设置唯一的报表id
-        reportUrl: commonFunc.getReportServerIp() + "/jmreport/view/737128175057547264"
+        reportUrl: commonFunc.getReportServerIp() + "/jmreport/view/1145353889817858048"
     }
 
 }
