@@ -11,7 +11,9 @@
             <WfDesignBaseInfoSet @fWfDesignSaveCallback="fWfDesignSaveCallback"/>
           </el-tab-pane>
 
-          <el-tab-pane label="表单控制" name="second">表单控制</el-tab-pane>
+          <el-tab-pane label="表单控制" name="second">
+            <WfDesignFormPageSet/>
+          </el-tab-pane>
           <el-tab-pane label="参与人" name="third">
             <WfDesignJoinUsersSet/>
           </el-tab-pane>
@@ -44,6 +46,7 @@ import '@logicflow/extension/es/index.css';
 
 // 导入关联组件
 import WfDesignBaseInfoSet from './wf_design_base_info_set.vue'
+import WfDesignFormPageSet from './wf_design_form_page_set.vue'
 import WfDesignJoinUsersSet from './wf_design_join_users_set.vue'
 // 导入测试表单
 // import CreatedEdit  from '@/components/system-setting/button/create_edit.vue'
@@ -54,6 +57,7 @@ export default {
     Split,
     WfDesignBaseInfoSet,
     WfDesignJoinUsersSet,
+    WfDesignFormPageSet,
     // CreatedEdit
   },
   props: {
@@ -70,13 +74,15 @@ export default {
     const stateData = reactive({
       activeTabName: "first",
       wfBaseInfoSet: {
-        form_file_name: '/src/components/system-setting/button/create_edit.vue',
         wf_no: 'wf-2025-001',
         wf_name: 'wf-测试工作流',
         wf_version: 'v1',
         wf_created_time: commonFunc.DatetimeFormat(),
         wf_updated_time: commonFunc.DatetimeFormat(),
         wf_remark: '开发调试中...',
+      },
+      wfFormPageSet: {
+        formComponentPath: '/src/components/system-setting/button/create_edit.vue',
       },
       renderData: {
         // 节点数据
@@ -124,6 +130,7 @@ export default {
 
     // 将需要的数据提供给子组件
     provide("wfBaseInfoSet", stateData.wfBaseInfoSet)
+    provide("wfFormPageSet", stateData.wfFormPageSet)
 
     const fTabClick = (tab, event) => {
       console.log("tab被点击事件：", tab, event)

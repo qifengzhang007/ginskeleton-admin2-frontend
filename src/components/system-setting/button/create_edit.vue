@@ -81,7 +81,6 @@ export default {
     const {propCreateEdit} = toRefs(props)
 
     const stateData = reactive({
-      uuid: 123,
       drawerSize: '55%',
       formRef: {},
       selectStatus: commonFunc.SelectStatus,
@@ -91,6 +90,14 @@ export default {
         color: [{type: 'string', required: true, message: '按钮颜色为必填项', trigger: 'blur'}],
         allow_method: [{type: 'string', required: true, message: '请求方式为必填项', trigger: 'blur'}],
       },
+      // 表单字段配置，用于需要被工作流审批的表单
+      formFieldsConfigForWF:{
+        cn_name: { label: '按钮名', visible: true, readonly: false },
+        en_name: { label: '英文编码',  visible: true, readonly: false },
+        color: { label: '按钮颜色',  visible: true, readonly: false },
+        status: { label: '状态',  visible: true, readonly: false },
+        remark: { label: '备注',  visible: true, readonly: false }
+      }
     })
 
     // 抽屉界面相关的操作

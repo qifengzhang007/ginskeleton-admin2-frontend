@@ -52,6 +52,7 @@ declare module 'vue' {
     ElImage: typeof import('element-plus/es')['ElImage']
     ElInput: typeof import('element-plus/es')['ElInput']
     ElInputNumber: typeof import('element-plus/es')['ElInputNumber']
+    ElLink: typeof import('element-plus/es')['ElLink']
     ElMenu: typeof import('element-plus/es')['ElMenu']
     ElMenuItem: typeof import('element-plus/es')['ElMenuItem']
     ElOption: typeof import('element-plus/es')['ElOption']
@@ -65,6 +66,7 @@ declare module 'vue' {
     ElTableColumn: typeof import('element-plus/es')['ElTableColumn']
     ElTabPane: typeof import('element-plus/es')['ElTabPane']
     ElTabs: typeof import('element-plus/es')['ElTabs']
+    ElTag: typeof import('element-plus/es')['ElTag']
     ElTree: typeof import('element-plus/es')['ElTree']
     ElUpload: typeof import('element-plus/es')['ElUpload']
     ReportDemoEmployees_index: typeof import('./components/report/demo/employees_index.vue')['default']
@@ -93,6 +95,7 @@ declare module 'vue' {
     SystemSettingUserProfile: typeof import('./components/system-setting/user/profile.vue')['default']
     WfWf_design: typeof import('./components/wf/wf_design.vue')['default']
     WfWf_design_base_info_set: typeof import('./components/wf/wf_design_base_info_set.vue')['default']
+    WfWf_design_form_page_set: typeof import('./components/wf/wf_design_form_page_set.vue')['default']
     WfWf_design_join_users_set: typeof import('./components/wf/wf_design_join_users_set.vue')['default']
   }
 }

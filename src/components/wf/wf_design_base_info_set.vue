@@ -1,13 +1,13 @@
 <template>
   <div id="wf-base-info">
-    <el-form ref="formRef" :inline-message="true" :model="wfBaseInfoSet" :rules="wfBaseInfoRules" label-position="left" label-width="110px">
-      <el-row justify="space-between">
-        <el-col :span="22">
-          <el-form-item label="绑定表单" prop="form_file_name">
-            <el-input clearable v-model="wfBaseInfoSet.form_file_name" placeholder="请手动输入待导入表单相对根目录的路径"/>
-          </el-form-item>
-        </el-col>
-      </el-row>
+    <el-form ref="wfBaseInfoRef" :inline-message="true" :model="wfBaseInfoSet" :rules="wfBaseInfoRules" label-position="left" label-width="110px">
+<!--      <el-row justify="space-between">-->
+<!--        <el-col :span="22">-->
+<!--          <el-form-item label="绑定表单" prop="form_file_name">-->
+<!--            <el-input clearable v-model="wfBaseInfoSet.form_file_name" placeholder="请手动输入待导入表单相对根目录的路径"/>-->
+<!--          </el-form-item>-->
+<!--        </el-col>-->
+<!--      </el-row>-->
 
       <el-row justify="space-between">
         <el-col :span="22">
@@ -82,9 +82,9 @@ export default {
     const wfBaseInfoSet = inject('wfBaseInfoSet')
     const stateData = reactive({
       wfBaseInfoRules: {
-        form_file_name: [
-          {required: true, message: '由于js选择文件无法获取完整路径, 请手动输入表单文件名', trigger: 'change'},
-        ],
+        // form_file_name: [
+        //   {required: true, message: '由于js选择文件无法获取完整路径, 请手动输入表单文件名', trigger: 'change'},
+        // ],
         wf_no: [
           {required: true, message: '请输入流程编码', trigger: 'change'},
         ],
@@ -138,6 +138,25 @@ export default {
       context.emit('fWfDesignSaveCallback')
     }
 
+    // 根据表单组件路径获取组件内部有关工作流对象(变量)的值
+    const  fParseComponentRelaStateData=async  (componentAbsPath)=>{
+      //
+      try {
+        // 方案1: 通过已知组件映射
+        const formComponents = {
+          componentAbsPath: () => import('@/components/system-setting/button/create_edit.vue')
+        };
+
+        if (formComponents[componentAbsPath]) {
+          const module = await formComponents[componentAbsPath]();
+          // 获取组件配置
+          stateData.formComponentConfig = module.default.setup?.()?.formFieldsConfigForWF;
+          console.log("wf-状态变量：",stateData.formComponentConfig)
+        }
+      } catch (error) {
+        console.error('异步加载表单配置失败:', error);
+      }
+    }
 
     return {
       ...toRefs(stateData),
@@ -145,6 +164,8 @@ export default {
       fSelectFormFile,
       fUploadFileChange,
       fSaveWf,
+      // WF 状态变量函数
+      fParseComponentRelaStateData
     }
   }
 }
