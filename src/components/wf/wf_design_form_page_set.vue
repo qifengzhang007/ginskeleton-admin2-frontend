@@ -10,9 +10,26 @@
       </el-row>
       
       <el-row justify="space-between">
+        <el-table  ref="singleTableRef" size="small" style="width: 100%"  :data="wfFormConfig" >
+          <el-table-column property="label" label="表单元素" width="120" />
+          <el-table-column property="visible" label="可视性" wibdth="120" >
+            <template #default="scope">
+              <el-checkbox v-model="scope.row.visible" :label="scope.row.visible?'可视':'隐藏'" />
+            </template>
+          </el-table-column>
+          <el-table-column property="readonly" label="只读性" >
+            <template #default="scope">
+              <el-checkbox v-model="scope.row.readonly" :label="scope.row.readonly?'只读':'可编辑'" />
+            </template>
+          </el-table-column>
+        </el-table>
+      </el-row>
+
+      <el-row justify="space-between">
         <el-col :span="22">
           <el-form-item>
             <el-button type="primary" @click="fDebug">调试</el-button>
+            <el-button type="primary" @click="fDebug2">获取操作结果</el-button>
           </el-form-item>
         </el-col>
       </el-row>
@@ -24,7 +41,7 @@
 </template>
 <script>
 import {reactive, inject, toRefs, defineAsyncComponent} from 'vue'
-
+import  WfApproveDataState   from  './wf_common_data.js'
 export default {
   name: "WfDesignFormPageSet",
   components: {
@@ -41,6 +58,7 @@ export default {
   setup(props, context) {
     const wfFormPageSet = inject('wfFormPageSet')
     const stateData = reactive({
+      wfFormConfig:[],
       wfFormPageSet: {
         formComponentPath: [
           {required: true, message: '由于js选择文件无法获取完整路径, 请手动输入表单文件名', trigger: 'change'},
@@ -83,34 +101,61 @@ export default {
     }
 
     // 根据表单组件路径获取组件内部有关工作流对象(变量)的值
-    const  fParseComponentRelaStateData=async  (componentAbsPath)=>{
-      console.log('componentAbsPath:', componentAbsPath)
-      try {
-        // 方案1: 通过已知组件映射
-        const formComponents = {
-          '/src/components/system-setting/button/create_edit.vue': () => import('@/components/system-setting/button/create_edit.vue')
-        };
-        console.log('异步加载了？？:', formComponents[componentAbsPath])
-        
-        if (formComponents[componentAbsPath]) {
-          const module = await formComponents[componentAbsPath]();
-          // 获取组件配置
-          stateData.formComponentConfig = module.default.setup?.()?.formFieldsConfigForWF;
-          console.log("wf-状态变量：",stateData.formComponentConfig)
-          // for (const field of stateData.formComponentConfig) {
-          //   console.log("字段:", field)
-          // }
-          for (let key in stateData.formComponentConfig) {
-            console.log("属性:", key, "value:",stateData.formComponentConfig[key])
+    // const  fParseComponentRelaStateData=async  (componentAbsPath)=>{
+    //   console.log('componentAbsPath:', componentAbsPath)
+    //   try {
+    //     // 方案1: 通过已知组件映射
+    //     const formComponents = {
+    //       '/src/components/system-setting/button/create_edit.vue': () => import('@/components/system-setting/button/create_edit.vue')
+    //     };
+    //     console.log('异步加载了？？:', formComponents[componentAbsPath])
+    //
+    //     if (formComponents[componentAbsPath]) {
+    //       const module = await formComponents[componentAbsPath]();
+    //       // 获取组件配置
+    //       stateData.formComponentConfig = module.default.setup?.()?.formFieldsConfigForWF;
+    //       console.log("wf-状态变量：",stateData.formComponentConfig)
+    //       // for (const field of stateData.formComponentConfig) {
+    //       //   console.log("字段:", field)
+    //       // }
+    //       for (let key in stateData.formComponentConfig) {
+    //         console.log("属性:", key, "value:",stateData.formComponentConfig[key])
+    //       }
+    //     }
+    //   } catch (error) {
+    //     console.error('异步加载表单配置失败:', error);
+    //   }
+    // }
+
+    const  fDebug=()=>{
+      let pageCode="button_create_edit"
+      let  page=WfApproveDataState.approveFormPages.find((item)=>item.code===pageCode)
+      if(page){
+        page.loadComponent().then((module)=>{
+          const formFieldsConfig = module.default.setup?.()?.formFieldsConfigForWF?.value
+          // console.log("表单字段配置：", formFieldsConfig)
+          for (let key in formFieldsConfig){
+            console.log("属性:", key, "value:",formFieldsConfig[key])
           }
-        }
-      } catch (error) {
-        console.error('异步加载表单配置失败:', error);
+
+          stateData.wfFormConfig=[]
+          for (let key in formFieldsConfig){
+            stateData.wfFormConfig.push({
+              label:formFieldsConfig[key].label,
+              visible:formFieldsConfig[key].visible,
+              readonly:formFieldsConfig[key].readonly,
+            })
+            console.log("属性:", key, "value:",formFieldsConfig[key])
+          }
+          // 现在可以正常访问 cn_name 了
+          // const cnNameConfig = formFieldsConfig?.cn_name
+          // console.log("cn_name 配置：", cnNameConfig)
+        })
       }
     }
 
-    const  fDebug=()=>{
-      fParseComponentRelaStateData('/src/components/system-setting/button/create_edit.vue')
+    const fDebug2=()=>{
+      console.log("wfFormConfig:",  stateData.wfFormConfig)
     }
 
     return {
@@ -119,8 +164,9 @@ export default {
       fSelectFormFile,
       fUploadFileChange,
       fDebug,
+      fDebug2,
       // WF 状态变量函数
-      fParseComponentRelaStateData
+      // fParseComponentRelaStateData
     }
   }
 }
