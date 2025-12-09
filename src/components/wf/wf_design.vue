@@ -44,12 +44,13 @@ import '@logicflow/extension/lib/style/index.css'
 import '@logicflow/core/es/index.css';
 import '@logicflow/extension/es/index.css';
 
-// 导入关联组件
+// 导入审批关联组件
 import WfDesignBaseInfoSet from './wf_design_base_info_set.vue'
 import WfDesignFormPageSet from './wf_design_form_page_set.vue'
 import WfDesignJoinUsersSet from './wf_design_join_users_set.vue'
-// 导入测试表单
-// import CreatedEdit  from '@/components/system-setting/button/create_edit.vue'
+
+// 业务配置
+import WfApproveDataState from './wf_busyness_data.js'
 
 export default {
   name: "WfDesign",
@@ -74,15 +75,22 @@ export default {
     const stateData = reactive({
       activeTabName: "first",
       wfBaseInfoSet: {
-        wf_no: 'wf-2025-001',
-        wf_name: 'wf-测试工作流',
-        wf_version: 'v1',
-        wf_created_time: commonFunc.DatetimeFormat(),
-        wf_updated_time: commonFunc.DatetimeFormat(),
-        wf_remark: '开发调试中...',
+        wfNo: 'wf-2025-001',
+        wfName: 'wf-测试工作流',
+        wfVersion: 'v1',
+        wfCreatedTime: commonFunc.DatetimeFormat(),
+        wfUpdatedTime: commonFunc.DatetimeFormat(),
+        wfRemark: '开发调试中...',
+        // page 为被引用的页面配置参数，方便为组件绑定特定参数
+        pageName: '',
+        pageCode: '',
+        pageLoad: {},
       },
-      wfFormPageSet: {
-        formComponentPath: '/src/components/system-setting/button/create_edit.vue',
+      // 以节点ID为键，节点数据为值的Map
+      wfNodeSet: {
+        curSelectedNodeId: '',  //记录当前选中的节点ID
+        curNodeViewSet: {},  //记录当前节点关于页面可视化设置
+        nodesSet: new Map(),  // 所有节点的配置信息
       },
       renderData: {
         // 节点数据
@@ -130,10 +138,33 @@ export default {
 
     // 将需要的数据提供给子组件
     provide("wfBaseInfoSet", stateData.wfBaseInfoSet)
-    provide("wfFormPageSet", stateData.wfFormPageSet)
+    provide("wfNodeSet", stateData.wfNodeSet)
 
     const fTabClick = (tab, event) => {
-      console.log("tab被点击事件：", tab, event)
+      // console.log("tab被点击事件-tab：", tab.index)
+      // console.log("tab被点击事件-event：", event)
+      if (tab.index === '1') {
+        if (stateData.wfNodeSet.curSelectedNodeId !== "") {
+          stateData.wfNodeSet.curNodeViewSet = stateData.wfNodeSet.nodesSet.get(stateData.wfNodeSet.curSelectedNodeId)
+          console.log("当前node信息：", stateData.wfNodeSet.curNodeViewSet)
+          if (!stateData.wfNodeSet.curNodeViewSet) {
+            // 如果没有设置任何信息，那么加载页面组件默认的设置谁
+            // 这里需要优化...后续处理
+            stateData.wfBaseInfoSet.pageLoad = ((WfApproveDataState.defineApproveFormPages.find(item => item.code === stateData.wfBaseInfoSet.pageCode)))?.loadPage
+            stateData.wfBaseInfoSet.pageLoad().then((module) => {
+              stateData.wfNodeSet.curNodeViewSet = module.default.setup?.()?.formFieldsConfigForWF?.value
+              stateData.wfNodeSet.nodesSet.set(stateData.wfNodeSet.curSelectedNodeId, stateData.wfNodeSet.curNodeViewSet)
+
+              // console.log("表单字段配置：", formFieldsConfig)
+              // for (let key in stateData.wfNodeSet.curNodeViewSet) {
+              //   console.log("属性:", key, "value:", stateData.wfNodeSet.curNodeViewSet[key])
+              // }
+
+            })
+
+          }
+        }
+      }
     }
     // 保存工作流数据
     const fWfDesignSaveCallback = () => {
@@ -182,11 +213,13 @@ export default {
         },
       })
 
-      wf.on('node:click,edge:click', (data) => {
+      wf.on('node:click,edge:click,node:drag', (data) => {
         // 根据节点类型，可以自定设置属性
         // data.data.properties.startAtTime = '2025-07-08 00:00:00'
         // data.data.properties.startAfterSecond = '3600'
         console.log("节点/边线被单击事件：", data)
+        console.log("节点ID：", data.data.id, "节点是否选中：", data.isSelected)
+        stateData.wfNodeSet.curSelectedNodeId = data.data.id
 
       })
 

@@ -1,54 +1,56 @@
 <template>
   <div id="wf-base-info">
     <el-form ref="wfBaseInfoRef" :inline-message="true" :model="wfBaseInfoSet" :rules="wfBaseInfoRules" label-position="left" label-width="110px">
-<!--      <el-row justify="space-between">-->
-<!--        <el-col :span="22">-->
-<!--          <el-form-item label="绑定表单" prop="form_file_name">-->
-<!--            <el-input clearable v-model="wfBaseInfoSet.form_file_name" placeholder="请手动输入待导入表单相对根目录的路径"/>-->
-<!--          </el-form-item>-->
-<!--        </el-col>-->
-<!--      </el-row>-->
-
       <el-row justify="space-between">
         <el-col :span="22">
-          <el-form-item label="流程编号" prop="wf_no">
-            <el-input clearable v-model="wfBaseInfoSet.wf_no"/>
-          </el-form-item>
-        </el-col>
-      </el-row>
-
-      <el-row justify="space-between">
-        <el-col :span="22">
-          <el-form-item label="流程名称" prop="wf_name">
-            <el-input clearable v-model="wfBaseInfoSet.wf_name"/>
+          <el-form-item label="流程编号" prop="wfNo">
+            <el-input clearable v-model="wfBaseInfoSet.wfNo"/>
           </el-form-item>
         </el-col>
       </el-row>
       <el-row justify="space-between">
         <el-col :span="22">
-          <el-form-item label="流程版本" prop="wf_version">
-            <el-input clearable v-model="wfBaseInfoSet.wf_version"/>
+          <el-form-item label="流程名称" prop="wfName">
+            <el-input clearable v-model="wfBaseInfoSet.wfName"/>
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row justify="space-between">
+        <el-col :span="22">
+          <el-form-item label="绑定表单" prop="pageName">
+            <el-select v-model="wfBaseInfoSet.pageName" placeholder="Select" style="width: 304px" @change="fSelectFormPage">
+              <el-option v-for="item in definedPages" :key="item.code" :label="item.name" :value="item.code"/>
+            </el-select>
+          </el-form-item>
+
+        </el-col>
+      </el-row>
+
+      <el-row justify="space-between">
+        <el-col :span="22">
+          <el-form-item label="流程版本" prop="wfVersion">
+            <el-input clearable v-model="wfBaseInfoSet.wfVersion"/>
           </el-form-item>
         </el-col>
       </el-row>
       <el-row justify="space-between">
         <el-col :span="22">
           <el-form-item label="备注">
-            <el-input clearable type="textarea" :rows="5" v-model="wfBaseInfoSet.wf_remark"/>
+            <el-input clearable type="textarea" :rows="5" v-model="wfBaseInfoSet.wfRemark"/>
           </el-form-item>
         </el-col>
       </el-row>
       <el-row justify="space-between">
         <el-col :span="22">
-          <el-form-item label="创建时间" prop="wf_created_time">
-            <el-input readonly type="text" v-model="wfBaseInfoSet.wf_created_time"/>
+          <el-form-item label="创建时间" prop="wfCreatedTime">
+            <el-input readonly type="text" v-model="wfBaseInfoSet.wfCreatedTime"/>
           </el-form-item>
         </el-col>
       </el-row>
       <el-row justify="space-between">
         <el-col :span="22">
-          <el-form-item label="更新时间" prop="wf_updated_time">
-            <el-input readonly type="text" v-model="wfBaseInfoSet.wf_updated_time"/>
+          <el-form-item label="更新时间" prop="wfUpdatedTime">
+            <el-input readonly type="text" v-model="wfBaseInfoSet.wfUpdatedTime"/>
           </el-form-item>
         </el-col>
       </el-row>
@@ -64,6 +66,7 @@
 </template>
 <script>
 import {reactive, inject, toRefs, defineAsyncComponent} from 'vue'
+import WfApproveDataState from './wf_busyness_data.js'
 
 export default {
   name: "WfDesignBaseInfoSet",
@@ -81,26 +84,50 @@ export default {
   setup(props, context) {
     const wfBaseInfoSet = inject('wfBaseInfoSet')
     const stateData = reactive({
+      // 定义的所有页面组件信息
+      definedPages: WfApproveDataState.defineApproveFormPages,
+
       wfBaseInfoRules: {
-        // form_file_name: [
-        //   {required: true, message: '由于js选择文件无法获取完整路径, 请手动输入表单文件名', trigger: 'change'},
-        // ],
-        wf_no: [
+        pageName: [
+          {required: true, message: '请选择绑定页面', trigger: 'change'},
+        ],
+        wfNo: [
           {required: true, message: '请输入流程编码', trigger: 'change'},
         ],
-        wf_name: [
+        wfName: [
           {required: true, message: '请输入流程名称', trigger: 'change'},
         ],
-        wf_version: [
+        wfVersion: [
           {required: true, message: '请输入流程版本', trigger: 'change'},
         ],
       }
     })
 
     // 选择业务表单
-    const fSelectFormFile = () => {
-      // console.log('选择业务表单')
-      wfBaseInfoSet.form_file_name = ''
+    const fSelectFormPage = (pageCode) => {
+      console.log('pageCode:' + pageCode)
+      wfBaseInfoSet.pageCode=pageCode
+      wfBaseInfoSet.pageLoad = ((WfApproveDataState.defineApproveFormPages.find(item => item.code === pageCode)))?.loadPage
+      wfBaseInfoSet.pageLoad().then((module) => {
+        const formFieldsConfig = module.default.setup?.()?.formFieldsConfigForWF?.value
+        // console.log("表单字段配置：", formFieldsConfig)
+        for (let key in formFieldsConfig) {
+          console.log("属性:", key, "value:", formFieldsConfig[key])
+        }
+
+        // stateData.wfFormConfig=[]
+        // for (let key in formFieldsConfig){
+        //   stateData.wfFormConfig.push({
+        //     label:formFieldsConfig[key].label,
+        //     visible:formFieldsConfig[key].visible,
+        //     readonly:formFieldsConfig[key].readonly,
+        //   })
+        //   console.log("属性:", key, "value:",formFieldsConfig[key])
+        // }
+        // 现在可以正常访问 cn_name 了
+        // const cnNameConfig = formFieldsConfig?.cn_name
+        // console.log("cn_name 配置：", cnNameConfig)
+      })
     }
 
 
@@ -132,14 +159,14 @@ export default {
     }
     const fSaveWf = () => {
       // 先执行 import() 确保加载完成
-      // const module = await import(wfBaseInfoSet.form_file_name)
-      console.log('module:', module)
+      // const module = await import(wfBaseInfoSet.pageName)
+      // console.log('module:', module)
 
       context.emit('fWfDesignSaveCallback')
     }
 
     // 根据表单组件路径获取组件内部有关工作流对象(变量)的值
-    const  fParseComponentRelaStateData=async  (componentAbsPath)=>{
+    const fParseComponentRelaStateData = async (componentAbsPath) => {
       //
       try {
         // 方案1: 通过已知组件映射
@@ -151,7 +178,7 @@ export default {
           const module = await formComponents[componentAbsPath]();
           // 获取组件配置
           stateData.formComponentConfig = module.default.setup?.()?.formFieldsConfigForWF;
-          console.log("wf-状态变量：",stateData.formComponentConfig)
+          console.log("wf-状态变量：", stateData.formComponentConfig)
         }
       } catch (error) {
         console.error('异步加载表单配置失败:', error);
@@ -161,7 +188,7 @@ export default {
     return {
       ...toRefs(stateData),
       wfBaseInfoSet,
-      fSelectFormFile,
+      fSelectFormPage,
       fUploadFileChange,
       fSaveWf,
       // WF 状态变量函数

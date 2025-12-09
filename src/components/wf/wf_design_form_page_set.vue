@@ -1,47 +1,36 @@
 <template>
   <div id="wf-form-page-info">
-    <el-form ref="formPageRef" :inline-message="true" :model="wfFormPageSet" :rules="wfFormPageSet" label-position="left" label-width="110px">
-      <el-row justify="space-between">
-        <el-col :span="22">
-          <el-form-item label="绑定表单" prop="formComponentPath">
-            <el-input clearable v-model="wfFormPageSet.formComponentPath" placeholder="请手动输入待导入表单相对根目录的路径"/>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      
-      <el-row justify="space-between">
-        <el-table  ref="singleTableRef" size="small" style="width: 100%"  :data="wfFormConfig" >
-          <el-table-column property="label" label="表单元素" width="120" />
-          <el-table-column property="visible" label="可视性" wibdth="120" >
-            <template #default="scope">
-              <el-checkbox v-model="scope.row.visible" :label="scope.row.visible?'可视':'隐藏'" />
-            </template>
-          </el-table-column>
-          <el-table-column property="readonly" label="只读性" >
-            <template #default="scope">
-              <el-checkbox v-model="scope.row.readonly" :label="scope.row.readonly?'只读':'可编辑'" />
-            </template>
-          </el-table-column>
-        </el-table>
-      </el-row>
-
-      <el-row justify="space-between">
-        <el-col :span="22">
-          <el-form-item>
-            <el-button type="primary" @click="fDebug">调试</el-button>
-            <el-button type="primary" @click="fDebug2">获取操作结果</el-button>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      
-    </el-form>
     <!-- 渲染一个 table 操作工作流相关的表单变量-->
+    <el-row justify="space-between">
+      <!-- 底层表单组件设置数据状态 - 顶层值负责获取结果即可 -->
+      <el-table ref="singleTableRef" size="small" style="width: 100%;height: 500px" :data="wfFormConfig">
+        <el-table-column property="label" label="表单元素" width="120"/>
+        <el-table-column property="visible" label="可视性" wibdth="120">
+          <template #default="scope">
+            <el-checkbox v-model="scope.row.visible" :label="scope.row.visible?'可视':'隐藏'"/>
+          </template>
+        </el-table-column>
+        <el-table-column property="readonly" label="只读性">
+          <template #default="scope">
+            <el-checkbox v-model="scope.row.readonly" :label="scope.row.readonly?'只读':'可编辑'"/>
+          </template>
+        </el-table-column>
+      </el-table>
+    </el-row>
 
+    <el-row justify="space-between">
+      <el-col :span="22">
+        <el-form-item>
+          <el-button type="primary" @click="fDebug">调试</el-button>
+          <el-button type="primary" @click="fDebug2">获取操作结果</el-button>
+        </el-form-item>
+      </el-col>
+    </el-row>
   </div>
 </template>
 <script>
-import {reactive, inject, toRefs, defineAsyncComponent} from 'vue'
-import  WfApproveDataState   from  './wf_common_data.js'
+import {reactive, inject, toRefs, watch} from 'vue'
+
 export default {
   name: "WfDesignFormPageSet",
   components: {
@@ -56,21 +45,12 @@ export default {
   emits: ['fWfDesignSaveCallback'],
 
   setup(props, context) {
-    const wfFormPageSet = inject('wfFormPageSet')
-    const stateData = reactive({
-      wfFormConfig:[],
-      wfFormPageSet: {
-        formComponentPath: [
-          {required: true, message: '由于js选择文件无法获取完整路径, 请手动输入表单文件名', trigger: 'change'},
-        ]
-      }
-    })
+    const wfNodeSet = inject('wfNodeSet')
 
-    // 选择业务表单
-    const fSelectFormFile = () => {
-      // console.log('选择业务表单')
-      wfFormPageSet.formComponentPath = '/src/components/system-setting/button/create_edit.vue'
-    }
+    const stateData = reactive({
+      wfFormConfigTmpObj: wfNodeSet.nodesSet.get(wfNodeSet.curSelectedNodeId),
+      wfFormConfig: [],
+    })
 
 
     const fUploadFileChange = (uploadFile, uploadFiles) => {
@@ -127,46 +107,45 @@ export default {
     //   }
     // }
 
-    const  fDebug=()=>{
-      let pageCode="button_create_edit"
-      let  page=WfApproveDataState.approveFormPages.find((item)=>item.code===pageCode)
-      if(page){
-        page.loadComponent().then((module)=>{
-          const formFieldsConfig = module.default.setup?.()?.formFieldsConfigForWF?.value
-          // console.log("表单字段配置：", formFieldsConfig)
-          for (let key in formFieldsConfig){
-            console.log("属性:", key, "value:",formFieldsConfig[key])
-          }
+    const fDebug = () => {
+      console.log("curSelectedNodeId:", wfNodeSet.curSelectedNodeId)
+      console.log("curNodeViewSet:", wfNodeSet.curNodeViewSet)
+      console.log(" wfNodeSet.nodesSet.get(wfNodeSet.curSelectedNodeId):", wfNodeSet.nodesSet.get(wfNodeSet.curSelectedNodeId))
+      stateData.wfFormConfigTmpObj = wfNodeSet.nodesSet.get(wfNodeSet.curSelectedNodeId)
 
-          stateData.wfFormConfig=[]
-          for (let key in formFieldsConfig){
-            stateData.wfFormConfig.push({
-              label:formFieldsConfig[key].label,
-              visible:formFieldsConfig[key].visible,
-              readonly:formFieldsConfig[key].readonly,
-            })
-            console.log("属性:", key, "value:",formFieldsConfig[key])
-          }
-          // 现在可以正常访问 cn_name 了
-          // const cnNameConfig = formFieldsConfig?.cn_name
-          // console.log("cn_name 配置：", cnNameConfig)
-        })
+      for (let key in stateData.wfFormConfigTmpObj) {
+        console.log("属性:", key, "value:", stateData.wfFormConfigTmpObj[key])
+        stateData.wfFormConfig.push(stateData.wfFormConfigTmpObj[key])
       }
+
+
     }
 
-    const fDebug2=()=>{
-      console.log("wfFormConfig:",  stateData.wfFormConfig)
+    const fDebug2 = () => {
+      console.log("wfFormConfig:", stateData.wfFormConfig)
     }
+
+    watch(() => wfNodeSet, (newVal, oldVal) => {
+
+      console.log("节点信息有变化-newVal", newVal)
+      console.log("节点信息有变化-oldVal", oldVal)
+
+      if (newVal !== oldVal) {
+
+        stateData.wfFormConfigTmpObj = wfNodeSet.nodesSet.get(wfNodeSet.curSelectedNodeId)
+        for (let key in stateData.wfFormConfigTmpObj) {
+          stateData.wfFormConfig.push(stateData.wfFormConfigTmpObj[key])
+        }
+      }
+    }, {deep: true, immediate: true})
 
     return {
       ...toRefs(stateData),
-      wfFormPageSet,
-      fSelectFormFile,
       fUploadFileChange,
       fDebug,
       fDebug2,
-      // WF 状态变量函数
-      // fParseComponentRelaStateData
+      // WF - 节点数据
+      wfNodeSet
     }
   }
 }
