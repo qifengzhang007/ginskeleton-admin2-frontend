@@ -90,7 +90,8 @@ export default {
       wfNodeSet: {
         curSelectedNodeId: '',  //记录当前选中的节点ID
         curNodeViewSet: {},  //记录当前节点关于页面可视化设置
-        nodesSet: new Map(),  // 所有节点的配置信息
+        curNodeViewSetArray: [],  //用于渲染界面数据(属于临时展示性数据)
+        nodeViewSet: new Map(),  // 所有节点的配置信息
       },
       renderData: {
         // 节点数据
@@ -145,7 +146,7 @@ export default {
       // console.log("tab被点击事件-event：", event)
       if (tab.index === '1') {
         if (stateData.wfNodeSet.curSelectedNodeId !== "") {
-          stateData.wfNodeSet.curNodeViewSet = stateData.wfNodeSet.nodesSet.get(stateData.wfNodeSet.curSelectedNodeId)
+          stateData.wfNodeSet.curNodeViewSet = stateData.wfNodeSet.nodeViewSet.get(stateData.wfNodeSet.curSelectedNodeId)
           console.log("当前node信息：", stateData.wfNodeSet.curNodeViewSet)
           if (!stateData.wfNodeSet.curNodeViewSet) {
             // 如果没有设置任何信息，那么加载页面组件默认的设置谁
@@ -153,7 +154,7 @@ export default {
             stateData.wfBaseInfoSet.pageLoad = ((WfApproveDataState.defineApproveFormPages.find(item => item.code === stateData.wfBaseInfoSet.pageCode)))?.loadPage
             stateData.wfBaseInfoSet.pageLoad().then((module) => {
               stateData.wfNodeSet.curNodeViewSet = module.default.setup?.()?.formFieldsConfigForWF?.value
-              stateData.wfNodeSet.nodesSet.set(stateData.wfNodeSet.curSelectedNodeId, stateData.wfNodeSet.curNodeViewSet)
+              stateData.wfNodeSet.nodeViewSet.set(stateData.wfNodeSet.curSelectedNodeId, stateData.wfNodeSet.curNodeViewSet)
 
               // console.log("表单字段配置：", formFieldsConfig)
               // for (let key in stateData.wfNodeSet.curNodeViewSet) {
@@ -166,9 +167,62 @@ export default {
         }
       }
     }
+
+    // 根据当前节点ID获取当前节点的可视化配置信息
+    const fSetCurNodeViewSet = (curNodeId,pageCode) => {
+      if(curNodeId!=="" && pageCode!==""){
+        stateData.wfNodeSet.curNodeViewSet = stateData.wfNodeSet.nodeViewSet.get(curNodeId)
+        if(!stateData.wfNodeSet.curNodeViewSet){
+          stateData.wfBaseInfoSet.pageLoad = ((WfApproveDataState.defineApproveFormPages.find(item => item.code === pageCode)))?.loadPage
+          stateData.wfBaseInfoSet.pageLoad().then((module) => {
+            stateData.wfNodeSet.curNodeViewSet = module.default.setup?.()?.formFieldsConfigForWF?.value
+            stateData.wfNodeSet.nodeViewSet.set(curNodeId, stateData.wfNodeSet.curNodeViewSet)
+
+            // 将当前节点的可视化配置信息转换为数组形式，用于渲染界面数据(属于临时展示性数据)
+            console.log("节点ID信息不存在")
+            fCurNodeViewObjToArray(stateData.wfNodeSet.curNodeViewSet)
+          })
+        }else{
+          console.log("节点ID信息已经存在")
+          // 将当前节点的可视化配置信息转换为数组形式，用于渲染界面数据(属于临时展示性数据)
+          fCurNodeViewObjToArray(stateData.wfNodeSet.curNodeViewSet)
+        }
+
+      }
+
+    }
+    // 将当前节点的可视化、只读性配置对象信息转为数组形式，用于渲染界面数据
+    const  fCurNodeViewObjToArray=(curNodeViewSet)=>{
+      stateData.wfNodeSet.curNodeViewSetArray=[];
+      for(let key  in curNodeViewSet){
+        let tmpItem=curNodeViewSet[key]
+        tmpItem['key']=key   // 每个数组中设置一个固定的key，方便继续转为对象时使用
+        stateData.wfNodeSet.curNodeViewSetArray.push(tmpItem)
+      }
+    }
+
+    const  fCurNodeViewArrayToObj=(curNodeViewSetArray)=>{
+      let tmpArray=stateData.wfNodeSet.curNodeViewSetArray
+      for(let item  of tmpArray){
+        stateData.wfNodeSet.curNodeViewSetArray[item.key]=item
+      }
+    }
+
+    const fSavePageViewSet = () => {
+      // 1. 转换当前节点的可视化配置数组为对象形式
+      if(stateData.wfNodeSet.curSelectedNodeId && stateData.wfNodeSet.curNodeViewSet){
+        stateData.wfNodeSet.nodeViewSet.set(stateData.wfNodeSet.curSelectedNodeId, stateData.wfNodeSet.curNodeViewSet)
+      }
+    }
     // 保存工作流数据
     const fWfDesignSaveCallback = () => {
-      console.log("工作流设计主界面 - 保存工作流数据", stateData.wfBaseInfoSet)
+      // 1. 转换当前节点的可视化配置数组为对象形式
+      fCurNodeViewArrayToObj(stateData.wfNodeSet.curNodeViewSetArray)
+
+      //  保存
+      fSavePageViewSet()
+      console.log("工作流设计主界面 - 保存工作流数据", stateData)
+
     }
 
     onMounted(() => {
@@ -217,10 +271,10 @@ export default {
         // 根据节点类型，可以自定设置属性
         // data.data.properties.startAtTime = '2025-07-08 00:00:00'
         // data.data.properties.startAfterSecond = '3600'
-        console.log("节点/边线被单击事件：", data)
+        // console.log("节点/边线被单击事件：", data)
         console.log("节点ID：", data.data.id, "节点是否选中：", data.isSelected)
         stateData.wfNodeSet.curSelectedNodeId = data.data.id
-
+        fSetCurNodeViewSet(data.data.id,stateData.wfBaseInfoSet.pageCode)
       })
 
       // 注册自定义组件

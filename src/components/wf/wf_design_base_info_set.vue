@@ -105,29 +105,9 @@ export default {
 
     // 选择业务表单
     const fSelectFormPage = (pageCode) => {
-      console.log('pageCode:' + pageCode)
+      // console.log('pageCode:' + pageCode)
       wfBaseInfoSet.pageCode=pageCode
       wfBaseInfoSet.pageLoad = ((WfApproveDataState.defineApproveFormPages.find(item => item.code === pageCode)))?.loadPage
-      wfBaseInfoSet.pageLoad().then((module) => {
-        const formFieldsConfig = module.default.setup?.()?.formFieldsConfigForWF?.value
-        // console.log("表单字段配置：", formFieldsConfig)
-        for (let key in formFieldsConfig) {
-          console.log("属性:", key, "value:", formFieldsConfig[key])
-        }
-
-        // stateData.wfFormConfig=[]
-        // for (let key in formFieldsConfig){
-        //   stateData.wfFormConfig.push({
-        //     label:formFieldsConfig[key].label,
-        //     visible:formFieldsConfig[key].visible,
-        //     readonly:formFieldsConfig[key].readonly,
-        //   })
-        //   console.log("属性:", key, "value:",formFieldsConfig[key])
-        // }
-        // 现在可以正常访问 cn_name 了
-        // const cnNameConfig = formFieldsConfig?.cn_name
-        // console.log("cn_name 配置：", cnNameConfig)
-      })
     }
 
 

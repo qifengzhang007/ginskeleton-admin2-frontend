@@ -3,7 +3,7 @@
     <!-- 渲染一个 table 操作工作流相关的表单变量-->
     <el-row justify="space-between">
       <!-- 底层表单组件设置数据状态 - 顶层值负责获取结果即可 -->
-      <el-table ref="singleTableRef" size="small" style="width: 100%;height: 500px" :data="wfFormConfig">
+      <el-table ref="singleTableRef" size="small" style="width: 100%;height: 500px"   :data="wfNodeSet.curNodeViewSetArray">
         <el-table-column property="label" label="表单元素" width="120"/>
         <el-table-column property="visible" label="可视性" wibdth="120">
           <template #default="scope">
@@ -48,7 +48,7 @@ export default {
     const wfNodeSet = inject('wfNodeSet')
 
     const stateData = reactive({
-      wfFormConfigTmpObj: wfNodeSet.nodesSet.get(wfNodeSet.curSelectedNodeId),
+      wfFormConfigTmpObj: wfNodeSet.nodeViewSet.get(wfNodeSet.curSelectedNodeId),
       wfFormConfig: [],
     })
 
@@ -108,36 +108,26 @@ export default {
     // }
 
     const fDebug = () => {
-      console.log("curSelectedNodeId:", wfNodeSet.curSelectedNodeId)
-      console.log("curNodeViewSet:", wfNodeSet.curNodeViewSet)
-      console.log(" wfNodeSet.nodesSet.get(wfNodeSet.curSelectedNodeId):", wfNodeSet.nodesSet.get(wfNodeSet.curSelectedNodeId))
-      stateData.wfFormConfigTmpObj = wfNodeSet.nodesSet.get(wfNodeSet.curSelectedNodeId)
-
-      for (let key in stateData.wfFormConfigTmpObj) {
-        console.log("属性:", key, "value:", stateData.wfFormConfigTmpObj[key])
-        stateData.wfFormConfig.push(stateData.wfFormConfigTmpObj[key])
-      }
-
-
+      console.log("curNodeViewSetArray:", wfNodeSet.curNodeViewSetArray)
     }
 
     const fDebug2 = () => {
       console.log("wfFormConfig:", stateData.wfFormConfig)
     }
 
-    watch(() => wfNodeSet, (newVal, oldVal) => {
-
-      console.log("节点信息有变化-newVal", newVal)
-      console.log("节点信息有变化-oldVal", oldVal)
-
-      if (newVal !== oldVal) {
-
-        stateData.wfFormConfigTmpObj = wfNodeSet.nodesSet.get(wfNodeSet.curSelectedNodeId)
-        for (let key in stateData.wfFormConfigTmpObj) {
-          stateData.wfFormConfig.push(stateData.wfFormConfigTmpObj[key])
-        }
-      }
-    }, {deep: true, immediate: true})
+    // watch(() => wfNodeSet, (newVal, oldVal) => {
+    //
+    //   console.log("节点信息有变化-newVal", newVal)
+    //   console.log("节点信息有变化-oldVal", oldVal)
+    //
+    //   if (newVal !== oldVal) {
+    //
+    //     stateData.wfFormConfigTmpObj = wfNodeSet.nodeViewSet.get(wfNodeSet.curSelectedNodeId)
+    //     for (let key in stateData.wfFormConfigTmpObj) {
+    //       stateData.wfFormConfig.push(stateData.wfFormConfigTmpObj[key])
+    //     }
+    //   }
+    // }, {deep: true, immediate: true})
 
     return {
       ...toRefs(stateData),
