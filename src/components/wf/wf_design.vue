@@ -86,12 +86,29 @@ export default {
         pageCode: '',
         pageLoad: {},
       },
-      // 以节点ID为键，节点数据为值的Map
+      // 审批节点
       wfNodeSet: {
+        // 配置页面的可视性
         curSelectedNodeId: '',  //记录当前选中的节点ID
-        curNodeViewSet: {},  //记录当前节点关于页面可视化设置
+        curNodeViewSet: {},  //记录当前节点关于页面可视化设置数组列表
         curNodeViewSetArray: [],  //用于渲染界面数据(属于临时展示性数据)
-        nodeViewSet: new Map(),  // 所有节点的配置信息
+        nodeViewSet: new Map(),  // 所有节点关于页面可视化、只读性配置全量信息
+
+        //配置审批人参数
+        approveMethod: 1,   // 审批方式：1-单人单审，2-多人单审，3-多人并审，4-多人串审
+        approveUsers: [
+          {userType: "固定人员", sort: 1, userList: ""},
+          {userType: "指定角色", sort: 2, userList: ""},
+          {userType: "api接口动态查询", sort: 3, userList: ""},
+        ],
+        // 审批节点排除人员
+        excludeUsers: [
+          {"uuid": "1001", "name": "test001"},
+          {"uuid": "1002", "name": "test002"},
+        ],
+        // 所有节点关于审批人（参与人）配置全量信息
+        nodeJoinUsersSet: new Map(),
+
       },
       renderData: {
         // 节点数据
@@ -146,63 +163,88 @@ export default {
     }
 
     // ↓↓↓ ##** 节点相关的页面可视化、只读性数据状态控制 **##   ↓↓↓
-    // 根据当前节点ID设置可视化配置信息
-    const fSetCurNodeViewSet = (curNodeId,pageCode) => {
-      if(curNodeId!=="" && pageCode!==""){
+    // 根据当前节点ID加载可视化、只读性配置信息
+    const fLoadCurNodeViewSet = (curNodeId, pageCode) => {
+      console.log(curNodeId, pageCode)
+      if (curNodeId !== "" && pageCode !== "") {
+        // 变量没有数据，就从关联表单加载默认配置
         stateData.wfNodeSet.curNodeViewSet = stateData.wfNodeSet.nodeViewSet.get(curNodeId)
-        if(!stateData.wfNodeSet.curNodeViewSet){
+        if (!stateData.wfNodeSet.curNodeViewSet) {
+          console.log("无值 - curNodeViewSet", stateData.wfNodeSet.curNodeViewSet)
           stateData.wfBaseInfoSet.pageLoad = ((WfApproveDataState.defineApproveFormPages.find(item => item.code === pageCode)))?.loadPage
           stateData.wfBaseInfoSet.pageLoad().then((module) => {
             stateData.wfNodeSet.curNodeViewSet = module.default.setup?.()?.formFieldsConfigForWF?.value
-            stateData.wfNodeSet.nodeViewSet.set(curNodeId, stateData.wfNodeSet.curNodeViewSet)
-
             // 将当前节点的可视化配置信息转换为数组形式，用于渲染界面数据(属于临时展示性数据)
             // console.log("节点ID信息不存在")
             fCurNodeViewObjToArray(stateData.wfNodeSet.curNodeViewSet)
           })
-        }else{
+        } else {
+          console.log("有值 - curNodeViewSet", stateData.wfNodeSet.curNodeViewSet)
+          // 变量有数据，就从变量获取对象 - 转为数组形式，可以渲染到界面
           // console.log("节点ID信息已经存在")
           // 将当前节点的可视化配置信息转换为数组形式，用于渲染界面数据(属于临时展示性数据)
           fCurNodeViewObjToArray(stateData.wfNodeSet.curNodeViewSet)
         }
-
       }
-
     }
     // 将当前节点的可视化、只读性配置对象信息转为数组形式，用于渲染界面数据
-    const  fCurNodeViewObjToArray=(curNodeViewSet)=>{
-      stateData.wfNodeSet.curNodeViewSetArray=[];
-      for(let key  in curNodeViewSet){
-        let tmpItem=curNodeViewSet[key]
-        tmpItem['key']=key   // 每个数组中设置一个固定的key，方便继续转为对象时使用
+    const fCurNodeViewObjToArray = (curNodeViewSet) => {
+      stateData.wfNodeSet.curNodeViewSetArray = [];
+      for (let key in curNodeViewSet) {
+        let tmpItem = curNodeViewSet[key]
+        tmpItem['key'] = key   // 每个数组中设置一个固定的key，方便继续转为对象时使用
         stateData.wfNodeSet.curNodeViewSetArray.push(tmpItem)
       }
     }
 
-    const  fCurNodeViewArrayToObj=()=>{
-      let tmpArray=stateData.wfNodeSet.curNodeViewSetArray
-      for(let item  of tmpArray){
-        stateData.wfNodeSet.curNodeViewSetArray[item.key]=item
+    // 根据当前节点配置的可视化、只读性参数保存到全量变量中
+    const fSaveCurNodeViewSet = (curNodeId) => {
+      if (curNodeId) {
+        // 保存时，curNodeViewSet 是对象形式，按照 key==> value 形式保存数据
+        let tmpArray = stateData.wfNodeSet.curNodeViewSetArray
+        for (let item of tmpArray) {
+          stateData.wfNodeSet.curNodeViewSet[item.key] = item
+        }
+        // 2. 保存当前节点的可视化配置对象到 Map 中
+        if (tmpArray.length>0) {
+          stateData.wfNodeSet.nodeViewSet.set(curNodeId, stateData.wfNodeSet.curNodeViewSet)
+        }
       }
+
     }
+
+
     //  保存数据状态
-    const fSavePageViewSet = () => {
-      // 1. 转换当前节点的可视化配置数组为对象形式
-      if(stateData.wfNodeSet.curSelectedNodeId && stateData.wfNodeSet.curNodeViewSet){
-        stateData.wfNodeSet.nodeViewSet.set(stateData.wfNodeSet.curSelectedNodeId, stateData.wfNodeSet.curNodeViewSet)
+    // const fSavePageViewSet = () => {
+    //   // 1. 转换当前节点的可视化配置数组为对象形式
+    //   // if (stateData.wfNodeSet.curSelectedNodeId && stateData.wfNodeSet.curNodeViewSet) {
+    //   //   stateData.wfNodeSet.nodeViewSet.set(stateData.wfNodeSet.curSelectedNodeId, stateData.wfNodeSet.curNodeViewSet)
+    //   // }
+    // }
+    //  ↑↑↑ ##** 节点相关的页面可视化、只读性数据状态控制 **##   ↑↑↑
+
+    // 保存节点审批人配置参数
+    const fSaveNodeApproveUsers = (curNodeId) => {
+      stateData.wfNodeSet.nodeJoinUsersSet.set(curNodeId, {
+        approveMethod: stateData.wfNodeSet.approveMethod,
+        approveUsers: stateData.wfNodeSet.approveUsers,
+        excludeUsers: stateData.wfNodeSet.excludeUsers,
+      })
+    }
+    // 加载节点审批人配置参数
+    const fLoadNodeApproveUsers = (curNodeId) => {
+      let nodeJoinUsersSet = stateData.wfNodeSet.nodeJoinUsersSet.get(curNodeId)
+      if (nodeJoinUsersSet) {
+        stateData.wfNodeSet.approveMethod = nodeJoinUsersSet.approveMethod
+        stateData.wfNodeSet.approveUsers = nodeJoinUsersSet.approveUsers
+        stateData.wfNodeSet.excludeUsers = nodeJoinUsersSet.excludeUsers
       }
     }
-    //  ↑↑↑ ##** 节点相关的页面可视化、只读性数据状态控制 **##   ↑↑↑
 
     // 保存工作流数据
     const fWfDesignSaveCallback = () => {
-      // 1. 转换当前节点的可视化配置数组为对象形式
-      fCurNodeViewArrayToObj()
-
-      //  保存
-      fSavePageViewSet()
-      console.log("工作流设计主界面 - 保存工作流数据", stateData)
-
+      console.log("工作流设计主界面 - 保存工作全量流数据:")
+      console.log(stateData)
     }
 
     onMounted(() => {
@@ -247,18 +289,39 @@ export default {
         },
       })
 
+      // 官方事件类型api地址：https://site.logic-flow.cn/api/event-center
+      // 常用事件类型：node:click、node:mouseleave（鼠标离开）、node:delete（删除节点）、node:dragstart（节点拖拽开始）、node:drop（节点拖拽结束）
       wf.on('node:click,edge:click,node:drag', (data) => {
         // 根据节点类型，可以自定设置属性
         // data.data.properties.startAtTime = '2025-07-08 00:00:00'
         // data.data.properties.startAfterSecond = '3600'
         // console.log("节点ID：", data.data.id, "节点是否选中：", data.isSelected)
         stateData.wfNodeSet.curSelectedNodeId = data.data.id
-        if(stateData.wfBaseInfoSet.pageCode===""){
+        if (stateData.wfBaseInfoSet.pageCode === "") {
           // alert("请在右侧基本信息页签绑定表单页面")
           commonFunc.Curd.FailTips("请在右侧基本信息页签绑定表单页面")
-        }else{
-          fSetCurNodeViewSet(data.data.id,stateData.wfBaseInfoSet.pageCode)
+        } else {
+          // 节点点击事件：
+          // 1. 加载节点可视化、只读性配置参数
+          fLoadCurNodeViewSet(data.data.id, stateData.wfBaseInfoSet.pageCode)
+          // 2. 加载节点审批人配置参数
+          fLoadNodeApproveUsers(data.data.id)
         }
+      })
+
+      // 注册节点事件-鼠标离开，方便保存节点设置的参数
+      wf.on('node:mouseleave', (data) => {
+        console.log("鼠标离开事件 - 节点ID：", data.data.id, "节点是否选中：", data.isSelected)
+        // 鼠标离开的节点id == 点击时记录的节点id，才保存，否则不保存(会覆盖之前的设置)
+        if( stateData.wfNodeSet.curSelectedNodeId === data.data.id){
+          // 鼠标离开事件：
+          //1.保存节点审批人配置参数
+          fSaveCurNodeViewSet(data.data.id)
+          //2.保存节点审批人配置参数
+          fSaveNodeApproveUsers(data.data.id)
+        }
+
+
 
       })
 
