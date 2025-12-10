@@ -58,8 +58,6 @@ export default {
     TableHeader1,
     TableHeader2,
     Paging,
-
-
   },
   props: {
     propSelect: Object,   // 属性名必须固定为： propSelect

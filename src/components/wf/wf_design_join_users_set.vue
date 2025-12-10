@@ -13,11 +13,11 @@
 
     <GroupPanel title="审批人设置">
       <template #groupContent>
-        <el-table :data="wfNodeSet.approveUsers" style="width: 100%" highlight-current-row size="small" max-height="250">
-          <el-table-column prop="userType" label="类型" width="200"/>
+        <el-table :data="joinApproveUsers" style="width: 100%" highlight-current-row size="small" max-height="250">
+          <el-table-column prop="type" label="类型" width="200"/>
           <el-table-column label="表达式">
             <template #default="scope">
-              <el-button size="small" type="primary"> 设置</el-button>
+              <el-button size="small" type="primary" @click="fSetApproveUsers(scope.row)"> 设置</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -26,9 +26,9 @@
 
     <GroupPanel title="排除审批人员">
       <template #groupContent>
-        <el-table  style="width: 100%" highlight-current-row size="small" max-height="300" :data="wfNodeSet.excludeUsers">
-          <el-table-column prop="id" label="ID" width="100"/>
-          <el-table-column prop="name" label="姓名"/>
+        <el-table style="width: 100%" highlight-current-row size="small" max-height="300" :data="wfNodeSet.excludeUsers">
+          <el-table-column prop="user_name" label="账号" width="100"/>
+          <el-table-column prop="real_name" label="姓名"/>
           <el-table-column label="">
             <template #header>
               操作&nbsp;&nbsp;&nbsp;&nbsp;
@@ -43,20 +43,24 @@
     </GroupPanel>
     <!--   引入用户公共组件  -->
     <SelectUser :propSelect="propSelectUser" @fSelectedCallback="fSelectedUserCallback"/>
+    <!--  引入审批人设置组件  -->
+    <WfDesignJoinUsersSetDetail :propSelect="propSelectApproveUsers"/>
+
   </div>
 </template>
 <script>
 import {reactive, inject, toRefs} from 'vue'
 import GroupPanel from "_c/common/group_panel.vue";
 import SelectUser from '@/components/common/select_user.vue'
-import index from "pinia-plugin-persist";
+import WfDesignJoinUsersSetDetail from '@/components/wf/wf_design_join_users_set_detail.vue'
 
 export default {
   name: "WfDesignJoinUsersSet",
+  // 注册组件
   components: {
     GroupPanel,
     SelectUser,
-    // 注册组件
+    WfDesignJoinUsersSetDetail,
   },
   props: {
     // propWf: {
@@ -69,12 +73,23 @@ export default {
   setup(props, context) {
     const wfNodeSet = inject('wfNodeSet')
     const stateData = reactive({
+      // 选择用户组件的参数
       propSelectUser: {
-        businessType: 1, // 1 = 固定人员，2 = 指定角色，3 = api接口动态查询 4 =排除人员，区分不同的事件类型，设置相关人员
+        businessType: 1, // 1 = 固定人员，2 = 指定岗位(角色)，3 = api接口动态查询 4 =排除人员，区分不同的事件类型，设置相关人员
         isShow: false,
         title: "选择用户",
         mode: 'more'  // 数据选择模式： one=单选（选择后返回的结果只有一条），more(允许选择多条数据)，选择结果是一个数组
       },
+      // 审批人设置组件的参数
+      propSelectApproveUsers: {
+        isShow: false,
+        title: "设置参与人",
+      },
+      joinApproveUsers: [
+        {type: "固定人员", no: 'setUser', setUserList: wfNodeSet.approveUsers.setUserList},
+        {type: "指定岗位(角色)", no: 'setPost', setPostList: wfNodeSet.approveUsers.setPostList},
+        {type: "api接口动态查询", no: 'findUserByApi', findUserByApiList: wfNodeSet.approveUsers.findUserByApiList},
+      ]
     })
 
     // 选择业务表单
@@ -102,13 +117,28 @@ export default {
     const fSelectedUserCallback = (rows) => {
       if (rows) {
         // 设置排除人员
-        if(stateData.propSelectUser.businessType===4){
+        if (stateData.propSelectUser.businessType === 4) {
           for (let item of rows) {
-            if(!wfNodeSet.excludeUsers.find((value,key)=>value.id===item.id)){
-              wfNodeSet.excludeUsers.push({id:item.id,name:item.real_name})
+            if (!wfNodeSet.excludeUsers.find((value, key) => value.id === item.id)) {
+              wfNodeSet.excludeUsers.push({user_name: item.user_name, real_name: item.real_name})
             }
           }
         }
+      }
+    }
+
+    // 2.设置审批人
+    const fSetApproveUsers = (row) => {
+      console.log("设置审批人:", row)
+      if (row.no === "setUser") {
+        stateData.propSelectApproveUsers.isShow = true
+
+      } else if (row.no === "setPost") {
+        // stateData.propSelectUser.businessType = 2
+
+      } else if (row.no === "findUserByApi") {
+        // stateData.propSelectUser.businessType = 3
+
       }
     }
 
@@ -119,7 +149,8 @@ export default {
       fSaveWf,
       fDelRelaIUser,
       fSelectUser,
-      fSelectedUserCallback
+      fSelectedUserCallback,
+      fSetApproveUsers
     }
   }
 }

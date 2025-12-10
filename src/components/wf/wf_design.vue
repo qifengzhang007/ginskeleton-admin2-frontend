@@ -96,15 +96,20 @@ export default {
 
         //配置审批人参数
         approveMethod: 1,   // 审批方式：1-单人单审，2-多人单审，3-多人并审，4-多人串审
-        approveUsers: [
-          {userType: "固定人员", sort: 1, userList: ""},
-          {userType: "指定角色", sort: 2, userList: ""},
-          {userType: "api接口动态查询", sort: 3, userList: ""},
-        ],
+        approveUsers:{
+          //指定人员
+          setUserList:[
+            // {"user_name": "1001", "real_name": "test001"},
+          ],
+          //指定岗位(角色)
+          setPostList:[],
+          //动态api接口查询用户
+          findUserByApiList:[],
+        },
         // 审批节点排除人员
         excludeUsers: [
-          // {"uuid": "1001", "name": "test001"},
-          // {"uuid": "1002", "name": "test002"},
+          // {"user_name": "1001", "real_name": "test001"},
+          // {"user_name": "1002", "real_name": "test002"},
         ],
         // 所有节点关于审批人（参与人）配置全量信息
         nodeJoinUsersSet: new Map(),

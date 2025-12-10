@@ -1,0 +1,109 @@
+<template>
+  <div>
+    <el-dialog v-model="propSelect.isShow" :title="propSelect.title.length>1?propSelect.title:'设置参与人'" width="50%" draggable top="10vh" @close="fClose">
+      <template #header>
+        <div>
+          <el-icon>
+            <Search color="#606060FF"/>
+          </el-icon>
+          {{ propSelect.title.length > 1 ? propSelect.title : '设置参与人' }}
+        </div>
+      </template>
+      <div style="margin-bottom: 10px">
+        <el-button type="primary" size="small" icon="Plus" @click="fSelectedUser">添加审批人</el-button>
+      </div>
+      <el-table ref="singleTableRef" size="small" style="width: 100%;height: 400px" :data="wfNodeSet.approveUsers.setUserList">
+        <el-table-column property="user_name" label="账号"/>
+        <el-table-column property="real_name" label="姓名"/>
+        <el-table-column label="">
+          <template #header>
+            删除
+          </template>
+          <template #default="scope">
+            <span class="del-rela-user" @click="fDelRelaIUser(scope.$index)">X</span>
+          </template>
+        </el-table-column>
+      </el-table>
+      <div style="margin-top: 10px;align-items: center;display: flex;justify-content: flex-end;">
+        <el-button type="primary" size="default" icon="Check" @click="fClose">确认</el-button>
+      </div>
+    </el-dialog>
+
+    <!--   引入用户公共组件  -->
+    <SelectUser :propSelect="propSelectUser" @fSelectedCallback="fSelectedUserCallback"/>
+
+  </div>
+</template>
+
+<script>
+import {reactive, inject, toRefs} from 'vue'
+import SelectUser from '@/components/common/select_user.vue'
+
+export default {
+  name: "WfDesignJoinUsersSetDetail",
+  // 注册组件
+  components: {
+    SelectUser
+  },
+  props: {
+    propSelect: Object,   // 属性名必须固定为： propSelect
+  },
+  emits: [''],
+  setup(props, context) {
+    const wfNodeSet = inject('wfNodeSet')
+    const {propSelect} = toRefs(props)
+
+    const stateData = reactive({
+      propSelectUser: {
+        isShow: false,
+        title: "选择用户",
+        mode: 'more'  // 数据选择模式： one=单选（选择后返回的结果只有一条），more(允许选择多条数据)，选择结果是一个数组
+      },
+    })
+
+
+    const fSelectedUser = () => {
+      stateData.propSelectUser.isShow = true
+    }
+    const fSelectedUserCallback = (rows) => {
+      if (rows) {
+        for (let item of rows) {
+          if (!wfNodeSet.approveUsers.setUserList.find((value, key) => value.user_name === item.user_name)) {
+            wfNodeSet.approveUsers.setUserList.push({user_name: item.user_name, real_name: item.real_name})
+          }
+        }
+      }
+    }
+    const fDelRelaIUser = (index) => {
+      wfNodeSet.approveUsers.setUserList.splice(index, 1)
+    }
+
+    const fClose = () => {
+      propSelect.value.isShow = false
+    }
+    return {
+      ...toRefs(stateData),
+      propSelect,
+      wfNodeSet,
+      fClose,
+      fSelectedUser,
+      fSelectedUserCallback,
+      fDelRelaIUser
+    }
+  }
+}
+</script>
+
+
+<style scoped>
+.del-rela-user {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 30px;
+  height: 25px;
+  border: #d8dee1 1px solid;
+  color: red;
+  cursor: pointer;
+}
+</style>

@@ -33,6 +33,7 @@ declare module 'vue' {
     ElBreadcrumb: typeof import('element-plus/es')['ElBreadcrumb']
     ElBreadcrumbItem: typeof import('element-plus/es')['ElBreadcrumbItem']
     ElButton: typeof import('element-plus/es')['ElButton']
+    ElButtonGroup: typeof import('element-plus/es')['ElButtonGroup']
     ElCarousel: typeof import('element-plus/es')['ElCarousel']
     ElCarouselItem: typeof import('element-plus/es')['ElCarouselItem']
     ElCheckbox: typeof import('element-plus/es')['ElCheckbox']
@@ -92,5 +93,6 @@ declare module 'vue' {
     WfWf_design_base_info_set: typeof import('./components/wf/wf_design_base_info_set.vue')['default']
     WfWf_design_form_page_set: typeof import('./components/wf/wf_design_form_page_set.vue')['default']
     WfWf_design_join_users_set: typeof import('./components/wf/wf_design_join_users_set.vue')['default']
+    WfWf_design_join_users_set_detail: typeof import('./components/wf/wf_design_join_users_set_detail.vue')['default']
   }
 }
