@@ -27,12 +27,12 @@
     <GroupPanel title="排除审批人员">
       <template #groupContent>
         <el-table  style="width: 100%" highlight-current-row size="small" max-height="300" :data="wfNodeSet.excludeUsers">
-          <el-table-column prop="uuid" label="ID" width="100"/>
+          <el-table-column prop="id" label="ID" width="100"/>
           <el-table-column prop="name" label="姓名"/>
           <el-table-column label="">
             <template #header>
               操作&nbsp;&nbsp;&nbsp;&nbsp;
-              <el-button size="small" type="primary"> &nbsp;+&nbsp;</el-button>
+              <el-button size="small" type="primary" @click="fSelectUser"> &nbsp;+&nbsp;</el-button>
             </template>
             <template #default="scope">
               <span class="del-rela-user" @click="fDelRelaIUser(scope.$index)">X</span>
@@ -41,17 +41,21 @@
         </el-table>
       </template>
     </GroupPanel>
-
+    <!--   引入用户公共组件  -->
+    <SelectUser :propSelect="propSelectUser" @fSelectedCallback="fSelectedUserCallback"/>
   </div>
 </template>
 <script>
 import {reactive, inject, toRefs} from 'vue'
 import GroupPanel from "_c/common/group_panel.vue";
+import SelectUser from '@/components/common/select_user.vue'
+import index from "pinia-plugin-persist";
 
 export default {
   name: "WfDesignJoinUsersSet",
   components: {
-    GroupPanel
+    GroupPanel,
+    SelectUser,
     // 注册组件
   },
   props: {
@@ -65,7 +69,12 @@ export default {
   setup(props, context) {
     const wfNodeSet = inject('wfNodeSet')
     const stateData = reactive({
-
+      propSelectUser: {
+        businessType: 1, // 1 = 固定人员，2 = 指定角色，3 = api接口动态查询 4 =排除人员，区分不同的事件类型，设置相关人员
+        isShow: false,
+        title: "选择用户",
+        mode: 'more'  // 数据选择模式： one=单选（选择后返回的结果只有一条），more(允许选择多条数据)，选择结果是一个数组
+      },
     })
 
     // 选择业务表单
@@ -83,12 +92,34 @@ export default {
       wfNodeSet.excludeUsers.splice(index, 1)
     }
 
+    // 1.选择用户
+    const fSelectUser = () => {
+      stateData.propSelectUser.businessType = 4
+      stateData.propSelectUser.isShow = true
+    }
+
+    // 水平表格：如果是单选模式（one），返回一行对象类型的数据，如果是多选模式（more），返回一个对象数组
+    const fSelectedUserCallback = (rows) => {
+      if (rows) {
+        // 设置排除人员
+        if(stateData.propSelectUser.businessType===4){
+          for (let item of rows) {
+            if(!wfNodeSet.excludeUsers.find((value,key)=>value.id===item.id)){
+              wfNodeSet.excludeUsers.push({id:item.id,name:item.real_name})
+            }
+          }
+        }
+      }
+    }
+
     return {
       ...toRefs(stateData),
       wfNodeSet,
       fSelectFormFile,
       fSaveWf,
-      fDelRelaIUser
+      fDelRelaIUser,
+      fSelectUser,
+      fSelectedUserCallback
     }
   }
 }

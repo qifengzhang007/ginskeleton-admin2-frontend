@@ -103,8 +103,8 @@ export default {
         ],
         // 审批节点排除人员
         excludeUsers: [
-          {"uuid": "1001", "name": "test001"},
-          {"uuid": "1002", "name": "test002"},
+          // {"uuid": "1001", "name": "test001"},
+          // {"uuid": "1002", "name": "test002"},
         ],
         // 所有节点关于审批人（参与人）配置全量信息
         nodeJoinUsersSet: new Map(),
