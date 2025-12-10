@@ -18,7 +18,7 @@
       <el-row justify="space-between">
         <el-col :span="22">
           <el-form-item label="绑定表单" prop="pageName">
-            <el-select v-model="wfBaseInfoSet.pageName" placeholder="Select" style="width: 304px" @change="fSelectFormPage">
+            <el-select v-model="wfBaseInfoSet.pageName" placeholder="请绑定表单页面" style="width: 304px" @change="fSelectFormPage">
               <el-option v-for="item in definedPages" :key="item.code" :label="item.name" :value="item.code"/>
             </el-select>
           </el-form-item>
