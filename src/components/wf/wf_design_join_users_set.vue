@@ -13,7 +13,7 @@
 
     <GroupPanel title="审批人设置">
       <template #groupContent>
-        <el-table :data="joinApproveUsers" style="width: 100%" highlight-current-row size="small" max-height="250">
+        <el-table style="width: 100%" highlight-current-row size="small" max-height="250" :data="joinApproveUsers" >
           <el-table-column prop="type" label="类型" width="200"/>
           <el-table-column label="表达式">
             <template #default="scope">
@@ -45,6 +45,10 @@
     <SelectUser :propSelect="propSelectUser" @fSelectedCallback="fSelectedUserCallback"/>
     <!--  引入审批人设置组件  -->
     <WfDesignJoinUsersSetDetail :propSelect="propSelectApproveUsers"/>
+    <!--  引入审批岗位设置组件  -->
+    <WfDesignJoinPostSetDetail :propSelect="propSelectApprovePost"/>
+    <!--  引入通过sql表达式查询审批人  -->
+    <WfDesignJoinUserBySqlExpr :propSelect="propSelectApproveUserBySqlExpr"/>
 
   </div>
 </template>
@@ -53,6 +57,8 @@ import {reactive, inject, toRefs} from 'vue'
 import GroupPanel from "_c/common/group_panel.vue";
 import SelectUser from '@/components/common/select_user.vue'
 import WfDesignJoinUsersSetDetail from '@/components/wf/wf_design_join_users_set_detail.vue'
+import WfDesignJoinPostSetDetail from '@/components/wf/wf_design_join_post_set_detail.vue'
+import WfDesignJoinUserBySqlExpr from '@/components/wf/wf_design_join_user_by_sql_expr.vue'
 
 export default {
   name: "WfDesignJoinUsersSet",
@@ -61,6 +67,8 @@ export default {
     GroupPanel,
     SelectUser,
     WfDesignJoinUsersSetDetail,
+    WfDesignJoinPostSetDetail,
+    WfDesignJoinUserBySqlExpr,
   },
   props: {
     // propWf: {
@@ -88,8 +96,17 @@ export default {
       joinApproveUsers: [
         {type: "固定人员", no: 'setUser', setUserList: wfNodeSet.approveUsers.setUserList},
         {type: "指定岗位(角色)", no: 'setPost', setPostList: wfNodeSet.approveUsers.setPostList},
-        {type: "api接口动态查询", no: 'findUserByApi', findUserByApiList: wfNodeSet.approveUsers.findUserByApiList},
-      ]
+        {type: "sql 动态查询", no: 'findUserBySql', findUserByApiList: wfNodeSet.approveUsers.findUserByApiList},
+      ],
+      propSelectApprovePost:{
+        isShow: false,
+        title: "设置审批岗位",
+      },
+      // 审批人通过sql表达式查询组件的参数
+      propSelectApproveUserBySqlExpr: {
+        isShow: false,
+        title: "通过sql表达式查询审批人",
+      },
     })
 
     // 选择业务表单
@@ -120,7 +137,7 @@ export default {
         if (stateData.propSelectUser.businessType === 4) {
           for (let item of rows) {
             if (!wfNodeSet.excludeUsers.find((value, key) => value.id === item.id)) {
-              wfNodeSet.excludeUsers.push({user_name: item.user_name, real_name: item.real_name})
+              wfNodeSet.excludeUsers.push({id:item.id,user_name: item.user_name, real_name: item.real_name})
             }
           }
         }
@@ -134,11 +151,9 @@ export default {
         stateData.propSelectApproveUsers.isShow = true
 
       } else if (row.no === "setPost") {
-        // stateData.propSelectUser.businessType = 2
-
-      } else if (row.no === "findUserByApi") {
-        // stateData.propSelectUser.businessType = 3
-
+        stateData.propSelectApprovePost.isShow = true
+      } else if (row.no === "findUserBySql") {
+        stateData.propSelectApproveUserBySqlExpr.isShow = true
       }
     }
 

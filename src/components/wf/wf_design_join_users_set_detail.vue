@@ -1,6 +1,6 @@
 <template>
   <div>
-    <el-dialog v-model="propSelect.isShow" :title="propSelect.title.length>1?propSelect.title:'设置参与人'" width="50%" draggable top="10vh" @close="fClose">
+    <el-dialog v-model="propSelect.isShow" :title="propSelect.title.length>1?propSelect.title:'设置参与人'" width="50%" draggable top="10vh"  @close="fClose">
       <template #header>
         <div>
           <el-icon>
@@ -68,8 +68,8 @@ export default {
     const fSelectedUserCallback = (rows) => {
       if (rows) {
         for (let item of rows) {
-          if (!wfNodeSet.approveUsers.setUserList.find((value, key) => value.user_name === item.user_name)) {
-            wfNodeSet.approveUsers.setUserList.push({user_name: item.user_name, real_name: item.real_name})
+          if (!wfNodeSet.approveUsers.setUserList.find((value, key) => value.id === item.id)) {
+            wfNodeSet.approveUsers.setUserList.push({id:item.id,user_name: item.user_name, real_name: item.real_name})
           }
         }
       }

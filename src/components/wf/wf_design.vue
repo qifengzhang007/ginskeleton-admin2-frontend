@@ -97,20 +97,16 @@ export default {
         //配置审批人参数
         approveMethod: 1,   // 审批方式：1-单人单审，2-多人单审，3-多人并审，4-多人串审
         approveUsers:{
-          //指定人员
-          setUserList:[
-            // {"user_name": "1001", "real_name": "test001"},
-          ],
+          //指定人员, // {"user_name": "1001", "real_name": "test001"},
+          setUserList:[],
           //指定岗位(角色)
           setPostList:[],
-          //动态api接口查询用户
-          findUserByApiList:[],
+          //通过sql表达式查询用户
+          findUserBySqlExpr:'',
         },
         // 审批节点排除人员
-        excludeUsers: [
-          // {"user_name": "1001", "real_name": "test001"},
-          // {"user_name": "1002", "real_name": "test002"},
-        ],
+        // {"user_name": "1001", "real_name": "test001"},
+        excludeUsers: [],
         // 所有节点关于审批人（参与人）配置全量信息
         nodeJoinUsersSet: new Map(),
 
@@ -170,12 +166,12 @@ export default {
     // ↓↓↓ ##** 节点相关的页面可视化、只读性数据状态控制 **##   ↓↓↓
     // 根据当前节点ID加载可视化、只读性配置信息
     const fLoadCurNodeViewSet = (curNodeId, pageCode) => {
-      console.log(curNodeId, pageCode)
+      // console.log(curNodeId, pageCode)
       if (curNodeId !== "" && pageCode !== "") {
         // 变量没有数据，就从关联表单加载默认配置
         stateData.wfNodeSet.curNodeViewSet = stateData.wfNodeSet.nodeViewSet.get(curNodeId)
         if (!stateData.wfNodeSet.curNodeViewSet) {
-          console.log("无值 - curNodeViewSet", stateData.wfNodeSet.curNodeViewSet)
+          // console.log("无值 - curNodeViewSet", stateData.wfNodeSet.curNodeViewSet)
           stateData.wfBaseInfoSet.pageLoad = ((WfApproveDataState.defineApproveFormPages.find(item => item.code === pageCode)))?.loadPage
           stateData.wfBaseInfoSet.pageLoad().then((module) => {
             stateData.wfNodeSet.curNodeViewSet = module.default.setup?.()?.formFieldsConfigForWF?.value
@@ -184,7 +180,7 @@ export default {
             fCurNodeViewObjToArray(stateData.wfNodeSet.curNodeViewSet)
           })
         } else {
-          console.log("有值 - curNodeViewSet", stateData.wfNodeSet.curNodeViewSet)
+          // console.log("有值 - curNodeViewSet", stateData.wfNodeSet.curNodeViewSet)
           // 变量有数据，就从变量获取对象 - 转为数组形式，可以渲染到界面
           // console.log("节点ID信息已经存在")
           // 将当前节点的可视化配置信息转换为数组形式，用于渲染界面数据(属于临时展示性数据)
@@ -215,34 +211,39 @@ export default {
           stateData.wfNodeSet.nodeViewSet.set(curNodeId, stateData.wfNodeSet.curNodeViewSet)
         }
       }
-
     }
-
-
-    //  保存数据状态
-    // const fSavePageViewSet = () => {
-    //   // 1. 转换当前节点的可视化配置数组为对象形式
-    //   // if (stateData.wfNodeSet.curSelectedNodeId && stateData.wfNodeSet.curNodeViewSet) {
-    //   //   stateData.wfNodeSet.nodeViewSet.set(stateData.wfNodeSet.curSelectedNodeId, stateData.wfNodeSet.curNodeViewSet)
-    //   // }
-    // }
     //  ↑↑↑ ##** 节点相关的页面可视化、只读性数据状态控制 **##   ↑↑↑
 
     // 保存节点审批人配置参数
     const fSaveNodeApproveUsers = (curNodeId) => {
+      // 使用深拷贝来保存审批人配置，避免引用共享问题
+      const deepCopyApproveUsers = JSON.parse(JSON.stringify(stateData.wfNodeSet.approveUsers));
+      const deepCopyExcludeUsers = JSON.parse(JSON.stringify(stateData.wfNodeSet.excludeUsers));
+      
       stateData.wfNodeSet.nodeJoinUsersSet.set(curNodeId, {
         approveMethod: stateData.wfNodeSet.approveMethod,
-        approveUsers: stateData.wfNodeSet.approveUsers,
-        excludeUsers: stateData.wfNodeSet.excludeUsers,
+        approveUsers: deepCopyApproveUsers,
+        excludeUsers: deepCopyExcludeUsers,
       })
     }
+
     // 加载节点审批人配置参数
     const fLoadNodeApproveUsers = (curNodeId) => {
       let nodeJoinUsersSet = stateData.wfNodeSet.nodeJoinUsersSet.get(curNodeId)
       if (nodeJoinUsersSet) {
         stateData.wfNodeSet.approveMethod = nodeJoinUsersSet.approveMethod
-        stateData.wfNodeSet.approveUsers = nodeJoinUsersSet.approveUsers
-        stateData.wfNodeSet.excludeUsers = nodeJoinUsersSet.excludeUsers
+        // 使用深拷贝来加载审批人配置，避免引用共享问题
+        stateData.wfNodeSet.approveUsers = JSON.parse(JSON.stringify(nodeJoinUsersSet.approveUsers))
+        stateData.wfNodeSet.excludeUsers = JSON.parse(JSON.stringify(nodeJoinUsersSet.excludeUsers))
+      } else {
+        // 如果节点没有保存过配置，重置为默认值
+        stateData.wfNodeSet.approveMethod = 1
+        stateData.wfNodeSet.approveUsers = {
+          setUserList: [],
+          setPostList: [],
+          findUserBySqlExpr: '',
+        }
+        stateData.wfNodeSet.excludeUsers = []
       }
     }
 

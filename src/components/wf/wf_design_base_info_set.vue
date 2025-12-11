@@ -146,24 +146,24 @@ export default {
     }
 
     // 根据表单组件路径获取组件内部有关工作流对象(变量)的值
-    const fParseComponentRelaStateData = async (componentAbsPath) => {
-      //
-      try {
-        // 方案1: 通过已知组件映射
-        const formComponents = {
-          componentAbsPath: () => import('@/components/system-setting/button/create_edit.vue')
-        };
-
-        if (formComponents[componentAbsPath]) {
-          const module = await formComponents[componentAbsPath]();
-          // 获取组件配置
-          stateData.formComponentConfig = module.default.setup?.()?.formFieldsConfigForWF;
-          console.log("wf-状态变量：", stateData.formComponentConfig)
-        }
-      } catch (error) {
-        console.error('异步加载表单配置失败:', error);
-      }
-    }
+    // const fParseComponentRelaStateData = async (componentAbsPath) => {
+    //   //
+    //   try {
+    //     // 方案1: 通过已知组件映射
+    //     const formComponents = {
+    //       componentAbsPath: () => import('@/components/system-setting/button/create_edit.vue')
+    //     };
+    //
+    //     if (formComponents[componentAbsPath]) {
+    //       const module = await formComponents[componentAbsPath]();
+    //       // 获取组件配置
+    //       stateData.formComponentConfig = module.default.setup?.()?.formFieldsConfigForWF;
+    //       console.log("wf-状态变量：", stateData.formComponentConfig)
+    //     }
+    //   } catch (error) {
+    //     console.error('异步加载表单配置失败:', error);
+    //   }
+    // }
 
     return {
       ...toRefs(stateData),
@@ -172,7 +172,7 @@ export default {
       fUploadFileChange,
       fSaveWf,
       // WF 状态变量函数
-      fParseComponentRelaStateData
+      // fParseComponentRelaStateData
     }
   }
 }
