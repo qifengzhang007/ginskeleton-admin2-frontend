@@ -63,7 +63,7 @@
 </template>
 
 <script>
-import {reactive, toRefs} from "vue";
+import {reactive, toRefs,provide} from "vue";
 import commonFunc from '@/libs/common_func'
 import SeekbarForDrawer from '@/components/common/seekbar_for_drawer.vue'
 import {create, edit} from '@/api/system-setting/button'
@@ -79,7 +79,7 @@ export default {
   emits: ['fCreateEditCallback'],
   setup(props, context) {
     const {propCreateEdit} = toRefs(props)
-
+    provide('propCreateEdit', propCreateEdit)  // 提供出去
     const stateData = reactive({
       drawerSize: '55%',
       formRef: {},
@@ -92,6 +92,8 @@ export default {
       },
       // 表单字段配置，用于需要被工作流审批的表单
       formFieldsConfigForWF:{
+        // 这里面的字段以对象形式定义， 主要用于控制界面元素的可视性、只读性
+        // label 主要给工作流设计器展示字段使用
         cn_name: { label: '按钮名', visible: true, readonly: false },
         en_name: { label: '英文编码',  visible: true, readonly: false },
         color: { label: '按钮颜色',  visible: true, readonly: false },
