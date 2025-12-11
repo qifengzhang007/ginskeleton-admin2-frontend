@@ -74,6 +74,7 @@ export default {
 
     const stateData = reactive({
       activeTabName: "first",
+      // 基本信息配置 -> 所有节点都通用的内容
       wfBaseInfoSet: {
         wfNo: 'wf-2025-001',
         wfName: 'wf-测试工作流',
@@ -86,7 +87,7 @@ export default {
         pageCode: '',
         pageLoad: {},
       },
-      // 审批节点
+      // 审批节点配置->每个节点有属于自己的动态配置参数
       wfNodeSet: {
         // 配置页面的可视性
         curSelectedNodeId: '',  //记录当前选中的节点ID
@@ -254,7 +255,6 @@ export default {
     }
 
     onMounted(() => {
-
       const wf = new LogicFlow({
         container: wfContainer.value,
         grid: {
