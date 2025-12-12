@@ -59,6 +59,9 @@
       </template>
 
     </el-drawer>
+    <!--工作流组件做为子组件，用于控制(操作)表单界面的数据状态-->
+    <WfDesign :propFormPage="propCreateEdit"/>
+
   </div>
 </template>
 
@@ -67,11 +70,14 @@ import {reactive, toRefs,provide} from "vue";
 import commonFunc from '@/libs/common_func'
 import SeekbarForDrawer from '@/components/common/seekbar_for_drawer.vue'
 import {create, edit} from '@/api/system-setting/button'
+// 导入工作流组件 - 开
+import WfDesign  from '@/components/wf/wf_design.vue'
 
 export default {
   name: "CreateEdit",
   components: {
     SeekbarForDrawer,
+    WfDesign
   },
   props: {
     propCreateEdit: Object,
@@ -79,7 +85,6 @@ export default {
   emits: ['fCreateEditCallback'],
   setup(props, context) {
     const {propCreateEdit} = toRefs(props)
-    provide('propCreateEdit', propCreateEdit)  // 提供出去
     const stateData = reactive({
       drawerSize: '55%',
       formRef: {},

@@ -108,6 +108,9 @@ export default {
       // console.log('pageCode:' + pageCode)
       wfBaseInfoSet.pageCode=pageCode
       wfBaseInfoSet.pageLoad = ((WfApproveDataState.defineApproveFormPages.find(item => item.code === pageCode)))?.loadPage
+      //
+      //module.default.setup?.()?.propCreateEdit?.value
+      console.log("调试表单对象 propCreateEdit 的值：")
     }
 
 

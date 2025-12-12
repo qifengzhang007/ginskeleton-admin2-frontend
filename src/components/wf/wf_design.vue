@@ -49,6 +49,8 @@ import WfDesignBaseInfoSet from './wf_design_base_info_set.vue'
 import WfDesignFormPageSet from './wf_design_form_page_set.vue'
 import WfDesignJoinUsersSet from './wf_design_join_users_set.vue'
 
+// 导入需要被审批的
+
 // 业务配置
 import WfApproveDataState from './wf_busyness_data.js'
 
@@ -62,18 +64,33 @@ export default {
     // CreatedEdit
   },
   props: {
-    propWf: {
-      type: Object,
-      default: {}
-    }
+    // 流程设计器绑定的表单对象，被每个页面引用以后，相关值是动态的
+    propFormPage: Object,
+    // propWf: {
+    //   type: Object,
+    //   default: {}
+    // }
   },
   setup(props, context) {
-    // const {propWf} = toRefs(props)
+    const {propFormPage} = toRefs(props)
+
+    // 创建一个本地的测试数据对象
+    const testFormData = reactive({
+      value: null
+    })
 
     let wfContainer = useTemplateRef('wf-container')
 
     const stateData = reactive({
       activeTabName: "first",
+      // 将工作流需要审批的页面一次性注册在这里，
+      // registerComponent:[
+      //   {
+      //     name:"开发测试(按钮-新增页面的审批)",
+      //     code:"button_create_edit",   // 建议指定页面的路径
+      //     component:'',
+      //   }
+      // ],
       // 基本信息配置 -> 所有节点都通用的内容
       wfBaseInfoSet: {
         wfNo: 'wf-2025-001',
@@ -86,6 +103,7 @@ export default {
         pageName: '',
         pageCode: '',
         pageLoad: {},
+        // propCreateEdit: {},  // 每个表单界面展示的表单对象
       },
       // 审批节点配置->每个节点有属于自己的动态配置参数
       wfNodeSet: {
@@ -159,6 +177,60 @@ export default {
     // 将需要的数据提供给子组件
     provide("wfBaseInfoSet", stateData.wfBaseInfoSet)
     provide("wfNodeSet", stateData.wfNodeSet)
+
+    // 替换SQL语句中的变量为真实值。， 注意：在工作流设计阶段不替换，仅在工作流运行时替换。
+    const fReplaceSqlVariables = (sqlExpr) => {
+      // 优先使用 propFormPage.value，如果为空则使用测试数据
+      const formData = propFormPage.value || testFormData.value;
+      if (!sqlExpr || !formData) {
+        return sqlExpr;
+      }
+
+      // 第一步：处理已经被引号包围的变量（如 '${propFormPage.value.cn_name}' 或 "${propFormPage.value.cn_name}"）
+      let result = sqlExpr;
+
+      // 处理单引号包围的变量
+      result = result.replace(/'(\$\{propFormPage\.value\.(\w+)\})'/g, (match, fullVar, fieldName) => {
+        const fieldValue = formData[fieldName];
+        if (fieldValue === null || fieldValue === undefined) {
+          return 'NULL';
+        }
+        return `'${String(fieldValue).replace(/'/g, "''")}'`; // 转义单引号
+      });
+
+      // 处理双引号包围的变量
+      result = result.replace(/"(\$\{propFormPage\.value\.(\w+)\})"/g, (match, fullVar, fieldName) => {
+        const fieldValue = formData[fieldName];
+        if (fieldValue === null || fieldValue === undefined) {
+          return 'NULL';
+        }
+        return `'${String(fieldValue).replace(/'/g, "''")}'`; // 转义单引号，统一使用单引号
+      });
+
+      // 第二步：处理没有被引号包围的变量
+      result = result.replace(/\$\{propFormPage\.value\.(\w+)\}/g, (match, fieldName) => {
+        const fieldValue = formData[fieldName];
+
+        // 根据字段值的类型进行适当的转义处理
+        if (fieldValue === null || fieldValue === undefined) {
+          return 'NULL';
+        } else if (typeof fieldValue === 'string') {
+          // 字符串类型需要加引号
+          return `'${fieldValue.replace(/'/g, "''")}'`; // 转义单引号
+        } else if (typeof fieldValue === 'number') {
+          // 数字类型直接返回
+          return fieldValue.toString();
+        } else if (typeof fieldValue === 'boolean') {
+          // 布尔类型转换为数字
+          return fieldValue ? '1' : '0';
+        } else {
+          // 其他类型转换为字符串并加引号
+          return `'${String(fieldValue).replace(/'/g, "''")}'`;
+        }
+      });
+
+      return result;
+    }
 
     const fTabClick = (tab, event) => {
       // console.log("tab被点击事件-tab：", tab.index)
@@ -247,11 +319,32 @@ export default {
         stateData.wfNodeSet.excludeUsers = []
       }
     }
-
+    // 设置静态测试值
+    const fSetTestData = () => {
+      //
+      // propFormPage.value={id:4,  cn_name: "查询"}    // 属性变量具有单向性，不能直接整个对象赋值
+      testFormData.value = {
+        id: 4,
+        created_at: "2021-01-28 09:45:50",
+        updated_at: "2022-06-03 17:58:54",
+        cn_name: "查询",
+        en_name: "select",
+        allow_method: "GET",
+        color: "#409eff",
+        status: 1,
+        remark: "primary"
+      }
+    }
     // 保存工作流数据
     const fWfDesignSaveCallback = () => {
       console.log("工作流设计主界面 - 保存工作全量流数据:")
       console.log(stateData)
+      // 添加详细的调试信息
+      fSetTestData()  // 手动调用赋值
+      // 测试sql替换后的变量
+      const originalSql = stateData.wfNodeSet.approveUsers.findUserBySqlExpr
+      const replacedSql = fReplaceSqlVariables(originalSql)
+      console.log("原始SQL:", originalSql,"替换后SQL:", replacedSql)
     }
 
     onMounted(() => {
