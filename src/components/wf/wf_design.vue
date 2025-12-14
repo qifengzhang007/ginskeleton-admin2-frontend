@@ -115,13 +115,13 @@ export default {
 
         //配置审批人参数
         approveMethod: 1,   // 审批方式：1-单人单审，2-多人单审，3-多人并审，4-多人串审
-        approveUsers:{
+        approveUsers: {
           //指定人员, // {"user_name": "1001", "real_name": "test001"},
-          setUserList:[],
+          setUserList: [],
           //指定岗位(角色)
-          setPostList:[],
+          setPostList: [],
           //通过sql表达式查询用户
-          findUserBySqlExpr:'',
+          findUserBySqlExpr: '',
         },
         // 审批节点排除人员
         // {"user_name": "1001", "real_name": "test001"},
@@ -129,6 +129,34 @@ export default {
         // 所有节点关于审批人（参与人）配置全量信息
         nodeJoinUsersSet: new Map(),
 
+        // 节点事件配置
+        actionEvent: [
+          {
+            "type": "back", "action": "退回", isActive: 1, jsCode: '', fEvent: () => {
+              // 退回事件处理
+              console.log("每个节点都能获取属性对象 propFormPage 的值，支持修改具体字段")
+              propFormPage.value.cn_name = "按钮名称 - 开发测试"
+            }
+          },
+          {
+            "type": "save", "action": "保存", isActive: 1, jsCode: '', fEvent: () => {
+              console.log()
+            }
+          },
+          {
+            "type": "next", "action": "提交", isActive: 1, jsCode: '', fEvent: () => {
+            }
+          },
+          {
+            "type": "pre", "action": "加签(前置)", isActive: 0, jsCode: '', fEvent: () => {
+            }
+          },
+          {
+            "type": "after", "action": "加签(后置)", isActive: 0, jsCode: '', fEvent: () => {
+            }
+          }
+        ],
+        nodeEventSet: new Map(),
       },
       renderData: {
         // 节点数据
@@ -280,7 +308,7 @@ export default {
           stateData.wfNodeSet.curNodeViewSet[item.key] = item
         }
         // 2. 保存当前节点的可视化配置对象到 Map 中
-        if (tmpArray.length>0) {
+        if (tmpArray.length > 0) {
           stateData.wfNodeSet.nodeViewSet.set(curNodeId, stateData.wfNodeSet.curNodeViewSet)
         }
       }
@@ -292,7 +320,7 @@ export default {
       // 使用深拷贝来保存审批人配置，避免引用共享问题
       const deepCopyApproveUsers = JSON.parse(JSON.stringify(stateData.wfNodeSet.approveUsers));
       const deepCopyExcludeUsers = JSON.parse(JSON.stringify(stateData.wfNodeSet.excludeUsers));
-      
+
       stateData.wfNodeSet.nodeJoinUsersSet.set(curNodeId, {
         approveMethod: stateData.wfNodeSet.approveMethod,
         approveUsers: deepCopyApproveUsers,
@@ -344,7 +372,7 @@ export default {
       // 测试sql替换后的变量
       const originalSql = stateData.wfNodeSet.approveUsers.findUserBySqlExpr
       const replacedSql = fReplaceSqlVariables(originalSql)
-      console.log("原始SQL:", originalSql,"替换后SQL:", replacedSql)
+      console.log("原始SQL:", originalSql, "替换后SQL:", replacedSql)
     }
 
     onMounted(() => {
@@ -412,14 +440,13 @@ export default {
       wf.on('node:mouseleave', (data) => {
         console.log("鼠标离开事件 - 节点ID：", data.data.id, "节点是否选中：", data.isSelected)
         // 鼠标离开的节点id == 点击时记录的节点id，才保存，否则不保存(会覆盖之前的设置)
-        if( stateData.wfNodeSet.curSelectedNodeId === data.data.id){
+        if (stateData.wfNodeSet.curSelectedNodeId === data.data.id) {
           // 鼠标离开事件：
           //1.保存节点审批人配置参数
           fSaveCurNodeViewSet(data.data.id)
           //2.保存节点审批人配置参数
           fSaveNodeApproveUsers(data.data.id)
         }
-
 
 
       })
