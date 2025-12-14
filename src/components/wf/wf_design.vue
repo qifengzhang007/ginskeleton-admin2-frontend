@@ -214,11 +214,11 @@ export default {
         return sqlExpr;
       }
 
-      // 第一步：处理已经被引号包围的变量（如 '${propFormPage.value.cn_name}' 或 "${propFormPage.value.cn_name}"）
+      // 第一步：处理已经被引号包围的变量（如 '${propFormPage.cn_name}' 或 "${propFormPage.cn_name}"）
       let result = sqlExpr;
 
       // 处理单引号包围的变量
-      result = result.replace(/'(\$\{propFormPage\.value\.(\w+)\})'/g, (match, fullVar, fieldName) => {
+      result = result.replace(/'(\$\{propFormPage\.(\w+)\})'/g, (match, fullVar, fieldName) => {
         const fieldValue = formData[fieldName];
         if (fieldValue === null || fieldValue === undefined) {
           return 'NULL';
@@ -227,7 +227,7 @@ export default {
       });
 
       // 处理双引号包围的变量
-      result = result.replace(/"(\$\{propFormPage\.value\.(\w+)\})"/g, (match, fullVar, fieldName) => {
+      result = result.replace(/"(\$\{propFormPage\.(\w+)\})"/g, (match, fullVar, fieldName) => {
         const fieldValue = formData[fieldName];
         if (fieldValue === null || fieldValue === undefined) {
           return 'NULL';
@@ -236,7 +236,7 @@ export default {
       });
 
       // 第二步：处理没有被引号包围的变量
-      result = result.replace(/\$\{propFormPage\.value\.(\w+)\}/g, (match, fieldName) => {
+      result = result.replace(/\$\{propFormPage\.(\w+)\}/g, (match, fieldName) => {
         const fieldValue = formData[fieldName];
 
         // 根据字段值的类型进行适当的转义处理
