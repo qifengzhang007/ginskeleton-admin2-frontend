@@ -11,13 +11,15 @@
             <WfDesignBaseInfoSet @fWfDesignSaveCallback="fWfDesignSaveCallback"/>
           </el-tab-pane>
 
-          <el-tab-pane label="表单控制" name="second">
+          <el-tab-pane label="页面属性设置" name="second">
             <WfDesignFormPageSet/>
           </el-tab-pane>
-          <el-tab-pane label="参与人" name="third">
+          <el-tab-pane label="参与人设置" name="third">
             <WfDesignJoinUsersSet/>
           </el-tab-pane>
-          <el-tab-pane label="事件处理" name="fourth">事件处理</el-tab-pane>
+          <el-tab-pane label="事件设置" name="fourth">
+            <WfDesignEventSet/>
+          </el-tab-pane>
         </el-tabs>
       </div>
     </template>
@@ -48,6 +50,7 @@ import '@logicflow/extension/es/index.css';
 import WfDesignBaseInfoSet from './wf_design_base_info_set.vue'
 import WfDesignFormPageSet from './wf_design_form_page_set.vue'
 import WfDesignJoinUsersSet from './wf_design_join_users_set.vue'
+import WfDesignEventSet from './wf_design_event_set.vue'
 
 // 导入需要被审批的
 
@@ -61,6 +64,7 @@ export default {
     WfDesignBaseInfoSet,
     WfDesignJoinUsersSet,
     WfDesignFormPageSet,
+    WfDesignEventSet,
     // CreatedEdit
   },
   props: {
@@ -130,32 +134,29 @@ export default {
         nodeJoinUsersSet: new Map(),
 
         // 节点事件配置
+        tempShowEventExpr: '', // 临时展示事件表达式，用于在事件设置弹窗中展示
         actionEvent: [
           {
-            "type": "back", "action": "退回", isActive: 1, jsCode: '', fEvent: () => {
-              // 退回事件处理
-              console.log("每个节点都能获取属性对象 propFormPage 的值，支持修改具体字段")
-              propFormPage.value.cn_name = "按钮名称 - 开发测试"
-            }
+            "type": "wfBack", "action": "退回", isActive: 1, jsCode: '', fEvent: null // 动态生成的函数
           },
           {
-            "type": "save", "action": "保存", isActive: 1, jsCode: '', fEvent: () => {
-              console.log()
-            }
+            "type": "wfSave", "action": "保存", isActive: 1, jsCode: '', fEvent: null
           },
           {
-            "type": "next", "action": "提交", isActive: 1, jsCode: '', fEvent: () => {
-            }
+            "type": "wfBeforeNext", "action": "加签(前置)", isActive: 0, jsCode: '', fEvent: null
           },
           {
-            "type": "pre", "action": "加签(前置)", isActive: 0, jsCode: '', fEvent: () => {
-            }
+            "type": "wfNext", "action": "提交", isActive: 1, jsCode: '', fEvent: null
           },
           {
-            "type": "after", "action": "加签(后置)", isActive: 0, jsCode: '', fEvent: () => {
-            }
+            "type": "wfNextAfter", "action": "加签(后置)", isActive: 0, jsCode: '', fEvent: null
           }
         ],
+        // jsCode 示例代码
+        // console.log("执行保存操作");
+        // propFormPage.updated_at = new Date().toLocaleString();
+        // 设置状态为已保存
+        // propFormPage.status = 1;
         nodeEventSet: new Map(),
       },
       renderData: {
@@ -202,10 +203,6 @@ export default {
       }
     })
 
-    // 将需要的数据提供给子组件
-    provide("wfBaseInfoSet", stateData.wfBaseInfoSet)
-    provide("wfNodeSet", stateData.wfNodeSet)
-
     // 替换SQL语句中的变量为真实值。， 注意：在工作流设计阶段不替换，仅在工作流运行时替换。
     const fReplaceSqlVariables = (sqlExpr) => {
       // 优先使用 propFormPage.value，如果为空则使用测试数据
@@ -218,7 +215,7 @@ export default {
       let result = sqlExpr;
 
       // 处理单引号包围的变量
-      result = result.replace(/'(\$\{propFormPage\.(\w+)\})'/g, (match, fullVar, fieldName) => {
+      result = result.replace(/'(\$\{propFormPage\.value\.(\w+)\})'/g, (match, fullVar, fieldName) => {
         const fieldValue = formData[fieldName];
         if (fieldValue === null || fieldValue === undefined) {
           return 'NULL';
@@ -227,7 +224,7 @@ export default {
       });
 
       // 处理双引号包围的变量
-      result = result.replace(/"(\$\{propFormPage\.(\w+)\})"/g, (match, fullVar, fieldName) => {
+      result = result.replace(/"(\$\{propFormPage\.value\.(\w+)\})"/g, (match, fullVar, fieldName) => {
         const fieldValue = formData[fieldName];
         if (fieldValue === null || fieldValue === undefined) {
           return 'NULL';
@@ -236,7 +233,7 @@ export default {
       });
 
       // 第二步：处理没有被引号包围的变量
-      result = result.replace(/\$\{propFormPage\.(\w+)\}/g, (match, fieldName) => {
+      result = result.replace(/\$\{propFormPage\.value\.(\w+)\}/g, (match, fieldName) => {
         const fieldValue = formData[fieldName];
 
         // 根据字段值的类型进行适当的转义处理
@@ -363,6 +360,91 @@ export default {
         remark: "primary"
       }
     }
+
+    //  js 事件处理逻辑
+    // ↓↓↓  动态执行JS代码的函数   ↓↓↓
+    const fExecuteJsCode = (jsCode, contextVars) => {
+      try {
+        // 创建参数名称数组
+        const paramNames = Object.keys(contextVars);
+        const paramValues = Object.values(contextVars);
+
+        // 使用 Function 构造函数创建函数
+        const func = new Function(...paramNames, `
+                try {
+                    ${jsCode}
+                    return { success: true, message: "执行成功" };
+                } catch(error) {
+                    console.error("JS代码执行错误:", error);
+                    return { success: false, message: error.message };
+                }
+            `);
+
+        // 执行函数
+        return func(...paramValues);
+      } catch (error) {
+        console.error("JS代码编译或执行失败:", error);
+        return {success: false, message: error.message};
+      }
+    }
+    // 为事件生成执行函数
+    const fGenerateEventFunction = (jsCode) => {
+      return () => {
+        // 创建安全的执行上下文
+        const context = {
+          propFormPage: propFormPage.value || testFormData.value,
+          testFormData: testFormData.value,
+          stateData: stateData,
+          // 安全的全局对象
+          console: console,
+          Date: Date,
+          Math: Math,
+          JSON: JSON,
+          // 可以按需添加更多安全的全局对象
+        };
+
+        const result = fExecuteJsCode(jsCode, context);
+        if (!result.success) {
+          commonFunc.Curd.FailTips(`事件执行失败: ${result.message}`);
+        }
+        return result;
+      };
+    }
+    // 初始化事件函数
+    const fInitEventFunctions = () => {
+      stateData.wfNodeSet.actionEvent.forEach((event, index) => {
+        if (event.jsCode) {
+          event.fEvent = fGenerateEventFunction(event.jsCode);
+        }
+      });
+    }
+    // 更新事件JS代码并重新生成函数
+    const fUpdateEventCode = (eventType, newJsCode) => {
+      const event = stateData.wfNodeSet.actionEvent.find(e => e.type === eventType);
+      if (event) {
+        event.jsCode = newJsCode;
+        event.fEvent = fGenerateEventFunction(newJsCode);
+      }
+    }
+    // 节点事件保存
+    const fSaveNodeEvent = (curNodeId) => {
+      // 使用深拷贝来保存事件配置，避免引用共享问题
+      const deepCopyActionEvent = JSON.parse(JSON.stringify(stateData.wfNodeSet.actionEvent));
+      stateData.wfNodeSet.nodeEventSet.set(curNodeId, deepCopyActionEvent);
+    }
+    // 节点事件加载
+    const fLoadNodeEvent = (curNodeId) => {
+      let tmpCurNodeEvent = stateData.wfNodeSet.nodeEventSet.get(curNodeId)
+      if (!tmpCurNodeEvent) {
+        for (let index in stateData.wfNodeSet.actionEvent) {
+          stateData.wfNodeSet.actionEvent[index].jsCode = ''
+        }
+      } else {
+        stateData.wfNodeSet.actionEvent = stateData.wfNodeSet.nodeEventSet.get(curNodeId)
+      }
+
+    }
+
     // 保存工作流数据
     const fWfDesignSaveCallback = () => {
       console.log("工作流设计主界面 - 保存工作全量流数据:")
@@ -375,7 +457,14 @@ export default {
       console.log("原始SQL:", originalSql, "替换后SQL:", replacedSql)
     }
 
+    // 将需要的数据提供给子组件
+    provide("wfBaseInfoSet", stateData.wfBaseInfoSet)
+    provide("wfNodeSet", stateData.wfNodeSet)
+
     onMounted(() => {
+      // 初始化事件函数
+      fInitEventFunctions();
+
       const wf = new LogicFlow({
         container: wfContainer.value,
         grid: {
@@ -433,6 +522,8 @@ export default {
           fLoadCurNodeViewSet(data.data.id, stateData.wfBaseInfoSet.pageCode)
           // 2. 加载节点审批人配置参数
           fLoadNodeApproveUsers(data.data.id)
+          // 3. 加载节点事件配置参数
+          fLoadNodeEvent(data.data.id)
         }
       })
 
@@ -446,6 +537,8 @@ export default {
           fSaveCurNodeViewSet(data.data.id)
           //2.保存节点审批人配置参数
           fSaveNodeApproveUsers(data.data.id)
+          // 3. 保存节点事件配置参数
+          fSaveNodeEvent(data.data.id)
         }
 
 
