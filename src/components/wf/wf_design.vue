@@ -111,6 +111,7 @@ export default {
       },
       // 审批节点配置->每个节点有属于自己的动态配置参数
       wfNodeSet: {
+        nodeType: '', // 节点类型：node=审批节点，line = 节点连接线
         // 配置页面的可视性
         curSelectedNodeId: '',  //记录当前选中的节点ID
         curNodeViewSet: {},  //记录当前节点关于页面可视化设置数组列表
@@ -306,6 +307,7 @@ export default {
         }
         // 2. 保存当前节点的可视化配置对象到 Map 中
         if (tmpArray.length > 0) {
+
           stateData.wfNodeSet.nodeViewSet.set(curNodeId, stateData.wfNodeSet.curNodeViewSet)
         }
       }
@@ -508,47 +510,48 @@ export default {
       // 官方事件类型api地址：https://site.logic-flow.cn/api/event-center
       // 常用事件类型：node:click、node:mouseleave（鼠标离开）、node:delete（删除节点）、node:dragstart（节点拖拽开始）、node:drop（节点拖拽结束）
       wf.on('node:click,edge:click', (data) => {
-        console.log("节点、连线点击事件：", data)
+        // console.log("节点、连线点击事件：", data.data.type)
         // 根据节点类型，可以自定设置属性
         // data.data.properties.startAtTime = '2025-07-08 00:00:00'
         // data.data.properties.startAfterSecond = '3600'
         // console.log("节点ID：", data.data.id, "节点是否选中：", data.isSelected)
+        stateData.wfNodeSet.nodeType = data.data.type
         stateData.wfNodeSet.curSelectedNodeId = data.data.id
         if (stateData.wfBaseInfoSet.pageCode === "") {
           // alert("请在右侧基本信息页签绑定表单页面")
           commonFunc.Curd.FailTips("请在右侧基本信息页签绑定表单页面")
         } else {
-          if (!(data.type === 'polyline')) {
+          if (!(stateData.wfNodeSet.nodeType === 'polyline')) {
             // 非连线被单击(节点) - 保存 js 事件即可
             // 节点点击事件：
             // 1. 加载节点可视化、只读性配置参数
-            fLoadCurNodeViewSet(data.data.id, stateData.wfBaseInfoSet.pageCode)
+            fLoadCurNodeViewSet(stateData.wfNodeSet.nodeType + data.data.id, stateData.wfBaseInfoSet.pageCode)
             // 2. 加载节点审批人配置参数
-            fLoadNodeApproveUsers(data.data.id)
+            fLoadNodeApproveUsers(stateData.wfNodeSet.nodeType + data.data.id)
           }
           // 3. 加载节点事件配置参数
-          fLoadNodeEvent(data.data.id)
+          fLoadNodeEvent(stateData.wfNodeSet.nodeType + data.data.id)
 
         }
       })
 
       // 注册节点事件-鼠标离开，方便保存节点设置的参数
       wf.on('node:mouseleave,edge:mouseleave', (data) => {
-        console.log("鼠标离开事件 - 节点ID：", data.data.id, "节点是否选中：", data.isSelected)
+        console.log("鼠标离开事件 - 节点ID：", data.data.id, "节点类型：", data.data.type)
+        stateData.wfNodeSet.nodeType = data.data.type
         // 鼠标离开的节点id == 点击时记录的节点id，才保存，否则不保存(会覆盖之前的设置)
         if (stateData.wfNodeSet.curSelectedNodeId === data.data.id) {
           // 鼠标离开事件：
+
           if (!(data.type === 'polyline')) {
             //1.保存节点审批人配置参数
-            fSaveCurNodeViewSet(data.data.id)
+            fSaveCurNodeViewSet(stateData.wfNodeSet.nodeType + data.data.id)
             //2.保存节点审批人配置参数
-            fSaveNodeApproveUsers(data.data.id)
+            fSaveNodeApproveUsers(stateData.wfNodeSet.nodeType + data.data.id)
           }
           // 3. 保存节点事件配置参数
-          fSaveNodeEvent(data.data.id)
+          fSaveNodeEvent(stateData.wfNodeSet.nodeType + data.data.id)
         }
-
-
       })
 
       // 注册自定义组件
