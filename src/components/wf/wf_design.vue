@@ -84,6 +84,9 @@ export default {
     })
 
     let wfContainer = useTemplateRef('wf-container')
+    // 定义一个全局变量，接收工作流实例对象
+    // 当wf在onMounted 创建以后给全局变量赋值
+    let wfRef = {};
 
     const stateData = reactive({
       activeTabName: "first",
@@ -302,12 +305,15 @@ export default {
       if (curNodeId) {
         // 保存时，curNodeViewSet 是对象形式，按照 key==> value 形式保存数据
         let tmpArray = stateData.wfNodeSet.curNodeViewSetArray
-        for (let item of tmpArray) {
-          stateData.wfNodeSet.curNodeViewSet[item.key] = item
+        console.log("curNodeViewSetArray- 保存前:", tmpArray)
+        if(tmpArray){
+          for (let item of tmpArray) {
+            stateData.wfNodeSet.curNodeViewSet[item.key] = item
+          }
         }
+
         // 2. 保存当前节点的可视化配置对象到 Map 中
         if (tmpArray.length > 0) {
-
           stateData.wfNodeSet.nodeViewSet.set(curNodeId, stateData.wfNodeSet.curNodeViewSet)
         }
       }
@@ -447,7 +453,7 @@ export default {
 
     }
 
-    // 保存工作流数据
+    // 保存工作流
     const fWfDesignSaveCallback = () => {
       console.log("工作流设计主界面 - 保存工作全量流数据:")
       console.log(stateData)
@@ -456,9 +462,25 @@ export default {
       // 测试sql替换后的变量
       const originalSql = stateData.wfNodeSet.approveUsers.findUserBySqlExpr
       const replacedSql = fReplaceSqlVariables(originalSql)
-      console.log("原始SQL:", originalSql, "替换后SQL:", replacedSql)
-    }
 
+      if (wfRef && wfRef.getGraphData()) {
+        window.localStorage.setItem("wf-graph", JSON.stringify(wfRef.getGraphData()));
+
+        // 保存节点数据
+        const stateDataForStorage = JSON.parse(JSON.stringify(stateData));
+        // 转换Map为数组
+        stateDataForStorage.wfNodeSet =stateData.wfNodeSet;
+        stateDataForStorage.wfNodeSet.nodeViewSet = Array.from(stateData.wfNodeSet.nodeViewSet.entries());
+        stateDataForStorage.wfNodeSet.nodeJoinUsersSet = Array.from(stateData.wfNodeSet.nodeJoinUsersSet.entries());
+        stateDataForStorage.wfNodeSet.nodeEventSet = Array.from(stateData.wfNodeSet.nodeEventSet.entries());
+        console.log("nodeEventSet- 保存前:", stateData.wfNodeSet.nodeEventSet)
+        console.log("nodeEventSet- 保存后:", stateDataForStorage.wfNodeSet.nodeEventSet)
+        // 保存到localStorage
+        window.localStorage.setItem("wf-node-set", JSON.stringify(stateDataForStorage));
+      } else {
+        console.log("wfRef 为空,请检查全局变量是否被正确赋值")
+      }
+    }
     // 将需要的数据提供给子组件
     provide("wfBaseInfoSet", stateData.wfBaseInfoSet)
     provide("wfNodeSet", stateData.wfNodeSet)
@@ -563,12 +585,31 @@ export default {
       wf.register(CustomText)
       wf.register(CustomTimer)
 
-      wf.render(stateData.renderData) // 数据渲染
+      let wfGraphData = window.localStorage.getItem("wf-graph")
+      if (wfGraphData) {
+        wf.render(JSON.parse(wfGraphData)) // 数据渲染
+
+        let wfNodeSetData = window.localStorage.getItem("wf-node-set")
+        const parsedData = JSON.parse(wfNodeSetData);
+        if (parsedData) {
+          stateData.wfNodeSet = parsedData
+          // 恢复Map数据
+          stateData.wfNodeSet.nodeViewSet = new Map(parsedData.wfNodeSet.nodeViewSet);
+          stateData.wfNodeSet.nodeJoinUsersSet = new Map(parsedData.wfNodeSet.nodeJoinUsersSet);
+          stateData.wfNodeSet.nodeEventSet = new Map(parsedData.wfNodeSet.nodeEventSet);
+          console.log("恢复Map数据 - nodeEventSet配置参数：", stateData.wfNodeSet.nodeEventSet)
+        }
+
+      } else {
+        wf.render(stateData.renderData) // 数据渲染
+      }
       wf.translateCenter(); // 将图形移动到画布中央
 
       // 拖拽面板的定义
       wfPanel.set(wf)
 
+      // 最后将wf实例对象赋值给全局变量wfRef
+      wfRef = wf
     })
 
     return {
