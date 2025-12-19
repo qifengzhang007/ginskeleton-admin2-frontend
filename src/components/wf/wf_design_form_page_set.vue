@@ -7,12 +7,12 @@
         <el-table-column property="label" label="表单元素" width="120"/>
         <el-table-column property="visible" label="可视性" wibdth="120">
           <template #default="scope">
-            <el-checkbox v-model="scope.row.visible" :label="scope.row.visible?'可视':'不可见'"/>
+            <el-checkbox v-model="scope.row.visible" :label="scope.row.visible?'可视 √':'可视 X'"/>
           </template>
         </el-table-column>
-        <el-table-column property="readonly" label="可编辑">
+        <el-table-column property="readonly" label="编辑/禁止">
           <template #default="scope">
-            <el-checkbox v-model="scope.row.enableEdit" :label="scope.row.enableEdit?'可编辑':'禁止'"/>
+            <el-checkbox v-model="scope.row.enableEdit" :label="scope.row.enableEdit?'可编辑 √':'可编辑 X'"/>
           </template>
         </el-table-column>
       </el-table>
