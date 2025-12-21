@@ -53,7 +53,7 @@
   </div>
 </template>
 <script>
-import {reactive, inject, toRefs} from 'vue'
+import {reactive, inject, toRefs,computed} from 'vue'
 import GroupPanel from "_c/common/group_panel.vue";
 import SelectUser from '@/components/common/select_user.vue'
 import WfDesignJoinUsersSetDetail from '@/components/wf/wf_design_join_users_set_detail.vue'
@@ -108,6 +108,14 @@ export default {
         title: "通过sql表达式查询审批人",
       },
     })
+    // 将 joinApproveUsers 改为计算属性，确保数据实时更新
+    // const joinApproveUsers = computed(() => {
+    //   return [
+    //     {type: "固定人员", no: 'setUser', setUserList: wfNodeSet.approveUsers.setUserList},
+    //     {type: "指定岗位(角色)", no: 'setPost', setPostList: wfNodeSet.approveUsers.setPostList},
+    //     {type: "sql 动态查询", no: 'findUserBySql', findUserByApiList: wfNodeSet.approveUsers.findUserByApiList},
+    //   ]
+    // })
 
     // 选择业务表单
     const fSelectFormFile = () => {
@@ -156,6 +164,13 @@ export default {
         stateData.propSelectApproveUserBySqlExpr.isShow = true
       }
     }
+    //
+    // watch(()=>wfNodeSet.approveUsers,(newVal,oldVal)=>{
+    //   if(newVal){
+    //     console.log("【审批人数据变化】:", newVal)
+    //   }
+    //
+    // },{deep:true,immediate:true})
 
     return {
       ...toRefs(stateData),

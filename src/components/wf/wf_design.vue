@@ -306,7 +306,7 @@ export default {
         // 保存时，curNodeViewSet 是对象形式，按照 key==> value 形式保存数据
         let tmpArray = stateData.wfNodeSet.curNodeViewSetArray
         console.log("curNodeViewSetArray- 保存前:", tmpArray)
-        if(tmpArray){
+        if (tmpArray) {
           for (let item of tmpArray) {
             stateData.wfNodeSet.curNodeViewSet[item.key] = item
           }
@@ -336,6 +336,7 @@ export default {
     // 加载节点审批人配置参数
     const fLoadNodeApproveUsers = (curNodeId) => {
       let nodeJoinUsersSet = stateData.wfNodeSet.nodeJoinUsersSet.get(curNodeId)
+      console.log("点击加载节点参与人配置,需要将参与人继续赋值给临时的节点变量,明天处理...", nodeJoinUsersSet)
       if (nodeJoinUsersSet) {
         stateData.wfNodeSet.approveMethod = nodeJoinUsersSet.approveMethod
         // 使用深拷贝来加载审批人配置，避免引用共享问题
@@ -464,26 +465,25 @@ export default {
       const replacedSql = fReplaceSqlVariables(originalSql)
 
       if (wfRef && wfRef.getGraphData()) {
+        // 保存工作流-图形设计信息
         window.localStorage.setItem("wf-graph", JSON.stringify(wfRef.getGraphData()));
-
-        // 保存节点数据
-        const stateDataForStorage = JSON.parse(JSON.stringify(stateData));
-        // 转换Map为数组
-        stateDataForStorage.wfNodeSet =stateData.wfNodeSet;
-        stateDataForStorage.wfNodeSet.nodeViewSet = Array.from(stateData.wfNodeSet.nodeViewSet.entries());
-        stateDataForStorage.wfNodeSet.nodeJoinUsersSet = Array.from(stateData.wfNodeSet.nodeJoinUsersSet.entries());
-        stateDataForStorage.wfNodeSet.nodeEventSet = Array.from(stateData.wfNodeSet.nodeEventSet.entries());
-        console.log("nodeEventSet- 保存前:", stateData.wfNodeSet.nodeEventSet)
-        console.log("nodeEventSet- 保存后:", stateDataForStorage.wfNodeSet.nodeEventSet)
-        // 保存到localStorage
-        window.localStorage.setItem("wf-node-set", JSON.stringify(stateDataForStorage));
+        // 保存工作流-基本信息
+        window.localStorage.setItem("wf-baseinfo", JSON.stringify(stateData.wfBaseInfoSet));
+        // 保存工作流-节点设计信息
+        let tmpWfNodeSet = {
+          wfNodeSet: {
+            ...stateData.wfNodeSet,
+            nodeViewSet: Array.from(stateData.wfNodeSet.nodeViewSet.entries()),
+            nodeJoinUsersSet: Array.from(stateData.wfNodeSet.nodeJoinUsersSet.entries()),
+            nodeEventSet: Array.from(stateData.wfNodeSet.nodeEventSet.entries())
+          }
+        };
+      // 保存到localStorage
+        window.localStorage.setItem("wf-node-set", JSON.stringify(tmpWfNodeSet));
       } else {
         console.log("wfRef 为空,请检查全局变量是否被正确赋值")
       }
     }
-    // 将需要的数据提供给子组件
-    provide("wfBaseInfoSet", stateData.wfBaseInfoSet)
-    provide("wfNodeSet", stateData.wfNodeSet)
 
     onMounted(() => {
       // 初始化事件函数
@@ -539,6 +539,7 @@ export default {
         // console.log("节点ID：", data.data.id, "节点是否选中：", data.isSelected)
         stateData.wfNodeSet.nodeType = data.data.type
         stateData.wfNodeSet.curSelectedNodeId = data.data.id
+        console.log("节点nodeType：", stateData.wfNodeSet.nodeType," 节点ID：",stateData.wfNodeSet.curSelectedNodeId ,"wfBaseInfoSet.pageCode:",stateData.wfBaseInfoSet.pageCode)
         if (stateData.wfBaseInfoSet.pageCode === "") {
           // alert("请在右侧基本信息页签绑定表单页面")
           commonFunc.Curd.FailTips("请在右侧基本信息页签绑定表单页面")
@@ -589,15 +590,20 @@ export default {
       if (wfGraphData) {
         wf.render(JSON.parse(wfGraphData)) // 数据渲染
 
+        let wfBaseInfoSet = window.localStorage.getItem("wf-baseinfo")
+        if (wfBaseInfoSet) {
+          stateData.wfBaseInfoSet = JSON.parse(wfBaseInfoSet);
+          console.log("恢复wfBaseInfoSet数据：", stateData.wfBaseInfoSet)
+        }
         let wfNodeSetData = window.localStorage.getItem("wf-node-set")
         const parsedData = JSON.parse(wfNodeSetData);
         if (parsedData) {
-          stateData.wfNodeSet = parsedData
+          stateData.wfNodeSet = parsedData.wfNodeSet;
           // 恢复Map数据
-          stateData.wfNodeSet.nodeViewSet = new Map(parsedData.wfNodeSet.nodeViewSet);
-          stateData.wfNodeSet.nodeJoinUsersSet = new Map(parsedData.wfNodeSet.nodeJoinUsersSet);
-          stateData.wfNodeSet.nodeEventSet = new Map(parsedData.wfNodeSet.nodeEventSet);
-          console.log("恢复Map数据 - nodeEventSet配置参数：", stateData.wfNodeSet.nodeEventSet)
+          stateData.wfNodeSet.nodeViewSet = new Map(stateData.wfNodeSet.nodeViewSet);
+          stateData.wfNodeSet.nodeJoinUsersSet = new Map(stateData.wfNodeSet.nodeJoinUsersSet);
+          stateData.wfNodeSet.nodeEventSet = new Map(stateData.wfNodeSet.nodeEventSet);
+          console.log("恢复Map数据 - nodeEventSet配置参数：", stateData.wfNodeSet)
         }
 
       } else {
@@ -610,7 +616,12 @@ export default {
 
       // 最后将wf实例对象赋值给全局变量wfRef
       wfRef = wf
+
     })
+
+    // 将需要的数据提供给子组件
+    provide("wfBaseInfoSet", stateData.wfBaseInfoSet)
+    provide("wfNodeSet", stateData.wfNodeSet)
 
     return {
       ...toRefs(stateData),
