@@ -12,7 +12,7 @@
       <div style="margin-bottom: 10px">
         <el-button type="primary" size="small" icon="Plus" @click="fSelectOrgPost">添加审批岗位</el-button>
       </div>
-      <el-table ref="singleTableRef" size="small" style="width: 100%;height: 400px" :data="wfNodeSet.approveUsers.setPostList">
+      <el-table ref="singleTableRef" size="small" style="width: 100%;height: 400px" :data="propWfNodeSet.approveUsers.setPostList">
         <el-table-column property="id" label="ID"/>
         <el-table-column property="title" label="岗位名称"/>
         <el-table-column label="">
@@ -34,7 +34,7 @@
 </template>
 
 <script>
-import {reactive, inject, toRefs} from 'vue'
+import {reactive, toRefs} from 'vue'
 import SelectOrgPost from '@/components/common/select_org_post.vue'
 
 export default {
@@ -45,11 +45,11 @@ export default {
   },
   props: {
     propSelect: Object,   // 属性名必须固定为： propSelect
+    propWfNodeSet: Object,
   },
   emits: [''],
   setup(props, context) {
-    const wfNodeSet = inject('wfNodeSet')
-    const {propSelect} = toRefs(props)
+    const {propSelect,propWfNodeSet} = toRefs(props)
 
     const stateData = reactive({
       propSelectOrgPost: {
@@ -59,7 +59,7 @@ export default {
       },
     })
     const fDelRelaIPost = (index) => {
-      wfNodeSet.approveUsers.setPostList.splice(index, 1)
+      propWfNodeSet.value.approveUsers.setPostList.splice(index, 1)
     }
 
     // 2..选择岗位
@@ -70,8 +70,8 @@ export default {
     // 树形表格：返回结果是一个对象
     const fSelectedOrgPostCallback = (row) => {
       if (row) {
-        if (!wfNodeSet.approveUsers.setPostList.find((value, key) => value.id === row.id)) {
-          wfNodeSet.approveUsers.setPostList.push({id:row.id,title: row.title})
+        if (!propWfNodeSet.value.approveUsers.setPostList.find((value, key) => value.id === row.id)) {
+          propWfNodeSet.value.approveUsers.setPostList.push({id:row.id,title: row.title})
         }
       }
     }
@@ -82,11 +82,11 @@ export default {
     return {
       ...toRefs(stateData),
       propSelect,
-      wfNodeSet,
       fClose,
       fDelRelaIPost,
       fSelectOrgPost,
-      fSelectedOrgPostCallback
+      fSelectedOrgPostCallback,
+      propWfNodeSet
     }
   }
 }

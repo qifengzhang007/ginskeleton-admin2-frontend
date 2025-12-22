@@ -1,14 +1,16 @@
 <template>
   <div>
-    <el-dialog v-model="propSelect.isShow" :title="propSelect.title.length>1?propSelect.title:'sql表达式'" width="50%" draggable top="10vh"  @close="fClose">
+    <el-dialog v-model="propSelect.isShow" :title="propSelect.title.length>1?propSelect.title:'sql表达式'" width="50%" draggable top="10vh" @close="fClose">
       <template #header>
         <div>
-          <el-icon>  <Search color="#606060FF"/>  </el-icon>
+          <el-icon>
+            <Search color="#606060FF"/>
+          </el-icon>
           {{ propSelect.title.length > 1 ? propSelect.title : 'sql表达式' }}
         </div>
       </template>
       <div style="margin-bottom: 10px">
-        <el-input type="textarea"  :rows="10" v-model="wfNodeSet.approveUsers.findUserBySqlExpr"  style="width:calc(100%)" :placeholder="sqlExprExample"  />
+        <el-input type="textarea" :rows="10" v-model="propWfNodeSet.approveUsers.findUserBySqlExpr" style="width:calc(100%)" :placeholder="sqlExprExample"/>
       </div>
       <div style="margin-top: 10px;align-items: center;display: flex;justify-content: flex-end;">
         <el-button type="primary" size="default" icon="Check" @click="fClose">确认</el-button>
@@ -18,20 +20,19 @@
 </template>
 
 <script>
-import {reactive, inject, toRefs} from 'vue'
+import {reactive, toRefs} from 'vue'
 
 export default {
   name: "WfDesignJoinUserBySqlExpr",
   // 注册组件
-  components: {
-  },
+  components: {},
   props: {
     propSelect: Object,   // 属性名必须固定为： propSelect
+    propWfNodeSet: Object,
   },
   emits: [''],
   setup(props, context) {
-    const wfNodeSet = inject('wfNodeSet')
-    const {propSelect} = toRefs(props)
+    const {propSelect, propWfNodeSet} = toRefs(props)
 
     const stateData = reactive({
       sqlExprExample: `-- sql 表达式查询结果必须包含用户 id、user_name 字段
@@ -46,7 +47,7 @@ select id ,real_name  from tb_users where id IN ( \${propFormPage.value.id})
     return {
       ...toRefs(stateData),
       propSelect,
-      wfNodeSet,
+      propWfNodeSet,
       fClose
     }
   }

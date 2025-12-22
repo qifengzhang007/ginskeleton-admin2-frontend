@@ -1,6 +1,6 @@
 <template>
   <div id="wf-event-set">
-    <el-table style="width: 100%" highlight-current-row size="small" max-height="250" :data="wfNodeSet.actionEvent">
+    <el-table style="width: 100%" highlight-current-row size="small" max-height="250" :data="propWfNodeSet.actionEvent">
       <el-table-column prop="type" label="事件类型" width="120"/>
       <el-table-column prop="action" label="事件名称" width="120"/>
       <el-table-column prop="isActive" label="状态" width="120">
@@ -21,12 +21,12 @@
         </template>
       </el-table-column>
     </el-table>
-    <WfDesignEventExpr :propSelect="propSetEventExpr" @fSetApproveEventSaveCallback="fSetApproveEventSaveCallback"/>
+    <WfDesignEventExpr :propWfNodeSet="propWfNodeSet" :propSelect="propSetEventExpr" @fSetApproveEventSaveCallback="fSetApproveEventSaveCallback"/>
   </div>
 </template>
 
 <script>
-import {reactive, inject, toRefs} from 'vue'
+import {reactive, toRefs} from 'vue'
 import WfDesignEventExpr from '@/components/wf/wf_design_event_expr.vue'
 
 export default {
@@ -37,11 +37,11 @@ export default {
   },
   props: {
     propSelect: Object,   // 属性名必须固定为： propSelect
+    propWfNodeSet: Object,
   },
   emits: [''],
   setup(props, context) {
-    const wfNodeSet = inject('wfNodeSet')
-    const {propSelect} = toRefs(props)
+    const {propSelect, propWfNodeSet} = toRefs(props)
 
     const stateData = reactive({
       propSetEventExpr: {
@@ -56,23 +56,18 @@ propFormPage.value=updated_at = new Date().toLocaleString();
 propFormPage.value.status = 1;`,
     })
 
-    // const fEventStateFormat = (row, column, cellValue, index) => {
-    //   console.log("row:", row, "column:", column, "cellValue:", cellValue, "index:", index)
-    //   return cellValue ? "激活" : "禁止"
-    // }
-
     const fSetApproveEvent = (index, row) => {
       stateData.propSetEventExpr.isShow = true
       stateData.propSetEventExpr.title = "请设置事件表达式"
       stateData.setEventRelaCurRowIndex = index
-      wfNodeSet.tempShowEventExpr = row.jsCode
+      propWfNodeSet.value.tempShowEventExpr = row.jsCode
     }
 
     const fSetApproveEventSaveCallback = (eventExpr) => {
       if (stateData.setEventRelaCurRowIndex >= 0) {
-        wfNodeSet.actionEvent[stateData.setEventRelaCurRowIndex].jsCode = eventExpr
+        propWfNodeSet.value.actionEvent[stateData.setEventRelaCurRowIndex].jsCode = eventExpr
         console.log("====↓↓↓==js事件表达式设置完毕===↓↓↓===")
-        console.log(wfNodeSet.actionEvent)
+        console.log(propWfNodeSet.value.actionEvent)
       } else {
         console.log("当前没有关联行")
       }
@@ -82,9 +77,9 @@ propFormPage.value.status = 1;`,
     return {
       ...toRefs(stateData),
       propSelect,
-      wfNodeSet,
       fSetApproveEvent,
-      fSetApproveEventSaveCallback
+      fSetApproveEventSaveCallback,
+      propWfNodeSet
     }
   }
 }

@@ -8,17 +8,17 @@
       <div>
         <el-tabs v-model="activeTabName" class="demo-tabs" @tab-click="fTabClick">
           <el-tab-pane label="基本信息" name="first">
-            <WfDesignBaseInfoSet @fWfDesignSaveCallback="fWfDesignSaveCallback"/>
+            <WfDesignBaseInfoSet :propWfBaseInfoSet="wfBaseInfoSet" @fWfDesignSaveCallback="fWfDesignSaveCallback"/>
           </el-tab-pane>
 
           <el-tab-pane label="页面属性设置" name="second">
-            <WfDesignFormPageSet/>
+            <WfDesignFormPageSet :propWfNodeSet="wfNodeSet"/>
           </el-tab-pane>
           <el-tab-pane label="参与人设置" name="third">
-            <WfDesignJoinUsersSet/>
+            <WfDesignJoinUsersSet :propWfNodeSet="wfNodeSet"/>
           </el-tab-pane>
           <el-tab-pane label="事件设置" name="fourth">
-            <WfDesignEventSet/>
+            <WfDesignEventSet :propWfNodeSet="wfNodeSet"/>
           </el-tab-pane>
         </el-tabs>
       </div>
@@ -28,7 +28,7 @@
 <script>
 import Split from '@/components/common/split.vue'
 import commonFunc from '@/libs/common_func'
-import {reactive, toRefs, onMounted, provide, useTemplateRef} from 'vue'
+import {reactive, toRefs, onMounted, useTemplateRef} from 'vue'
 // 修改导入方式，使用命名导入
 import LogicFlow from "@logicflow/core";
 import {Control, Menu, DndPanel, ProximityConnect} from '@logicflow/extension'
@@ -305,7 +305,6 @@ export default {
       if (curNodeId) {
         // 保存时，curNodeViewSet 是对象形式，按照 key==> value 形式保存数据
         let tmpArray = stateData.wfNodeSet.curNodeViewSetArray
-        console.log("curNodeViewSetArray- 保存前:", tmpArray)
         if (tmpArray) {
           for (let item of tmpArray) {
             stateData.wfNodeSet.curNodeViewSet[item.key] = item
@@ -323,9 +322,9 @@ export default {
     // 保存节点审批人配置参数
     const fSaveNodeApproveUsers = (curNodeId) => {
       // 使用深拷贝来保存审批人配置，避免引用共享问题
+      console.log("鼠标离开时，保存的审批人配置：", stateData.wfNodeSet.approveUsers)
       const deepCopyApproveUsers = JSON.parse(JSON.stringify(stateData.wfNodeSet.approveUsers));
       const deepCopyExcludeUsers = JSON.parse(JSON.stringify(stateData.wfNodeSet.excludeUsers));
-
       stateData.wfNodeSet.nodeJoinUsersSet.set(curNodeId, {
         approveMethod: stateData.wfNodeSet.approveMethod,
         approveUsers: deepCopyApproveUsers,
@@ -336,26 +335,26 @@ export default {
     // 加载节点审批人配置参数
     const fLoadNodeApproveUsers = (curNodeId) => {
       let nodeJoinUsersSet = stateData.wfNodeSet.nodeJoinUsersSet.get(curNodeId)
-      console.log("点击加载节点参与人配置,需要将参与人继续赋值给临时的节点变量,明天处理...", nodeJoinUsersSet)
+      console.log("点击加载节点从map-get获取参与人配置:", nodeJoinUsersSet)
       if (nodeJoinUsersSet) {
         stateData.wfNodeSet.approveMethod = nodeJoinUsersSet.approveMethod
-        // 使用深拷贝来加载审批人配置，避免引用共享问题
-        stateData.wfNodeSet.approveUsers = JSON.parse(JSON.stringify(nodeJoinUsersSet.approveUsers))
-        stateData.wfNodeSet.excludeUsers = JSON.parse(JSON.stringify(nodeJoinUsersSet.excludeUsers))
+        // 使用响应式方式更新，避免破坏引用
+        stateData.wfNodeSet.approveUsers.setUserList = nodeJoinUsersSet.approveUsers.setUserList || []
+        stateData.wfNodeSet.approveUsers.setPostList = nodeJoinUsersSet.approveUsers.setPostList || []
+        stateData.wfNodeSet.approveUsers.findUserBySqlExpr = nodeJoinUsersSet.approveUsers.findUserBySqlExpr || ''
+        stateData.wfNodeSet.excludeUsers = nodeJoinUsersSet.excludeUsers || []
+        console.log("从map对象重新加载审批节点配置后的数据：", stateData.wfNodeSet)
       } else {
         // 如果节点没有保存过配置，重置为默认值
         stateData.wfNodeSet.approveMethod = 1
-        stateData.wfNodeSet.approveUsers = {
-          setUserList: [],
-          setPostList: [],
-          findUserBySqlExpr: '',
-        }
+        stateData.wfNodeSet.approveUsers.setUserList = []
+        stateData.wfNodeSet.approveUsers.setPostList = []
+        stateData.wfNodeSet.approveUsers.findUserBySqlExpr = ''
         stateData.wfNodeSet.excludeUsers = []
       }
     }
     // 设置静态测试值
     const fSetTestData = () => {
-      //
       // propFormPage.value={id:4,  cn_name: "查询"}    // 属性变量具有单向性，不能直接整个对象赋值
       testFormData.value = {
         id: 4,
@@ -478,7 +477,7 @@ export default {
             nodeEventSet: Array.from(stateData.wfNodeSet.nodeEventSet.entries())
           }
         };
-      // 保存到localStorage
+        // 保存到localStorage
         window.localStorage.setItem("wf-node-set", JSON.stringify(tmpWfNodeSet));
       } else {
         console.log("wfRef 为空,请检查全局变量是否被正确赋值")
@@ -539,7 +538,7 @@ export default {
         // console.log("节点ID：", data.data.id, "节点是否选中：", data.isSelected)
         stateData.wfNodeSet.nodeType = data.data.type
         stateData.wfNodeSet.curSelectedNodeId = data.data.id
-        console.log("节点nodeType：", stateData.wfNodeSet.nodeType," 节点ID：",stateData.wfNodeSet.curSelectedNodeId ,"wfBaseInfoSet.pageCode:",stateData.wfBaseInfoSet.pageCode)
+        console.log("节点nodeType：", stateData.wfNodeSet.nodeType, " 节点ID：", stateData.wfNodeSet.curSelectedNodeId, "wfBaseInfoSet.pageCode:", stateData.wfBaseInfoSet.pageCode)
         if (stateData.wfBaseInfoSet.pageCode === "") {
           // alert("请在右侧基本信息页签绑定表单页面")
           commonFunc.Curd.FailTips("请在右侧基本信息页签绑定表单页面")
@@ -574,6 +573,8 @@ export default {
           }
           // 3. 保存节点事件配置参数
           fSaveNodeEvent(stateData.wfNodeSet.nodeType + data.data.id)
+
+          console.log("鼠标离开后保存的数据wfNodeSet：", stateData.wfNodeSet)
         }
       })
 
@@ -609,19 +610,15 @@ export default {
       } else {
         wf.render(stateData.renderData) // 数据渲染
       }
-      wf.translateCenter(); // 将图形移动到画布中央
+      // 将图形移动到画布中央
+      wf.translateCenter();
 
       // 拖拽面板的定义
       wfPanel.set(wf)
 
       // 最后将wf实例对象赋值给全局变量wfRef
       wfRef = wf
-
     })
-
-    // 将需要的数据提供给子组件
-    provide("wfBaseInfoSet", stateData.wfBaseInfoSet)
-    provide("wfNodeSet", stateData.wfNodeSet)
 
     return {
       ...toRefs(stateData),

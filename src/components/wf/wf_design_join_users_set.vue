@@ -2,7 +2,7 @@
   <div id="wf-join-users-set">
     <GroupPanel title="审批方式">
       <template #groupContent>
-        <el-radio-group v-model="wfNodeSet.approveMethod">
+        <el-radio-group v-model="propWfNodeSet.approveMethod">
           <el-radio :value=1>单人单审</el-radio>
           <el-radio :value=2>多人单审</el-radio>
           <el-radio :value=3>多人并审</el-radio>
@@ -26,7 +26,7 @@
 
     <GroupPanel title="排除审批人员">
       <template #groupContent>
-        <el-table style="width: 100%" highlight-current-row size="small" max-height="300" :data="wfNodeSet.excludeUsers">
+        <el-table style="width: 100%" highlight-current-row size="small" max-height="300" :data="propWfNodeSet.excludeUsers">
           <el-table-column prop="user_name" label="账号" width="100"/>
           <el-table-column prop="real_name" label="姓名"/>
           <el-table-column label="">
@@ -44,16 +44,16 @@
     <!--   引入用户公共组件  -->
     <SelectUser :propSelect="propSelectUser" @fSelectedCallback="fSelectedUserCallback"/>
     <!--  引入审批人设置组件  -->
-    <WfDesignJoinUsersSetDetail :propSelect="propSelectApproveUsers"/>
+    <WfDesignJoinUsersSetDetail :propSelect="propSelectApproveUsers" :propWfNodeSet="propWfNodeSet"/>
     <!--  引入审批岗位设置组件  -->
-    <WfDesignJoinPostSetDetail :propSelect="propSelectApprovePost"/>
+    <WfDesignJoinPostSetDetail :propSelect="propSelectApprovePost" :propWfNodeSet="propWfNodeSet"/>
     <!--  引入通过sql表达式查询审批人  -->
-    <WfDesignJoinUserBySqlExpr :propSelect="propSelectApproveUserBySqlExpr"/>
+    <WfDesignJoinUserBySqlExpr :propSelect="propSelectApproveUserBySqlExpr" :propWfNodeSet="propWfNodeSet"/>
 
   </div>
 </template>
 <script>
-import {reactive, inject, toRefs,computed} from 'vue'
+import {reactive, toRefs} from 'vue'
 import GroupPanel from "_c/common/group_panel.vue";
 import SelectUser from '@/components/common/select_user.vue'
 import WfDesignJoinUsersSetDetail from '@/components/wf/wf_design_join_users_set_detail.vue'
@@ -71,15 +71,13 @@ export default {
     WfDesignJoinUserBySqlExpr,
   },
   props: {
-    // propWf: {
-    //   type: Object,
-    //   default: {}
-    // }
+   propWfNodeSet:Object,
   },
   emits: ['fWfDesignSaveCallback'],
 
   setup(props, context) {
-    const wfNodeSet = inject('wfNodeSet')
+    const {propWfNodeSet} = toRefs(props)  // 通过属性传递父组件的变量
+
     const stateData = reactive({
       // 选择用户组件的参数
       propSelectUser: {
@@ -94,9 +92,9 @@ export default {
         title: "设置参与人",
       },
       joinApproveUsers: [
-        {type: "固定人员", no: 'setUser', setUserList: wfNodeSet.approveUsers.setUserList},
-        {type: "指定岗位(角色)", no: 'setPost', setPostList: wfNodeSet.approveUsers.setPostList},
-        {type: "sql 动态查询", no: 'findUserBySql', findUserByApiList: wfNodeSet.approveUsers.findUserByApiList},
+        {type: "固定人员", no: 'setUser', setUserList: propWfNodeSet.value.approveUsers.setUserList || []},
+        {type: "指定岗位(角色)", no: 'setPost', setPostList: propWfNodeSet.value.approveUsers.setPostList || []},
+        {type: "sql 动态查询", no: 'findUserBySql', findUserBySqlExpr: propWfNodeSet.value.approveUsers.findUserBySqlExpr || ''},
       ],
       propSelectApprovePost:{
         isShow: false,
@@ -108,19 +106,11 @@ export default {
         title: "通过sql表达式查询审批人",
       },
     })
-    // 将 joinApproveUsers 改为计算属性，确保数据实时更新
-    // const joinApproveUsers = computed(() => {
-    //   return [
-    //     {type: "固定人员", no: 'setUser', setUserList: wfNodeSet.approveUsers.setUserList},
-    //     {type: "指定岗位(角色)", no: 'setPost', setPostList: wfNodeSet.approveUsers.setPostList},
-    //     {type: "sql 动态查询", no: 'findUserBySql', findUserByApiList: wfNodeSet.approveUsers.findUserByApiList},
-    //   ]
-    // })
 
     // 选择业务表单
     const fSelectFormFile = () => {
       // console.log('选择业务表单')
-      wfNodeSet.form_file_name = ''
+      propWfNodeSet.value.form_file_name = ''
     }
 
     const fSaveWf = () => {
@@ -129,7 +119,7 @@ export default {
 
     // 删除排除的参与人
     const fDelRelaIUser = (index) => {
-      wfNodeSet.excludeUsers.splice(index, 1)
+      propWfNodeSet.value.excludeUsers.splice(index, 1)
     }
 
     // 1.选择用户
@@ -144,8 +134,8 @@ export default {
         // 设置排除人员
         if (stateData.propSelectUser.businessType === 4) {
           for (let item of rows) {
-            if (!wfNodeSet.excludeUsers.find((value, key) => value.id === item.id)) {
-              wfNodeSet.excludeUsers.push({id:item.id,user_name: item.user_name, real_name: item.real_name})
+            if (!propWfNodeSet.value.excludeUsers.find((value, key) => value.id === item.id)) {
+              propWfNodeSet.value.excludeUsers.push({id:item.id,user_name: item.user_name, real_name: item.real_name})
             }
           }
         }
@@ -154,27 +144,18 @@ export default {
 
     // 2.设置审批人
     const fSetApproveUsers = (row) => {
-      console.log("设置审批人:", row)
       if (row.no === "setUser") {
         stateData.propSelectApproveUsers.isShow = true
-
       } else if (row.no === "setPost") {
         stateData.propSelectApprovePost.isShow = true
       } else if (row.no === "findUserBySql") {
         stateData.propSelectApproveUserBySqlExpr.isShow = true
       }
     }
-    //
-    // watch(()=>wfNodeSet.approveUsers,(newVal,oldVal)=>{
-    //   if(newVal){
-    //     console.log("【审批人数据变化】:", newVal)
-    //   }
-    //
-    // },{deep:true,immediate:true})
 
     return {
       ...toRefs(stateData),
-      wfNodeSet,
+      propWfNodeSet,
       fSelectFormFile,
       fSaveWf,
       fDelRelaIUser,

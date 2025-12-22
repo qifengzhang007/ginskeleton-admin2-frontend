@@ -12,7 +12,7 @@
       <div style="margin-bottom: 10px">
         <el-button type="primary" size="small" icon="Plus" @click="fSelectedUser">添加审批人</el-button>
       </div>
-      <el-table ref="singleTableRef" size="small" style="width: 100%;height: 400px" :data="wfNodeSet.approveUsers.setUserList">
+      <el-table ref="singleTableRef" size="small" style="width: 100%;height: 400px" :data="propWfNodeSet.approveUsers.setUserList">
         <el-table-column property="user_name" label="账号"/>
         <el-table-column property="real_name" label="姓名"/>
         <el-table-column label="">
@@ -36,7 +36,7 @@
 </template>
 
 <script>
-import {reactive, inject, toRefs} from 'vue'
+import {reactive, toRefs} from 'vue'
 import SelectUser from '@/components/common/select_user.vue'
 
 export default {
@@ -47,11 +47,11 @@ export default {
   },
   props: {
     propSelect: Object,   // 属性名必须固定为： propSelect
+    propWfNodeSet:Object,
   },
   emits: [''],
   setup(props, context) {
-    const wfNodeSet = inject('wfNodeSet')
-    const {propSelect} = toRefs(props)
+    const {propSelect,propWfNodeSet} = toRefs(props)
 
     const stateData = reactive({
       propSelectUser: {
@@ -68,14 +68,14 @@ export default {
     const fSelectedUserCallback = (rows) => {
       if (rows) {
         for (let item of rows) {
-          if (!wfNodeSet.approveUsers.setUserList.find((value, key) => value.id === item.id)) {
-            wfNodeSet.approveUsers.setUserList.push({id:item.id,user_name: item.user_name, real_name: item.real_name})
+          if (!propWfNodeSet.value.approveUsers.setUserList.find((value, key) => value.id === item.id)) {
+            propWfNodeSet.value.approveUsers.setUserList.push({id:item.id,user_name: item.user_name, real_name: item.real_name})
           }
         }
       }
     }
     const fDelRelaIUser = (index) => {
-      wfNodeSet.approveUsers.setUserList.splice(index, 1)
+      propWfNodeSet.value.approveUsers.setUserList.splice(index, 1)
     }
 
     const fClose = () => {
@@ -84,11 +84,11 @@ export default {
     return {
       ...toRefs(stateData),
       propSelect,
-      wfNodeSet,
       fClose,
       fSelectedUser,
       fSelectedUserCallback,
-      fDelRelaIUser
+      fDelRelaIUser,
+      propWfNodeSet
     }
   }
 }

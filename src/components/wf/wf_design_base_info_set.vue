@@ -1,24 +1,24 @@
 <template>
   <div id="wf-base-info">
-    <el-form ref="wfBaseInfoRef" :inline-message="true" :model="wfBaseInfoSet" :rules="wfBaseInfoRules" label-position="left" label-width="110px">
+    <el-form ref="wfBaseInfoRef" :inline-message="true" :model="propWfBaseInfoSet" :rules="wfBaseInfoRules" label-position="left" label-width="110px">
       <el-row justify="space-between">
         <el-col :span="22">
           <el-form-item label="流程编号" prop="wfNo">
-            <el-input clearable v-model="wfBaseInfoSet.wfNo"/>
+            <el-input clearable v-model="propWfBaseInfoSet.wfNo"/>
           </el-form-item>
         </el-col>
       </el-row>
       <el-row justify="space-between">
         <el-col :span="22">
           <el-form-item label="流程名称" prop="wfName">
-            <el-input clearable v-model="wfBaseInfoSet.wfName"/>
+            <el-input clearable v-model="propWfBaseInfoSet.wfName"/>
           </el-form-item>
         </el-col>
       </el-row>
       <el-row justify="space-between">
         <el-col :span="22">
           <el-form-item label="绑定表单" prop="pageName">
-            <el-select v-model="wfBaseInfoSet.pageName" placeholder="请绑定表单页面" style="width: 304px" @change="fSelectFormPage">
+            <el-select v-model="propWfBaseInfoSet.pageName" placeholder="请绑定表单页面" style="width: 304px" @change="fSelectFormPage">
               <el-option v-for="item in definedPages" :key="item.code" :label="item.name" :value="item.code"/>
             </el-select>
           </el-form-item>
@@ -29,28 +29,28 @@
       <el-row justify="space-between">
         <el-col :span="22">
           <el-form-item label="流程版本" prop="wfVersion">
-            <el-input clearable v-model="wfBaseInfoSet.wfVersion"/>
+            <el-input clearable v-model="propWfBaseInfoSet.wfVersion"/>
           </el-form-item>
         </el-col>
       </el-row>
       <el-row justify="space-between">
         <el-col :span="22">
           <el-form-item label="备注">
-            <el-input clearable type="textarea" :rows="5" v-model="wfBaseInfoSet.wfRemark"/>
+            <el-input clearable type="textarea" :rows="5" v-model="propWfBaseInfoSet.wfRemark"/>
           </el-form-item>
         </el-col>
       </el-row>
       <el-row justify="space-between">
         <el-col :span="22">
           <el-form-item label="创建时间" prop="wfCreatedTime">
-            <el-input readonly type="text" v-model="wfBaseInfoSet.wfCreatedTime"/>
+            <el-input readonly type="text" v-model="propWfBaseInfoSet.wfCreatedTime"/>
           </el-form-item>
         </el-col>
       </el-row>
       <el-row justify="space-between">
         <el-col :span="22">
           <el-form-item label="更新时间" prop="wfUpdatedTime">
-            <el-input readonly type="text" v-model="wfBaseInfoSet.wfUpdatedTime"/>
+            <el-input readonly type="text" v-model="propWfBaseInfoSet.wfUpdatedTime"/>
           </el-form-item>
         </el-col>
       </el-row>
@@ -65,7 +65,7 @@
   </div>
 </template>
 <script>
-import {reactive, inject, toRefs, defineAsyncComponent} from 'vue'
+import {reactive,  toRefs, defineAsyncComponent} from 'vue'
 import WfApproveDataState from './wf_busyness_data.js'
 
 export default {
@@ -74,15 +74,12 @@ export default {
     // 注册组件
   },
   props: {
-    // propWf: {
-    //   type: Object,
-    //   default: {}
-    // }
+    propWfBaseInfoSet:Object,
   },
   emits: ['fWfDesignSaveCallback'],
 
   setup(props, context) {
-    const wfBaseInfoSet = inject('wfBaseInfoSet')
+    const {propWfBaseInfoSet} = toRefs(props)
     const stateData = reactive({
       // 定义的所有页面组件信息
       definedPages: WfApproveDataState.defineApproveFormPages,
@@ -106,76 +103,22 @@ export default {
     // 选择业务表单
     const fSelectFormPage = (pageCode) => {
       // console.log('pageCode:' + pageCode)
-      wfBaseInfoSet.pageCode=pageCode
-      wfBaseInfoSet.pageLoad = ((WfApproveDataState.defineApproveFormPages.find(item => item.code === pageCode)))?.loadPage
+      propWfBaseInfoSet.value.pageCode=pageCode
+      propWfBaseInfoSet.value.pageLoad = ((WfApproveDataState.defineApproveFormPages.find(item => item.code === pageCode)))?.loadPage
       //
       //module.default.setup?.()?.propCreateEdit?.value
       // console.log("调试表单对象 propCreateEdit 的值：")
     }
 
-
-    const fUploadFileChange = (uploadFile, uploadFiles) => {
-      // const file = uploadFile.raw;
-      // const reader = new FileReader();
-      //
-      // reader.onload = (e) => {
-      //   console.log("e:",e)
-      //   const fileContent = e.target.result;
-      //   // 验证文件是否为 Vue 组件
-      //   if (file.name.endsWith('.vue') && fileContent.includes('<template>') && fileContent.includes('</template>')) {
-      //     // 创建一个 Blob 对象
-      //     const blob = new Blob([fileContent], { type: 'text/plain' });
-      //     // 创建一个临时 URL
-      //     const url = URL.createObjectURL(blob);
-      //     // 动态导入组件
-      //     stateData.dynamicComponent = defineAsyncComponent(() => import(url));
-      //     console.log('动态组件已导入:', stateData.dynamicComponent);
-      //     // 释放临时 URL
-      //     URL.revokeObjectURL(url);
-      //   } else {
-      //     console.error('选择的文件不是有效的 Vue 组件文件');
-      //   }
-      // };
-      //
-      // reader.readAsText(file);
-
-    }
     const fSaveWf = () => {
-      // 先执行 import() 确保加载完成
-      // const module = await import(wfBaseInfoSet.pageName)
-      // console.log('module:', module)
-
       context.emit('fWfDesignSaveCallback')
     }
 
-    // 根据表单组件路径获取组件内部有关工作流对象(变量)的值
-    // const fParseComponentRelaStateData = async (componentAbsPath) => {
-    //   //
-    //   try {
-    //     // 方案1: 通过已知组件映射
-    //     const formComponents = {
-    //       componentAbsPath: () => import('@/components/system-setting/button/create_edit.vue')
-    //     };
-    //
-    //     if (formComponents[componentAbsPath]) {
-    //       const module = await formComponents[componentAbsPath]();
-    //       // 获取组件配置
-    //       stateData.formComponentConfig = module.default.setup?.()?.formFieldsConfigForWF;
-    //       console.log("wf-状态变量：", stateData.formComponentConfig)
-    //     }
-    //   } catch (error) {
-    //     console.error('异步加载表单配置失败:', error);
-    //   }
-    // }
-
     return {
       ...toRefs(stateData),
-      wfBaseInfoSet,
+      propWfBaseInfoSet,
       fSelectFormPage,
-      fUploadFileChange,
       fSaveWf,
-      // WF 状态变量函数
-      // fParseComponentRelaStateData
     }
   }
 }
