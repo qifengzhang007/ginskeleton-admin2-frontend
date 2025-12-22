@@ -552,7 +552,7 @@ export default {
 
       // 注册节点事件-鼠标离开，方便保存节点设置的参数
       wf.on('node:mouseleave,edge:mouseleave', (data) => {
-        console.log("鼠标离开事件 - 节点ID：", data.data.id, "节点类型：", data.data.type," data.data：",data)
+        console.log("鼠标离开事件 - 节点ID：", data.data.id, "节点类型：", data.data.type, " data.data：", data)
         stateData.wfNodeSet.nodeType = data.data.type
         // 鼠标离开的节点id == 点击时记录的节点id，才保存，否则不保存(会覆盖之前的设置)
         if (stateData.wfNodeSet.curSelectedNodeId === data.data.id) {
@@ -595,7 +595,8 @@ export default {
           stateData.wfNodeSet.nodeJoinUsersSet = new Map(stateData.wfNodeSet.nodeJoinUsersSet);
           stateData.wfNodeSet.nodeEventSet = new Map(stateData.wfNodeSet.nodeEventSet);
         }
-
+        // 需要继续处理，将临时变量恢复到默认值
+        console.log("最后输出大变量：", stateData.wfNodeSet)
       } else {
         wf.render(stateData.renderData) // 数据渲染
       }
