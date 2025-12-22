@@ -1,6 +1,6 @@
 <template>
   <div id="wf-event-set">
-    <el-table style="width: 100%" highlight-current-row size="small" max-height="250" :data="propWfNodeSet.actionEvent">
+    <el-table style="width: 100%" highlight-current-row size="small" max-height="250" :data="propWfNodeSet.actionEvent" :row-class-name="filterRow">
       <el-table-column prop="type" label="事件类型" width="120"/>
       <el-table-column prop="action" label="事件名称" width="120"/>
       <el-table-column prop="isActive" label="状态" width="120">
@@ -44,6 +44,7 @@ export default {
     const {propSelect, propWfNodeSet} = toRefs(props)
 
     const stateData = reactive({
+      rowClassName: "",  // 根据鼠标点击节点，设置当前行的类名(审批节点，事件全部显示，线的话就显示  next 事件即可)
       propSetEventExpr: {
         isShow: false,
         title: '事件表达式',
@@ -73,13 +74,26 @@ propFormPage.value.status = 1;`,
       }
 
     }
+//     /* 只显示 type === 'wfNext' 的行 */
+    const filterRow = (row, rowIndex) => {
+      if (propWfNodeSet.value.nodeType === 'polyline') {
+        if (row.row.type === "wfNext") {
+          return ''
+        } else {
+          return 'hide-row'
+        }
+      }
+      return ''
+
+    }
 
     return {
       ...toRefs(stateData),
       propSelect,
       fSetApproveEvent,
       fSetApproveEventSaveCallback,
-      propWfNodeSet
+      propWfNodeSet,
+      filterRow
     }
   }
 }
@@ -87,5 +101,13 @@ propFormPage.value.status = 1;`,
 
 
 <style scoped>
+:deep(.hide-row ) {
+  display: none !important;
+}
+
+:deep(.hide-row2) {
+  background: #8c939d !important;
+}
+
 
 </style>

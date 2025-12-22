@@ -553,11 +553,10 @@ export default {
       // 注册节点事件-鼠标离开，方便保存节点设置的参数
       wf.on('node:mouseleave,edge:mouseleave', (data) => {
         console.log("鼠标离开事件 - 节点ID：", data.data.id, "节点类型：", data.data.type, " data.data：", data)
-        stateData.wfNodeSet.nodeType = data.data.type
         // 鼠标离开的节点id == 点击时记录的节点id，才保存，否则不保存(会覆盖之前的设置)
         if (stateData.wfNodeSet.curSelectedNodeId === data.data.id) {
           // 鼠标离开事件：
-
+          stateData.wfNodeSet.nodeType = data.data.type
           if (!(data.type === 'polyline')) {
             //1.保存节点审批人配置参数
             fSaveCurNodeViewSet(stateData.wfNodeSet.nodeType + data.data.id)
