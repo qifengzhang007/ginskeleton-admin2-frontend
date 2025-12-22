@@ -70,10 +70,6 @@ export default {
   props: {
     // 流程设计器绑定的表单对象，被每个页面引用以后，相关值是动态的
     propFormPage: Object,
-    // propWf: {
-    //   type: Object,
-    //   default: {}
-    // }
   },
   setup(props, context) {
     const {propFormPage} = toRefs(props)
@@ -322,7 +318,6 @@ export default {
     // 保存节点审批人配置参数
     const fSaveNodeApproveUsers = (curNodeId) => {
       // 使用深拷贝来保存审批人配置，避免引用共享问题
-      console.log("鼠标离开时，保存的审批人配置：", stateData.wfNodeSet.approveUsers)
       const deepCopyApproveUsers = JSON.parse(JSON.stringify(stateData.wfNodeSet.approveUsers));
       const deepCopyExcludeUsers = JSON.parse(JSON.stringify(stateData.wfNodeSet.excludeUsers));
       stateData.wfNodeSet.nodeJoinUsersSet.set(curNodeId, {
@@ -335,7 +330,6 @@ export default {
     // 加载节点审批人配置参数
     const fLoadNodeApproveUsers = (curNodeId) => {
       let nodeJoinUsersSet = stateData.wfNodeSet.nodeJoinUsersSet.get(curNodeId)
-      console.log("点击加载节点从map-get获取参与人配置:", nodeJoinUsersSet)
       if (nodeJoinUsersSet) {
         stateData.wfNodeSet.approveMethod = nodeJoinUsersSet.approveMethod
         // 使用响应式方式更新，避免破坏引用
@@ -343,7 +337,6 @@ export default {
         stateData.wfNodeSet.approveUsers.setPostList = nodeJoinUsersSet.approveUsers.setPostList || []
         stateData.wfNodeSet.approveUsers.findUserBySqlExpr = nodeJoinUsersSet.approveUsers.findUserBySqlExpr || ''
         stateData.wfNodeSet.excludeUsers = nodeJoinUsersSet.excludeUsers || []
-        console.log("从map对象重新加载审批节点配置后的数据：", stateData.wfNodeSet)
       } else {
         // 如果节点没有保存过配置，重置为默认值
         stateData.wfNodeSet.approveMethod = 1
@@ -559,7 +552,7 @@ export default {
 
       // 注册节点事件-鼠标离开，方便保存节点设置的参数
       wf.on('node:mouseleave,edge:mouseleave', (data) => {
-        console.log("鼠标离开事件 - 节点ID：", data.data.id, "节点类型：", data.data.type)
+        console.log("鼠标离开事件 - 节点ID：", data.data.id, "节点类型：", data.data.type," data.data：",data)
         stateData.wfNodeSet.nodeType = data.data.type
         // 鼠标离开的节点id == 点击时记录的节点id，才保存，否则不保存(会覆盖之前的设置)
         if (stateData.wfNodeSet.curSelectedNodeId === data.data.id) {
@@ -573,8 +566,6 @@ export default {
           }
           // 3. 保存节点事件配置参数
           fSaveNodeEvent(stateData.wfNodeSet.nodeType + data.data.id)
-
-          console.log("鼠标离开后保存的数据wfNodeSet：", stateData.wfNodeSet)
         }
       })
 
@@ -594,7 +585,6 @@ export default {
         let wfBaseInfoSet = window.localStorage.getItem("wf-baseinfo")
         if (wfBaseInfoSet) {
           stateData.wfBaseInfoSet = JSON.parse(wfBaseInfoSet);
-          console.log("恢复wfBaseInfoSet数据：", stateData.wfBaseInfoSet)
         }
         let wfNodeSetData = window.localStorage.getItem("wf-node-set")
         const parsedData = JSON.parse(wfNodeSetData);
@@ -604,7 +594,6 @@ export default {
           stateData.wfNodeSet.nodeViewSet = new Map(stateData.wfNodeSet.nodeViewSet);
           stateData.wfNodeSet.nodeJoinUsersSet = new Map(stateData.wfNodeSet.nodeJoinUsersSet);
           stateData.wfNodeSet.nodeEventSet = new Map(stateData.wfNodeSet.nodeEventSet);
-          console.log("恢复Map数据 - nodeEventSet配置参数：", stateData.wfNodeSet)
         }
 
       } else {
