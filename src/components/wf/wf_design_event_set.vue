@@ -1,11 +1,12 @@
 <template>
   <div id="wf-event-set">
-    <el-table style="width: 100%" highlight-current-row size="small" max-height="250" :data="propWfNodeSet.actionEvent" :row-class-name="filterRow">
-      <el-table-column prop="type" label="事件类型" width="120"/>
-      <el-table-column prop="action" label="事件名称" width="120"/>
+    <el-table style="width: 100%" highlight-current-row size="small" max-height="250" :data="propWfNodeSet.actionEvent"
+      :row-class-name="filterRow">
+      <el-table-column prop="type" label="事件类型" width="120" />
+      <el-table-column prop="action" label="事件名称" width="120" />
       <el-table-column prop="isActive" label="状态" width="120">
         <template #default="scope">
-          <div @click="() => {scope.row.isActive = !scope.row.isActive}">
+          <div @click="() => { scope.row.isActive = !scope.row.isActive }">
             <template v-if="scope.row.isActive">
               <span style="color: #409eff;cursor: pointer;">激活</span>
             </template>
@@ -17,16 +18,17 @@
       </el-table-column>
       <el-table-column label="表达式">
         <template #default="scope">
-          <el-button size="small" type="primary" @click="fSetApproveEvent(scope.$index,scope.row)"> 设置</el-button>
+          <el-button size="small" type="primary" @click="fSetApproveEvent(scope.$index, scope.row)"> 设置</el-button>
         </template>
       </el-table-column>
     </el-table>
-    <WfDesignEventExpr :propWfNodeSet="propWfNodeSet" :propSelect="propSetEventExpr" @fSetApproveEventSaveCallback="fSetApproveEventSaveCallback"/>
+    <WfDesignEventExpr :propWfNodeSet="propWfNodeSet" :propSelect="propSetEventExpr"
+      @fSetApproveEventSaveCallback="fSetApproveEventSaveCallback" />
   </div>
 </template>
 
 <script>
-import {reactive, toRefs} from 'vue'
+import { reactive, toRefs } from 'vue'
 import WfDesignEventExpr from '@/components/wf/wf_design_event_expr.vue'
 
 export default {
@@ -41,7 +43,7 @@ export default {
   },
   emits: [''],
   setup(props, context) {
-    const {propSelect, propWfNodeSet} = toRefs(props)
+    const { propSelect, propWfNodeSet } = toRefs(props)
 
     const stateData = reactive({
       rowClassName: "",  // 根据鼠标点击节点，设置当前行的类名(审批节点，事件全部显示，线的话就显示  next 事件即可)
@@ -73,9 +75,10 @@ propFormPage.value.status = 1;`,
       }
 
     }
-//     /* 只显示 type === 'wfNext' 的行 */
+    //     /* 只显示 type === 'wfNext' 的行 */
     const filterRow = (row, rowIndex) => {
-      if (propWfNodeSet.value.nodeType === 'polyline') {
+      // 不是审批节点 或者 开始节点，那么事件系统就只显示下一步按钮表达式
+      if (!(propWfNodeSet.value.nodeType === 'custom-approve' || propWfNodeSet.value.nodeType === 'custom-start')) {
         if (row.row.type === "wfNext") {
           return ''
         } else {
@@ -100,13 +103,11 @@ propFormPage.value.status = 1;`,
 
 
 <style scoped>
-:deep(.hide-row ) {
+:deep(.hide-row) {
   display: none !important;
 }
 
 :deep(.hide-row2) {
   background: #8c939d !important;
 }
-
-
 </style>

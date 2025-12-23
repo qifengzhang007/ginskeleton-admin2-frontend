@@ -85,15 +85,7 @@ export default {
     let wfRef = {};
 
     const stateData = reactive({
-      activeTabName: "first",
-      // 将工作流需要审批的页面一次性注册在这里，
-      // registerComponent:[
-      //   {
-      //     name:"开发测试(按钮-新增页面的审批)",
-      //     code:"button_create_edit",   // 建议指定页面的路径
-      //     component:'',
-      //   }
-      // ],
+      activeTabName: 'first',
       // 基本信息配置 -> 所有节点都通用的内容
       wfBaseInfoSet: {
         wfNo: 'wf-2025-001',
@@ -488,7 +480,7 @@ export default {
         sourceNode.properties.nodesNext.push({
           nodeId: targetNodeId,
           nodeType: targetNode.type,
-          nodeName: targetNode.text.value ?? '',
+          nodeName: targetNode.text ? (targetNode.text.value || '') : '',
         });
 
         // 填充目标节点的前置信息
@@ -583,7 +575,6 @@ export default {
       // 官方事件类型api地址：https://site.logic-flow.cn/api/event-center
       // 常用事件类型：node:click、node:mouseleave（鼠标离开）、node:delete（删除节点）、node:dragstart（节点拖拽开始）、node:drop（节点拖拽结束）
       wf.on('node:click,edge:click', (data) => {
-        data.data.properties.linesNext.push("next-line下一个连线001")
         console.log("节点、连线点击事件：", data)
         // 根据节点类型，可以自定设置属性
         // data.data.properties.startAtTime = '2025-07-08 00:00:00'
@@ -617,13 +608,17 @@ export default {
         if (stateData.wfNodeSet.curSelectedNodeId === data.data.id) {
           // 鼠标离开事件：
           stateData.wfNodeSet.nodeType = data.data.type
-          if (!(data.type === 'polyline')) {
+          // 以下情况需要保存节点相关的全量信息：
+          //1.审批节点： custom-approve
+          //2.开始节点： custom-start
+          if ((data.type === 'custom-approve' || data.type === 'custom-start')) {
             //1.保存节点审批人配置参数
             fSaveCurNodeViewSet(stateData.wfNodeSet.nodeType + data.data.id)
             //2.保存节点审批人配置参数
             fSaveNodeApproveUsers(stateData.wfNodeSet.nodeType + data.data.id)
           }
-          // 3. 保存节点事件配置参数
+          // 3. 其他类型的节点保存相关事件即可(主要是js等事件表达式)
+          // 例如：polyline（连线）  、custom-timer（定时节点）、custom-diverge（分支）、custom-merge(合并)
           fSaveNodeEvent(stateData.wfNodeSet.nodeType + data.data.id)
         }
       })
