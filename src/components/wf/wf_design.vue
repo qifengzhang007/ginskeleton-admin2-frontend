@@ -589,14 +589,12 @@ export default {
         let wfNodeSetData = window.localStorage.getItem("wf-node-set")
         const parsedData = JSON.parse(wfNodeSetData);
         if (parsedData) {
-          stateData.wfNodeSet = parsedData.wfNodeSet;
           // 恢复Map数据
-          stateData.wfNodeSet.nodeViewSet = new Map(stateData.wfNodeSet.nodeViewSet);
-          stateData.wfNodeSet.nodeJoinUsersSet = new Map(stateData.wfNodeSet.nodeJoinUsersSet);
-          stateData.wfNodeSet.nodeEventSet = new Map(stateData.wfNodeSet.nodeEventSet);
+          stateData.wfNodeSet.nodeViewSet = new Map(parsedData.wfNodeSet.nodeViewSet);
+          stateData.wfNodeSet.nodeJoinUsersSet = new Map(parsedData.wfNodeSet.nodeJoinUsersSet);
+          stateData.wfNodeSet.nodeEventSet = new Map(parsedData.wfNodeSet.nodeEventSet);
         }
-        // 需要继续处理，将临时变量恢复到默认值
-        console.log("最后输出大变量：", stateData.wfNodeSet)
+        // console.log("最后输出大变量：", stateData.wfNodeSet)
       } else {
         wf.render(stateData.renderData) // 数据渲染
       }

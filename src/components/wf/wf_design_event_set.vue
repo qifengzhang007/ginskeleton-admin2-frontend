@@ -67,7 +67,6 @@ propFormPage.value.status = 1;`,
     const fSetApproveEventSaveCallback = (eventExpr) => {
       if (stateData.setEventRelaCurRowIndex >= 0) {
         propWfNodeSet.value.actionEvent[stateData.setEventRelaCurRowIndex].jsCode = eventExpr
-        console.log("====↓↓↓==js事件表达式设置完毕===↓↓↓===")
         console.log(propWfNodeSet.value.actionEvent)
       } else {
         console.log("当前没有关联行")
