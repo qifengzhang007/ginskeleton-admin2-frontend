@@ -74,8 +74,8 @@ class CustomRectModel extends RectNodeModel {
         super(data, graphModel);
 
         // 宽度和高度：控制矩形大小
-        this.width = 120;
-        this.height = 80;
+        this.width = 130;
+        this.height = 70;
     }
 }
 

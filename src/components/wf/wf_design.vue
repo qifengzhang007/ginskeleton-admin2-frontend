@@ -566,9 +566,43 @@ export default {
 
       // 设置主题
       wf.setTheme({
+        // 矩形节点样式
+        rect: {
+          fill: "#FFFFFF",
+          stroke: "#535353",
+          strokeWidth: 1,
+        },
+        // 圆形节点样式
+        circle: {
+          fill: "#FFFFFF",
+          stroke: "#535353",
+          strokeWidth: 1,
+        },
+        // 菱形节点样式
+        diamond: {
+          fill: "#FFFFFF",
+          stroke: "#535353",
+          strokeWidth: 1,
+        },
+
+        // 基础连线样式
+        baseEdge: {
+          stroke: "#535353",
+          strokeWidth: 1,
+        },
+        // 对齐线样式
         snapline: {
-          stroke: '#1b3459', // 对齐线颜色
+          stroke: '#525253', // 对齐线颜色
           strokeWidth: 1, // 对齐线宽度
+        },
+        // 节点选中样式
+        outline: {
+          fill: "transparent",
+          stroke: "#005ee8",
+          strokeDasharray: "10,5",
+          hover: {
+            stroke: "#005ee8",
+          },
         },
       })
 

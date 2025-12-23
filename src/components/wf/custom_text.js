@@ -30,8 +30,8 @@ class CustomTextModel extends TextNodeModel {
             y: data.y
         };
         // 设置默认宽度和高度
-        data.width = 300;
-        data.height = 30;
+        data.width = 450;
+        data.height = 50;
         // 只传递 data 参数
         super(data, graphModel);
     }
@@ -39,7 +39,7 @@ class CustomTextModel extends TextNodeModel {
     // 设置节点样式
     getNodeStyle() {
         const style = super.getNodeStyle();
-        style.stroke = '#b2b2b2';
+        style.stroke = '#424242';
         style.fill = '#ffffff';
         style.strokeWidth = 1;
         return style;
