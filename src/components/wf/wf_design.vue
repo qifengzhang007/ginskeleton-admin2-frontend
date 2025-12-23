@@ -1,24 +1,24 @@
 <template>
   <Split :splitRatio="70">
     <template #left>
-      <div ref="wf-container" id="wf-container"/>
+      <div ref="wf-container" id="wf-container" />
     </template>
 
     <template #right>
       <div>
         <el-tabs v-model="activeTabName" class="demo-tabs" @tab-click="fTabClick">
           <el-tab-pane label="基本信息" name="first">
-            <WfDesignBaseInfoSet :propWfBaseInfoSet="wfBaseInfoSet" @fWfDesignSaveCallback="fWfDesignSaveCallback"/>
+            <WfDesignBaseInfoSet :propWfBaseInfoSet="wfBaseInfoSet" @fWfDesignSaveCallback="fWfDesignSaveCallback" />
           </el-tab-pane>
 
           <el-tab-pane label="页面属性设置" name="second">
-            <WfDesignFormPageSet :propWfNodeSet="wfNodeSet"/>
+            <WfDesignFormPageSet :propWfNodeSet="wfNodeSet" />
           </el-tab-pane>
           <el-tab-pane label="参与人设置" name="third">
-            <WfDesignJoinUsersSet :propWfNodeSet="wfNodeSet"/>
+            <WfDesignJoinUsersSet :propWfNodeSet="wfNodeSet" />
           </el-tab-pane>
           <el-tab-pane label="事件设置" name="fourth">
-            <WfDesignEventSet :propWfNodeSet="wfNodeSet"/>
+            <WfDesignEventSet :propWfNodeSet="wfNodeSet" />
           </el-tab-pane>
         </el-tabs>
       </div>
@@ -28,10 +28,10 @@
 <script>
 import Split from '@/components/common/split.vue'
 import commonFunc from '@/libs/common_func'
-import {reactive, toRefs, onMounted, useTemplateRef} from 'vue'
+import { reactive, toRefs, onMounted, useTemplateRef } from 'vue'
 // 修改导入方式，使用命名导入
 import LogicFlow from "@logicflow/core";
-import {Control, Menu, DndPanel, ProximityConnect} from '@logicflow/extension'
+import { Control, Menu, DndPanel, ProximityConnect } from '@logicflow/extension'
 import CustomStart from './custom_start.js'
 import CustomStop from './custom_stop.js'
 import CustomApprove from './custom_approve.js'
@@ -72,7 +72,7 @@ export default {
     propFormPage: Object,
   },
   setup(props, context) {
-    const {propFormPage} = toRefs(props)
+    const { propFormPage } = toRefs(props)
 
     // 创建一个本地的测试数据对象
     const testFormData = reactive({
@@ -385,7 +385,7 @@ export default {
         return func(...paramValues);
       } catch (error) {
         console.error("JS代码编译或执行失败:", error);
-        return {success: false, message: error.message};
+        return { success: false, message: error.message };
       }
     }
     // 为事件生成执行函数
@@ -446,19 +446,77 @@ export default {
 
     }
 
+    /**
+   * 解析LogicFlow图形数据，填充节点的前后连接线和节点信息
+   * @param {Object} graphData - LogicFlow图形数据，包含nodes和edges
+   * @returns {Object} 处理后的图形数据
+   */
+    const parseLogicFlowData = (graphData) => {
+      const { nodes = [], edges = [] } = graphData;
+
+      // 创建节点映射，方便快速查找
+      const nodeMap = new Map();
+      nodes.forEach(node => {
+        nodeMap.set(node.id, node);
+      });
+
+      // 初始化每个节点的连接信息
+      nodes.forEach(node => {
+        if (!node.properties) {
+          node.properties = {};
+        }
+        node.properties.linesPre = [];
+        node.properties.linesNext = [];
+        node.properties.nodesPre = [];
+        node.properties.nodesNext = [];
+      });
+
+      // 遍历所有边，填充连接信息
+      edges.forEach(edge => {
+        const { id: edgeId, sourceNodeId, targetNodeId } = edge;
+
+        const sourceNode = nodeMap.get(sourceNodeId);
+        const targetNode = nodeMap.get(targetNodeId);
+
+        if (!sourceNode || !targetNode) {
+          console.warn(`边 ${edgeId} 引用了不存在的节点`);
+          return;
+        }
+
+        // 填充源节点的后续信息
+        sourceNode.properties.linesNext.push(edgeId);
+        sourceNode.properties.nodesNext.push({
+          nodeId: targetNodeId,
+          nodeType: targetNode.type,
+          nodeName: targetNode.text.value ?? '',
+        });
+
+        // 填充目标节点的前置信息
+        targetNode.properties.linesPre.push(edgeId);
+        targetNode.properties.nodesPre.push({
+          nodeId: sourceNodeId,
+          nodeType: sourceNode.type
+        });
+      });
+
+      return graphData;
+    }
+
+
     // 保存工作流
     const fWfDesignSaveCallback = () => {
-      console.log("工作流设计主界面 - 保存工作全量流数据:")
-      console.log(stateData)
+      // console.log(stateData)
       // 添加详细的调试信息
-      fSetTestData()  // 手动调用赋值
+      // fSetTestData()  // 手动调用赋值
       // 测试sql替换后的变量
-      const originalSql = stateData.wfNodeSet.approveUsers.findUserBySqlExpr
-      const replacedSql = fReplaceSqlVariables(originalSql)
+      // const originalSql = stateData.wfNodeSet.approveUsers.findUserBySqlExpr
+      // const replacedSql = fReplaceSqlVariables(originalSql)
 
       if (wfRef && wfRef.getGraphData()) {
+        let tmpFLogiclowData = parseLogicFlowData(wfRef.getGraphData())  // 
+        console.log("更加完善的logicFlow数据：", tmpFLogiclowData)
         // 保存工作流-图形设计信息
-        window.localStorage.setItem("wf-graph", JSON.stringify(wfRef.getGraphData()));
+        window.localStorage.setItem("wf-graph", JSON.stringify(tmpFLogiclowData));
         // 保存工作流-基本信息
         window.localStorage.setItem("wf-baseinfo", JSON.stringify(stateData.wfBaseInfoSet));
         // 保存工作流-节点设计信息
@@ -525,7 +583,8 @@ export default {
       // 官方事件类型api地址：https://site.logic-flow.cn/api/event-center
       // 常用事件类型：node:click、node:mouseleave（鼠标离开）、node:delete（删除节点）、node:dragstart（节点拖拽开始）、node:drop（节点拖拽结束）
       wf.on('node:click,edge:click', (data) => {
-        // console.log("节点、连线点击事件：", data.data.type)
+        data.data.properties.linesNext.push("next-line下一个连线001")
+        console.log("节点、连线点击事件：", data)
         // 根据节点类型，可以自定设置属性
         // data.data.properties.startAtTime = '2025-07-08 00:00:00'
         // data.data.properties.startAfterSecond = '3600'
@@ -630,8 +689,11 @@ export default {
 }
 
 .panel-start-icon .lf-dnd-shape {
-  width: 20px; /* 设置图标宽度 */
-  height: 20px; /* 设置图标高度 */
-  object-fit: cover; /* 控制图片缩放方式 */
+  width: 20px;
+  /* 设置图标宽度 */
+  height: 20px;
+  /* 设置图标高度 */
+  object-fit: cover;
+  /* 控制图片缩放方式 */
 }
 </style>

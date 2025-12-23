@@ -1,17 +1,17 @@
 // 修改导入方式，使用命名导入
-import {RectNode, RectNodeModel, h} from "@logicflow/core";
-import userIcon from '@/assets/wf-icon/user.png' 
+import { RectNode, RectNodeModel, h } from "@logicflow/core";
+import userIcon from '@/assets/wf-icon/user.png'
 
 class CustomRectView extends RectNode {
     // 自定义图标形状，将图标放置在矩形左上角
     getIconShape() {
-        const {model} = this.props;
-        const {x, y, width, height} = model;
+        const { model } = this.props;
+        const { x, y, width, height } = model;
         const iconSize = 25; // 图标大小
 
         return h('image', {
-            x: x - width / 2+5, // 矩形左上角 x 坐标
-            y: y - height / 2+5, // 矩形左上角 y 坐标
+            x: x - width / 2 + 5, // 矩形左上角 x 坐标
+            y: y - height / 2 + 5, // 矩形左上角 y 坐标
             width: iconSize,
             height: iconSize,
             href: userIcon,
@@ -22,8 +22,8 @@ class CustomRectView extends RectNode {
 
     // 自定义节点外观
     getShape() {
-        const {model} = this.props;
-        const {x, y, width, height} = model;
+        const { model } = this.props;
+        const { x, y, width, height } = model;
         const style = model.getNodeStyle();
         return h('g', {}, [
             h('rect', {
@@ -62,7 +62,11 @@ class CustomRectModel extends RectNodeModel {
             editableFields: [],
             //  表单隐藏字段列表
             hiddenFields: [],
-
+            // 节点前、后的连线，节点前、后的节点
+            linesPre: [],
+            linesNext: [],
+            nodesPre: [],
+            nodesNext: [],
             // 自定义业务数据
             ...data.properties // 保留外部传入的属性
         };

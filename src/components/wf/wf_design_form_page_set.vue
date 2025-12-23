@@ -17,15 +17,6 @@
         </el-table-column>
       </el-table>
     </el-row>
-
-    <el-row justify="space-between">
-      <el-col :span="22">
-        <el-form-item>
-          <el-button type="primary" @click="fDebug">调试</el-button>
-          <el-button type="primary" @click="fDebug2">获取操作结果</el-button>
-        </el-form-item>
-      </el-col>
-    </el-row>
   </div>
 </template>
 <script>
@@ -48,18 +39,8 @@ export default {
       wfFormConfig: [],
     })
 
-    const fDebug = () => {
-      console.log("curNodeViewSetArray:", propWfNodeSet.value.curNodeViewSetArray)
-    }
-
-    const fDebug2 = () => {
-      console.log("wfFormConfig:", stateData.wfFormConfig)
-    }
-
     return {
       ...toRefs(stateData),
-      fDebug,
-      fDebug2,
       propWfNodeSet
     }
   }
