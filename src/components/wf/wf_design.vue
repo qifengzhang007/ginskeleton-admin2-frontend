@@ -472,6 +472,7 @@ export default {
         };
         // 保存到localStorage
         window.localStorage.setItem("wf-node-set", JSON.stringify(tmpWfNodeSet));
+        commonFunc.Curd.SuccessTips("工作流数据成功")
       } else {
         console.log("wfRef 为空,请检查全局变量是否被正确赋值")
       }
