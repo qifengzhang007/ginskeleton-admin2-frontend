@@ -645,7 +645,7 @@ export default {
           // 以下情况需要保存节点相关的全量信息：
           //1.审批节点： custom-approve
           //2.开始节点： custom-start
-          if ((data.type === 'custom-approve' || data.type === 'custom-start')) {
+          if ((data.data.type === 'custom-approve' || data.data.type === 'custom-start')) {
             //1.保存节点审批人配置参数
             fSaveCurNodeViewSet(stateData.wfNodeSet.nodeType + data.data.id)
             //2.保存节点审批人配置参数
