@@ -74,7 +74,7 @@ class CustomDiamondModel extends DiamondNodeModel {
             editableFields: [],
             //  表单隐藏字段列表
             hiddenFields: [],
-
+            status: 'default',  // default(未通过),passed(未通过)、passing(审批中)、back(退回)
             // 自定义业务数据
             ...data.properties // 保留外部传入的属性
         };

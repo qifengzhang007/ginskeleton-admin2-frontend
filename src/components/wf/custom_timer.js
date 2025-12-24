@@ -1,13 +1,13 @@
 // 修改导入方式，使用命名导入
-import {CircleNode, CircleNodeModel, h} from "@logicflow/core";
+import { CircleNode, CircleNodeModel, h } from "@logicflow/core";
 import timerImg from '@/assets/wf-icon/timer.png'
 
 class CustomCircleView extends CircleNode {
     // 自定义图标形状
     // 自定义图标形状，绘制一个三角形作为开始图标
     getIconShape() {
-        const {model} = this.props;
-        const {x, y} = model;
+        const { model } = this.props;
+        const { x, y } = model;
         const iconSize = 48; // 图标大小
 
         return h('image', {
@@ -23,8 +23,8 @@ class CustomCircleView extends CircleNode {
 
     // 自定义节点外观
     getShape() {
-        const {model} = this.props;
-        const {x, y, r} = model;
+        const { model } = this.props;
+        const { x, y, r } = model;
         const style = model.getNodeStyle();
         return h('g', {}, [
             h('circle', {
@@ -62,8 +62,9 @@ class CustomCircleModel extends CircleNodeModel {
             editableFields: [],
             //  表单隐藏字段列表
             hiddenFields: [],
-            startAfterSecond:10,  //默认值 30 秒以后
-            startAtTime :'',  // 开始执行时间通过指定的多少秒后参数计算即可
+            startAfterSecond: 10,  //默认值 30 秒以后
+            startAtTime: '',  // 开始执行时间通过指定的多少秒后参数计算即可
+            status: 'default',  // default(未通过),passed(未通过)、passing(审批中)、back(退回)
             // 自定义业务数据
             ...data.properties // 保留外部传入的属性
         };

@@ -5,8 +5,8 @@ import panelDivergeIcon from '@/assets/wf-icon/panel-diverge-icon-small.png'
 class CustomDiamondView extends DiamondNode {
     // 自定义图标形状，将图标放置在菱形左上角
     getIconShape() {
-        const {model} = this.props;
-        const {x, y, width, height} = model;
+        const { model } = this.props;
+        const { x, y, width, height } = model;
         const iconSize = 25; // 图标大小
 
         // 计算图标居中时的 x 和 y 坐标
@@ -26,8 +26,8 @@ class CustomDiamondView extends DiamondNode {
 
     // 自定义节点外观
     getShape() {
-        const {model} = this.props;
-        const {x, y, width, height} = model;
+        const { model } = this.props;
+        const { x, y, width, height } = model;
         const style = model.getNodeStyle();
         // 计算菱形的四个顶点坐标
         const points = [
@@ -74,7 +74,7 @@ class CustomDiamondModel extends DiamondNodeModel {
             editableFields: [],
             //  表单隐藏字段列表
             hiddenFields: [],
-
+            status: 'default',  // default(未通过),passed(未通过)、passing(审批中)、back(退回)
             // 自定义业务数据
             ...data.properties // 保留外部传入的属性
         };

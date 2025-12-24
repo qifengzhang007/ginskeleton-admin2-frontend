@@ -1,13 +1,13 @@
 // 修改导入方式，使用命名导入
-import {CircleNode, CircleNodeModel, h} from "@logicflow/core";
+import { CircleNode, CircleNodeModel, h } from "@logicflow/core";
 import stopImg from '@/assets/wf-icon/stop.png'
 
 class CustomCircleView extends CircleNode {
     // 自定义图标形状
     // 自定义图标形状，绘制一个三角形作为开始图标
     getIconShape() {
-        const {model} = this.props;
-        const {x, y} = model;
+        const { model } = this.props;
+        const { x, y } = model;
         const iconSize = 20; // 图标大小
 
         return h('image', {
@@ -23,8 +23,8 @@ class CustomCircleView extends CircleNode {
 
     // 自定义节点外观
     getShape() {
-        const {model} = this.props;
-        const {x, y, r} = model;
+        const { model } = this.props;
+        const { x, y, r } = model;
         const style = model.getNodeStyle();
         return h('g', {}, [
             h('circle', {
@@ -62,7 +62,7 @@ class CustomCircleModel extends CircleNodeModel {
             editableFields: [],
             //  表单隐藏字段列表
             hiddenFields: [],
-
+            status: 'default',  // default(未通过),passed(未通过)、passing(审批中)、back(退回)
             // 自定义业务数据
             ...data.properties // 保留外部传入的属性
         };
@@ -71,12 +71,12 @@ class CustomCircleModel extends CircleNodeModel {
 
         // 半径：控制圆形大小
         this.r = 30;
-         // 添加校验规则：结束节点只能被其他节点连接
+        // 添加校验规则：结束节点只能被其他节点连接
         const noIncomingEdges = {
             message: '结束节只能被动连接',
             validate: (sourceNode, targetNode) => {
                 // 当作为源头节点时返回false，禁止被任何节点连接
-                return  false
+                return false
             }
         };
         // 开始节点不能被其他节点连接

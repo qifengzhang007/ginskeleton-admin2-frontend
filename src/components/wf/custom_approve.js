@@ -67,8 +67,9 @@ class CustomRectModel extends RectNodeModel {
             linesNext: [],
             nodesPre: [],
             nodesNext: [],
+            status: 'default',  // default(未通过),passed(未通过)、passing(审批中)、back(退回)
             // 自定义业务数据
-            ...data.properties // 保留外部传入的属性
+            ...data.properties, // 保留外部传入的属性
         };
         // 只传递 data 参数
         super(data, graphModel);
