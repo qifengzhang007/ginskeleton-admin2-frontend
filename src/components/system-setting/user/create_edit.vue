@@ -1,18 +1,20 @@
 <template>
   <div>
-    <el-drawer v-model="propCreateEdit.isShow" :before-close="fClose" :close-on-click-modal="false" direction="rtl" :title="propCreateEdit.drawerTitle" :size="drawerSize">
+    <el-drawer v-model="propCreateEdit.isShow" :before-close="fClose" :close-on-click-modal="false" direction="rtl"
+      :title="propCreateEdit.drawerTitle" :size="drawerSize">
       <template #default>
-        <SeekbarForDrawer @fSeekBarCallback="fSeekBarCallback"/>
-        <el-form ref="formRef" :inline-message="true" :model="propCreateEdit.curdFormData" :rules="rules" label-position="left" label-width="110px">
+        <SeekbarForDrawer @fSeekBarCallback="fSeekBarCallback" />
+        <el-form ref="formRef" :inline-message="true" :model="propCreateEdit.curdFormData" :rules="rules"
+          label-position="left" label-width="110px">
           <el-row justify="space-between">
             <el-col :span="11">
               <el-form-item label="用户名" prop="user_name">
-                <el-input clearable v-model="propCreateEdit.curdFormData.user_name"/>
+                <el-input clearable v-model="propCreateEdit.curdFormData.user_name" />
               </el-form-item>
             </el-col>
             <el-col :span="11">
               <el-form-item label="姓名" prop="real_name">
-                <el-input clearable v-model="propCreateEdit.curdFormData.real_name"/>
+                <el-input clearable v-model="propCreateEdit.curdFormData.real_name" />
               </el-form-item>
             </el-col>
           </el-row>
@@ -20,12 +22,13 @@
           <el-row justify="space-between">
             <el-col :span="11">
               <el-form-item label="密码" prop="pass">
-                <el-input clearable type="password" v-model="propCreateEdit.curdFormData.pass" placeholder="" show-password/>
+                <el-input clearable type="password" v-model="propCreateEdit.curdFormData.pass" placeholder=""
+                  show-password />
               </el-form-item>
             </el-col>
             <el-col :span="11">
               <el-form-item label="联系方式">
-                <el-input clearable v-model="propCreateEdit.curdFormData.phone"/>
+                <el-input clearable v-model="propCreateEdit.curdFormData.phone" />
               </el-form-item>
             </el-col>
           </el-row>
@@ -34,9 +37,7 @@
             <el-col :span="11">
               <el-form-item label="状态">
                 <el-select v-model="propCreateEdit.curdFormData.status" :fit-input-width="true">
-                  <el-option v-for="item in selectStatus" :key="item.value"
-                             :label="item.label" :value="item.value"
-                  />
+                  <el-option v-for="item in selectStatus" :key="item.value" :label="item.label" :value="item.value" />
                 </el-select>
               </el-form-item>
             </el-col>
@@ -45,12 +46,12 @@
           <el-row justify="space-between">
             <el-col :span="11">
               <el-form-item label="上传头像">
-                <UploadFile @fUploadCallback="fUploadCallback" extension=".png,.jpg,.jpeg"/>
+                <UploadFile @fUploadCallback="fUploadCallback" extension=".png,.jpg,.jpeg" />
               </el-form-item>
             </el-col>
             <el-col :span="11">
               <el-form-item label="">
-                <Image :propImgShortPath="propCreateEdit.curdFormData.avatar" width="100px" height="100px"/>
+                <Image :propImgShortPath="propCreateEdit.curdFormData.avatar" width="100px" height="100px" />
               </el-form-item>
             </el-col>
           </el-row>
@@ -58,7 +59,8 @@
           <el-row justify="space-between">
             <el-col :span="24">
               <el-form-item label="备注">
-                <el-input clearable type="textarea" v-model="propCreateEdit.curdFormData.remark" :rows="3" maxlength="128" show-word-limit/>
+                <el-input clearable type="textarea" v-model="propCreateEdit.curdFormData.remark" :rows="3"
+                  maxlength="128" show-word-limit />
               </el-form-item>
             </el-col>
           </el-row>
@@ -77,10 +79,10 @@
 </template>
 
 <script>
-import {reactive, toRefs} from "vue";
+import { reactive, toRefs } from "vue";
 import commonFunc from '@/libs/common_func'
 import SeekbarForDrawer from '@/components/common/seekbar_for_drawer.vue'
-import {create, edit} from '@/api/system-setting/user'
+import { create, edit } from '@/api/system-setting/user'
 import UploadFile from '@/components/common/upload_file.vue'
 import Image from '@/components/common/image.vue'
 
@@ -98,17 +100,26 @@ export default {
   },
   emits: ['fCreateEditCallback'],
   setup(props, context) {
-    const {propCreateEdit} = toRefs(props)
+    const { propCreateEdit } = toRefs(props)
 
     const stateData = reactive({
       drawerSize: '55%',
       formRef: {},
       selectStatus: commonFunc.SelectStatus,
       rules: {
-        user_name: [{type: 'string', required: true, message: '账户不能为空', trigger: 'blur'}],
-        pass: [{type: 'string', required: true, message: '密码不能为空', trigger: 'blur'}],
-        real_name: [{type: 'string', required: true, message: '姓名不能为空', trigger: 'blur'}],
+        user_name: [{ type: 'string', required: true, message: '账户不能为空', trigger: 'blur' }],
+        pass: [{ type: 'string', required: true, message: '密码不能为空', trigger: 'blur' }],
+        real_name: [{ type: 'string', required: true, message: '姓名不能为空', trigger: 'blur' }],
       },
+      // 表单字段配置，用于需要被工作流审批的表单
+      formFieldsConfigForWF: {
+        // 这里面的字段以对象形式定义， 主要用于控制界面元素的可视性、只读性
+        // label 主要给工作流设计器展示字段使用
+        user_name: { label: '账号', visible: true, enableEdit: false },
+        real_name: { label: '真是姓名', visible: true, enableEdit: false },
+        status: { label: '状态', visible: true, enableEdit: false },
+        remark: { label: '备注', visible: true, enableEdit: false }
+      }
     })
 
     // 文件上传组件相关的属性传递
@@ -182,5 +193,4 @@ export default {
   display: block;
   text-align: center;
 }
-
 </style>

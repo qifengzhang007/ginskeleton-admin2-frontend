@@ -251,7 +251,11 @@ export default {
     }
 
     const fTabClick = (tab, event) => {
-      // console.log("tab被点击事件-tab：", tab.index)
+      console.log("tab被点击事件-tab：", tab.index)
+      // 如果tabs点击页签2，则需要重新根据组件加载相关的流程配置变量。
+      // if (tab.index === 1) {
+
+      // }
     }
 
     // ↓↓↓ ##** 节点相关的页面可视化、只读性数据状态控制 **##   ↓↓↓
