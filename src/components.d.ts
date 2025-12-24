@@ -96,6 +96,7 @@ declare module 'vue' {
     WfWf_design: typeof import('./components/wf/wf_design.vue')['default']
     WfWf_design_base_info_set: typeof import('./components/wf/wf_design_base_info_set.vue')['default']
     WfWf_design_event_expr: typeof import('./components/wf/wf_design_event_expr.vue')['default']
+    WfWf_design_event_jscode_expr: typeof import('./components/wf/wf_design_event_jscode_expr.vue')['default']
     WfWf_design_event_set: typeof import('./components/wf/wf_design_event_set.vue')['default']
     WfWf_design_form_page_set: typeof import('./components/wf/wf_design_form_page_set.vue')['default']
     WfWf_design_join_post_set_detail: typeof import('./components/wf/wf_design_join_post_set_detail.vue')['default']

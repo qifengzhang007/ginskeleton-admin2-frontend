@@ -63,12 +63,14 @@ propFormPage.value.status = 1;`,
       stateData.propSetEventExpr.isShow = true
       stateData.propSetEventExpr.title = "请设置事件表达式"
       stateData.setEventRelaCurRowIndex = index
-      propWfNodeSet.value.tempShowEventExpr = row.jsCode
+      propWfNodeSet.value.tempShowEventJsExpr = row.jsCode
+      propWfNodeSet.value.tempShowEventSqlExpr = row.sqlCode
     }
 
-    const fSetApproveEventSaveCallback = (eventExpr) => {
+    const fSetApproveEventSaveCallback = (eventJsExpr, eventSqlExpr) => {
       if (stateData.setEventRelaCurRowIndex >= 0) {
-        propWfNodeSet.value.actionEvent[stateData.setEventRelaCurRowIndex].jsCode = eventExpr
+        propWfNodeSet.value.actionEvent[stateData.setEventRelaCurRowIndex].jsCode = eventJsExpr
+        propWfNodeSet.value.actionEvent[stateData.setEventRelaCurRowIndex].sqlCode = eventSqlExpr
         console.log(propWfNodeSet.value.actionEvent)
       } else {
         console.log("当前没有关联行")

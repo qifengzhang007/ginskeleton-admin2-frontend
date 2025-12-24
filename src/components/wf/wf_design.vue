@@ -126,22 +126,23 @@ export default {
         nodeJoinUsersSet: new Map(),
 
         // 节点事件配置
-        tempShowEventExpr: '', // 临时展示事件表达式，用于在事件设置弹窗中展示
+        tempShowEventJsExpr: '', // 临时展示js事件表达式，用于在事件设置弹窗中展示
+        tempShowEventSqlExpr: '', // 临时展示sql事件表达式，用于在事件设置弹窗中展示
         actionEvent: [
           {
-            "type": "wfBack", "action": "退回", isActive: 1, jsCode: '', fEvent: null // 动态生成的函数
+            "type": "wfBack", "action": "退回", isActive: 1, jsCode: '', sqlCode: '', fEvent: null // 动态生成的函数
           },
           {
-            "type": "wfSave", "action": "保存", isActive: 1, jsCode: '', fEvent: null
+            "type": "wfSave", "action": "保存", isActive: 1, jsCode: '', sqlCode: '', fEvent: null
           },
           {
-            "type": "wfBeforeNext", "action": "加签(前置)", isActive: 0, jsCode: '', fEvent: null
+            "type": "wfBeforeNext", "action": "加签(前置)", isActive: 0, jsCode: '', sqlCode: '', fEvent: null
           },
           {
-            "type": "wfNext", "action": "提交", isActive: 1, jsCode: '', fEvent: null
+            "type": "wfNext", "action": "提交", isActive: 1, jsCode: '', sqlCode: '', fEvent: null
           },
           {
-            "type": "wfNextAfter", "action": "加签(后置)", isActive: 0, jsCode: '', fEvent: null
+            "type": "wfNextAfter", "action": "加签(后置)", isActive: 0, jsCode: '', sqlCode: '', fEvent: null
           }
         ],
         // jsCode 示例代码
@@ -635,7 +636,7 @@ export default {
         }
       })
 
-      // 注册节点事件-鼠标离开，方便保存节点设置的参数
+      // 注册节点事件-鼠标离开，方便保存节点设置的参数 ,node:mouseenter,edge:mouseenter,
       wf.on('node:mouseleave,edge:mouseleave', (data) => {
         console.log("鼠标离开事件 - 节点ID：", data.data.id, "节点类型：", data.data.type, " data.data：", data)
         // 鼠标离开的节点id == 点击时记录的节点id，才保存，否则不保存(会覆盖之前的设置)
