@@ -536,7 +536,6 @@ export default {
     onMounted(() => {
       // 初始化事件函数
       fInitEventFunctions();
-
       const wf = new LogicFlow({
         container: wfContainer.value,
         grid: {

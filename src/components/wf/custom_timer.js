@@ -65,6 +65,9 @@ class CustomCircleModel extends CircleNodeModel {
             startAfterSecond: 10,  //默认值 30 秒以后
             startAtTime: '',  // 开始执行时间通过指定的多少秒后参数计算即可
             status: 'default',  // default(未通过),passed(未通过)、passing(审批中)、back(退回)
+            style: {
+                stroke: '#535353',
+            },
             // 自定义业务数据
             ...data.properties // 保留外部传入的属性
         };

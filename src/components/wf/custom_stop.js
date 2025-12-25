@@ -3,7 +3,6 @@ import { CircleNode, CircleNodeModel, h } from "@logicflow/core";
 import stopImg from '@/assets/wf-icon/stop.png'
 
 class CustomCircleView extends CircleNode {
-    // 自定义图标形状
     // 自定义图标形状，绘制一个三角形作为开始图标
     getIconShape() {
         const { model } = this.props;
@@ -63,6 +62,9 @@ class CustomCircleModel extends CircleNodeModel {
             //  表单隐藏字段列表
             hiddenFields: [],
             status: 'default',  // default(未通过),passed(未通过)、passing(审批中)、back(退回)
+            style: {
+                stroke: '#535353',
+            },
             // 自定义业务数据
             ...data.properties // 保留外部传入的属性
         };
