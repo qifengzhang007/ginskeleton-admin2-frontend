@@ -40,6 +40,7 @@ import CustomMerge from './custom_merge.js'
 import wfPanel from './wf_panel_set.js'
 import CustomText from './custom_text.js'
 import CustomTimer from './custom_timer.js'
+import CustomPolyline from './custom_polyline.js'
 
 import '@logicflow/core/dist/index.css';
 import '@logicflow/extension/lib/style/index.css'
@@ -613,6 +614,8 @@ export default {
       // 官方事件类型api地址：https://site.logic-flow.cn/api/event-center
       // 常用事件类型：node:click、node:mouseleave（鼠标离开）、node:delete（删除节点）、node:dragstart（节点拖拽开始）、node:drop（节点拖拽结束）
       wf.on('node:click,edge:click', (data) => {
+        // 对于边元素，获取边模型并设置属性
+        const edgeModel = wf.getEdgeModelById(data.data.id);
         console.log("节点、连线点击事件：", data)
         // 根据节点类型，可以自定设置属性
         // data.data.properties.startAtTime = '2025-07-08 00:00:00'
@@ -669,6 +672,7 @@ export default {
       wf.register(CustomMerge)
       wf.register(CustomText)
       wf.register(CustomTimer)
+      wf.register(CustomPolyline)
 
       let wfGraphData = window.localStorage.getItem("wf-graph")
       if (wfGraphData) {
