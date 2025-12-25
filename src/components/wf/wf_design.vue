@@ -1,24 +1,24 @@
 <template>
   <Split :splitRatio="70">
     <template #left>
-      <div ref="wf-container" id="wf-container" />
+      <div ref="wf-container" id="wf-container"/>
     </template>
 
     <template #right>
       <div>
         <el-tabs v-model="activeTabName" class="demo-tabs" @tab-click="fTabClick">
           <el-tab-pane label="基本信息" name="first">
-            <WfDesignBaseInfoSet :propWfBaseInfoSet="wfBaseInfoSet" @fWfDesignSaveCallback="fWfDesignSaveCallback" />
+            <WfDesignBaseInfoSet :propWfBaseInfoSet="wfBaseInfoSet" @fWfDesignSaveCallback="fWfDesignSaveCallback"/>
           </el-tab-pane>
 
           <el-tab-pane label="页面属性设置" name="second">
-            <WfDesignFormPageSet :propWfNodeSet="wfNodeSet" />
+            <WfDesignFormPageSet :propWfNodeSet="wfNodeSet"/>
           </el-tab-pane>
           <el-tab-pane label="参与人设置" name="third">
-            <WfDesignJoinUsersSet :propWfNodeSet="wfNodeSet" />
+            <WfDesignJoinUsersSet :propWfNodeSet="wfNodeSet"/>
           </el-tab-pane>
           <el-tab-pane label="事件设置" name="fourth">
-            <WfDesignEventSet :propWfNodeSet="wfNodeSet" />
+            <WfDesignEventSet :propWfNodeSet="wfNodeSet"/>
           </el-tab-pane>
         </el-tabs>
       </div>
@@ -28,10 +28,10 @@
 <script>
 import Split from '@/components/common/split.vue'
 import commonFunc from '@/libs/common_func'
-import { reactive, toRefs, onMounted, useTemplateRef } from 'vue'
+import {reactive, toRefs, onMounted, useTemplateRef} from 'vue'
 // 修改导入方式，使用命名导入
 import LogicFlow from "@logicflow/core";
-import { Control, Menu, DndPanel, ProximityConnect } from '@logicflow/extension'
+import {Control, Menu, DndPanel, ProximityConnect} from '@logicflow/extension'
 import CustomStart from './custom_start.js'
 import CustomStop from './custom_stop.js'
 import CustomApprove from './custom_approve.js'
@@ -73,7 +73,7 @@ export default {
     propFormPage: Object,
   },
   setup(props, context) {
-    const { propFormPage } = toRefs(props)
+    const {propFormPage} = toRefs(props)
 
     // 创建一个本地的测试数据对象
     const testFormData = reactive({
@@ -383,7 +383,7 @@ export default {
         return func(...paramValues);
       } catch (error) {
         console.error("JS代码编译或执行失败:", error);
-        return { success: false, message: error.message };
+        return {success: false, message: error.message};
       }
     }
     // 为事件生成执行函数
@@ -445,12 +445,12 @@ export default {
     }
 
     /**
-   * 解析LogicFlow图形数据，填充节点的前后连接线和节点信息
-   * @param {Object} graphData - LogicFlow图形数据，包含nodes和edges
-   * @returns {Object} 处理后的图形数据
-   */
+     * 解析LogicFlow图形数据，填充节点的前后连接线和节点信息
+     * @param {Object} graphData - LogicFlow图形数据，包含nodes和edges
+     * @returns {Object} 处理后的图形数据
+     */
     const parseLogicFlowData = (graphData) => {
-      const { nodes = [], edges = [] } = graphData;
+      const {nodes = [], edges = []} = graphData;
 
       // 创建节点映射，方便快速查找
       const nodeMap = new Map();
@@ -471,7 +471,7 @@ export default {
 
       // 遍历所有边，填充连接信息
       edges.forEach(edge => {
-        const { id: edgeId, sourceNodeId, targetNodeId } = edge;
+        const {id: edgeId, sourceNodeId, targetNodeId} = edge;
 
         const sourceNode = nodeMap.get(sourceNodeId);
         const targetNode = nodeMap.get(targetNodeId);
@@ -615,7 +615,22 @@ export default {
       // 常用事件类型：node:click、node:mouseleave（鼠标离开）、node:delete（删除节点）、node:dragstart（节点拖拽开始）、node:drop（节点拖拽结束）
       wf.on('node:click,edge:click', (data) => {
         // 对于边元素，获取边模型并设置属性
-        const edgeModel = wf.getEdgeModelById(data.data.id);
+        // const edgeModel = wf.getEdgeModelById(data.data.id);
+        //  edgeModel.setProperties({
+        //    status: 'back',
+        //  });
+
+        // 相关事件触发需要判断节点类型为 线还是  node ，才能执行对应的函数
+
+        // 控制节点样式
+        // const nodeModel = wf.getNodeModelById(data.data.id);
+        // nodeModel.setProperties({
+        //  status: 'back',
+        //   style:{
+        //     stroke: '#e60206ff',
+        //   }
+        // });
+
         console.log("节点、连线点击事件：", data)
         // 根据节点类型，可以自定设置属性
         // data.data.properties.startAtTime = '2025-07-08 00:00:00'
