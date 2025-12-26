@@ -40,6 +40,7 @@ declare module 'vue' {
     ElCol: typeof import('element-plus/es')['ElCol']
     ElColorPicker: typeof import('element-plus/es')['ElColorPicker']
     ElConfigProvider: typeof import('element-plus/es')['ElConfigProvider']
+    ElDatePicker: typeof import('element-plus/es')['ElDatePicker']
     ElDialog: typeof import('element-plus/es')['ElDialog']
     ElDrawer: typeof import('element-plus/es')['ElDrawer']
     ElDropdown: typeof import('element-plus/es')['ElDropdown']
@@ -51,6 +52,7 @@ declare module 'vue' {
     ElImage: typeof import('element-plus/es')['ElImage']
     ElInput: typeof import('element-plus/es')['ElInput']
     ElInputNumber: typeof import('element-plus/es')['ElInputNumber']
+    ElLink: typeof import('element-plus/es')['ElLink']
     ElMenu: typeof import('element-plus/es')['ElMenu']
     ElMenuItem: typeof import('element-plus/es')['ElMenuItem']
     ElOption: typeof import('element-plus/es')['ElOption']
@@ -104,6 +106,9 @@ declare module 'vue' {
     WfWf_design_join_user_by_sql_set_detail: typeof import('./components/wf/wf_design_join_user_by_sql_set_detail.vue')['default']
     WfWf_design_join_users_set: typeof import('./components/wf/wf_design_join_users_set.vue')['default']
     WfWf_design_join_users_set_detail: typeof import('./components/wf/wf_design_join_users_set_detail.vue')['default']
+    WfWf_driver_business: typeof import('./components/wf/wf_driver_business.vue')['default']
+    WfWf_driver_business_graph: typeof import('./components/wf/wf_driver_business_graph.vue')['default']
+    WfWf_driver_business_main: typeof import('./components/wf/wf_driver_business_main.vue')['default']
     WfWfDesignJoinUserBySqlSetDetail: typeof import('./components/wf/wf_design_join_user_by_sql_set_detail.vue')['default']
   }
 }
