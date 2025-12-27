@@ -270,10 +270,8 @@ export default {
                 isSilentMode: true, // 仅浏览不可编辑
                 adjustEdge: false, // 禁止调整边
                 adjustNode: false, // 禁止调整节点（包括文本编辑）
-                // stopScrollGraph: true, // 禁止鼠标滚动移动画布
-                // stopMoveGraph: true, // 禁止拖动画布
-                // stopZoomGraph: true, // 禁止缩放画布
-                // adjustNodePosition: true, // 允许拖动节点
+                nodeTextEdit: false, // 允许节点文本编辑
+                edgeTextEdit: false, // 允许边文本编辑
             })
 
             // 设置主题

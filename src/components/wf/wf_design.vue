@@ -551,7 +551,7 @@ export default {
         plugins: [Control, Menu, DndPanel, ProximityConnect],
         themeMode: 'radius', // 设置圆角主题
         snapToGrid: false,
-        // stopMoveGraph: true,  // 禁止移动画布
+        adjustEdge: true,
         keyboard: {
           enabled: true,
           shortcuts: [
