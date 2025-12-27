@@ -1,59 +1,69 @@
 <template>
-  <div :style="{height:bodyHeight}">
+  <div :style="{ height: bodyHeight }">
     <div class="tableList-area">
       <div class="toolBanner">
         按钮名称:
-        <el-input clearable v-model="tableList.searchKeyWords.button_name" placeholder="关键词" class="keyWordsInput"/>
+        <el-input clearable v-model="tableList.searchKeyWords.button_name" placeholder="关键词" class="keyWordsInput" />
         <el-button-group v-if="tableList.buttonGroupIsShow">
           <el-button type="primary" @click="fSearch" icon="Search" v-if="tableList.buttonList.select">查询</el-button>
-          <el-button type="success" @click="fCreateEdit('insert')" icon="Plus" v-if="tableList.buttonList.insert">新增</el-button>
-          <el-button type="primary" @click="fCreateEdit('update')" icon="Edit" v-if="tableList.buttonList.update">修改</el-button>
-          <el-button type="danger" @click="fDelete('delete')" icon="Delete" v-if="tableList.buttonList.delete">删除</el-button>
+          <el-button type="success" @click="fCreateEdit('insert')" icon="Plus"
+            v-if="tableList.buttonList.insert">新增</el-button>
+          <el-button type="primary" @click="fCreateEdit('update')" icon="Edit"
+            v-if="tableList.buttonList.update">修改</el-button>
+          <el-button type="danger" @click="fDelete('delete')" icon="Delete"
+            v-if="tableList.buttonList.delete">删除</el-button>
+          <el-button type="success" @click="fStartApprove" icon="Plus"
+            v-if="tableList.buttonList.insert">启动审批</el-button>
         </el-button-group>
       </div>
 
-      <el-table border :highlight-current-row="true" :style="tableList.style" :height="tableList.style.height" :data="tableList.data" ref="tableRef" @row-click="fTableRowClick">
-        <TableHeader1/>
+      <el-table border :highlight-current-row="true" :style="tableList.style" :height="tableList.style.height"
+        :data="tableList.data" ref="tableRef" @row-click="fTableRowClick">
+        <TableHeader1 />
         <!--    ↓↓↓↓   业务字段  ↓↓↓↓   -->
 
-        <el-table-column prop="cn_name" label="按钮名" sortable show-overflow-tooltip/>
-        <el-table-column prop="en_name" label="英文编码" sortable show-overflow-tooltip/>
+        <el-table-column prop="cn_name" label="按钮名" sortable show-overflow-tooltip />
+        <el-table-column prop="en_name" label="英文编码" sortable show-overflow-tooltip />
         <el-table-column prop="color" width="100" align="center" label="按钮颜色" sortable show-overflow-tooltip>
           <template #default="scope">
-            <span :style="{display:'inline-block' , backgroundColor:scope.row.color, width:'20px',height:'20px'}"/>
+            <span
+              :style="{ display: 'inline-block', backgroundColor: scope.row.color, width: '20px', height: '20px' }" />
           </template>
         </el-table-column>
-        <el-table-column prop="allow_method" label="允许请求方式" sortable show-overflow-tooltip/>
+        <el-table-column prop="allow_method" label="允许请求方式" sortable show-overflow-tooltip />
 
         <!--     ↑↑↑↑   业务字段  ↑↑↑↑   -->
-        <el-table-column prop="status" label="状态" sortable show-overflow-tooltip :formatter="fFormatter"/>
-        <TableHeader2/>
+        <el-table-column prop="status" label="状态" sortable show-overflow-tooltip :formatter="fFormatter" />
+        <TableHeader2 />
       </el-table>
     </div>
     <div class="paging-area">
-      <Paging :propPage="tableList" @fPageCallback="fPageCallback"/>
+      <Paging :propPage="tableList" @fPageCallback="fPageCallback" />
 
     </div>
 
     <!--    新增、修改组件： 需要两个必传参数：1.属性变量、2.新增或者修改后的回调函数 -->
-    <CreateEdit :propCreateEdit="curdCreateEdit" @fCreateEditCallback="fCreateEditCallback"/>
+    <CreateEdit :propCreateEdit="curdCreateEdit" @fCreateEditCallback="fCreateEditCallback" />
     <!--    删除组件 : 需要两个必传参数：1.属性变量、2.删除后的回调函数  -->
-    <DeleteDataDialog :propDelete="curdDelete" @fDeleteCallback="fDeleteCallback"/>
-
+    <DeleteDataDialog :propDelete="curdDelete" @fDeleteCallback="fDeleteCallback" />
+    <!--工作流组件做为子组件，用于控制(操作)表单界面的数据状态-->
+    <WfDriverBusinessMain :propFormPage="curdCreateEdit" />
   </div>
 </template>
 
 <script>
 import commonFunc from '@/libs/common_func'
-import {useRouter} from 'vue-router'
-import {reactive, toRefs} from 'vue'
-import {show_button, view_button_list} from '@/api/system-setting/auth'
+import { useRouter } from 'vue-router'
+import { reactive, toRefs } from 'vue'
+import { show_button, view_button_list } from '@/api/system-setting/auth'
 import DeleteDataDialog from '@/components/common/delete_data_dialog.vue'
 import Paging from '@/components/common/paging.vue'
 import TableHeader1 from '@/components/common/table_header1.vue'
 import TableHeader2 from '@/components/common/table_header2.vue'
-import {destroy, list} from '@/api/system-setting/button'
+import { destroy, list } from '@/api/system-setting/button'
 import CreateEdit from './create_edit.vue'
+// 导入工作流组件 - 开
+import WfDriverBusinessMain from '@/components/wf/wf_driver_business_main.vue'
 
 export default {
   name: "ButtonIndex",
@@ -63,6 +73,7 @@ export default {
     CreateEdit,
     DeleteDataDialog,
     Paging,
+    WfDriverBusinessMain
   },
   setup() {
     const router = useRouter()
@@ -94,6 +105,7 @@ export default {
       // 新增、修改时，传递给子组件的属性变量，
       curdCreateEdit: {
         isShow: false,
+        isShowForWf: false,  // 表单审批时控制相关的工作流界面是否显示
         drawerTitle: '',
         curdFormData: {
           action: '',
@@ -144,7 +156,7 @@ export default {
       fSearch()
     }
 
-// 新增、修改相关
+    // 新增、修改相关
     const fCreateEdit = (action) => {
       switch (action) {
         case 'insert':
@@ -170,6 +182,20 @@ export default {
       fSearch()
     }
 
+    // 启动审批
+    const fStartApprove = () => {
+      const selectedArray = stateData.tableRef.getSelectionRows()
+      if (commonFunc.Curd.EditCheck(selectedArray.length === 1)) {
+        stateData.curdCreateEdit.curdFormData = Object.assign({}, selectedArray[0])
+        delete stateData.curdCreateEdit.curdFormData['created_at']  // 去除更新无关的字段
+        delete stateData.curdCreateEdit.curdFormData['updated_at']
+      } else {
+        return
+      }
+      stateData.curdCreateEdit.curdFormData.action = "approve"
+      stateData.curdCreateEdit.drawerTitle = "业务审批"
+      stateData.curdCreateEdit.isShowForWf = true
+    }
 
     // 删除之前收集请求参数、弹出对话框
     const fDelete = (action) => {
@@ -214,18 +240,17 @@ export default {
       fDelete,
       fDeleteCallback,
       fFormatter,
-      fTableRowClick
+      fTableRowClick,
+      fStartApprove
     }
   }
 }
 </script>
 
 <style scoped>
-
 .keyWordsInput {
   width: 150px;
   margin-left: 4px;
   margin-right: 10px;
 }
-
 </style>

@@ -10,7 +10,6 @@
           <el-tab-pane label="基本信息" name="first">
             <WfDesignBaseInfoSet :propWfBaseInfoSet="wfBaseInfoSet" @fWfDesignSaveCallback="fWfDesignSaveCallback" />
           </el-tab-pane>
-
           <el-tab-pane label="页面属性设置" name="second">
             <WfDesignFormPageSet :propWfNodeSet="wfNodeSet" />
           </el-tab-pane>
