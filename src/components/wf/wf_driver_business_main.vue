@@ -7,7 +7,8 @@
                 <el-tabs v-model="tabsActiveName" @tab-click="fTabsClick">
                     <el-tab-pane label="流程表单" class="tabs-style" name="formPage">
                         <div class="approve-formpage">
-                            <ButtonCreateEdit :propCreateEdit="propFormPage" />
+                            <CreateEditForm ref="createEditFormRef" :propCreateEdit="propFormPage"
+                                @fWfApproveHander="fWfApproveHander" />
                         </div>
 
                         <GroupPanel title="审批操作" :collapse="true" :groupIsShow="true">
@@ -42,7 +43,7 @@
 
             <template #footer>
                 <div class="drawer-footer">
-                    <el-button type="primary" @click="propFormPage.isShow = !propFormPage.isShow"> 工作流操作按钮</el-button>
+                    <el-button type="primary" @click="fCallEditFunction"> 工作流操作按钮</el-button>
                 </div>
             </template>
 
@@ -51,17 +52,18 @@
 </template>
 
 <script>
-import { reactive, toRefs } from 'vue'
+import { reactive, toRefs, ref } from 'vue'
 import WfDriverBusinessGraph from './wf_driver_business_graph.vue'
 import GroupPanel from '@/components/common/group_panel.vue'
-import ButtonCreateEdit from '@/components/system-setting/button/create_edit.vue'
+import CreateEditForm from '@/components/system-setting/button/create_edit_form.vue'
+
 
 export default {
     name: "WfDriverBusinessMain",
     components: {
         WfDriverBusinessGraph,
         GroupPanel,
-        ButtonCreateEdit,
+        CreateEditForm,
     },
     props: {
         // 流程设计器绑定的表单对象，被每个页面引用以后，相关值是动态的
@@ -69,7 +71,10 @@ export default {
     },
     setup(props, context) {
         const { propFormPage } = toRefs(props)
-        propFormPage.value.isShow = propFormPage.value.isShowForWf
+        // propFormPage.value.isShow = propFormPage.value.isShowForWf
+
+        const createEditFormRef = ref(null)
+
         const stateData = reactive({
             tabsActiveName: 'formPage',
             wfApproveIdeas: '',
@@ -78,11 +83,29 @@ export default {
         const fTabsClick = (tabName, event) => {
             console.log(tabName, event)
         }
-
+        // 1.调用子组件的fConfirm函数
+        const fCallEditFunction = () => {
+            console.log("createEditFormRef:", createEditFormRef.value)
+            if (createEditFormRef.value && createEditFormRef.value.fConfirm) {
+                // 测试调用子组件的fConfirm函数
+                createEditFormRef.value.action = "update"
+                createEditFormRef.value.fConfirm()
+            } else {
+                console.warn('子组件引用不存在或fConfirm函数未定义')
+            }
+        }
+        // 2.工作流审批相关函数
+        // 当函数 fCallEditFunction 调用成功以后，才会调用本函数，表单界面基本的curd如果失败，是不会触发本函数调用的
+        const fWfApproveHander = () => {
+            console.log("这里是工作流审批相关函数调用")
+        }
         return {
             ...stateData,
+            createEditFormRef,  // 返回ref引用
             propFormPage,
-            fTabsClick
+            fTabsClick,
+            fCallEditFunction,
+            fWfApproveHander
         }
     }
 }
