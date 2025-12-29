@@ -62,7 +62,7 @@ export default {
   props: {
     propCreateEdit: Object,
   },
-  emits: ['fCreateEditCallback', 'fWfApproveHander'],
+  emits: ['fCreateEditCallback', 'fWfApproveHandler'],
   setup(props, context) {
     const { propCreateEdit } = toRefs(props)
     const stateData = reactive({
@@ -120,7 +120,7 @@ export default {
               edit(propCreateEdit.value.curdFormData).then(res => {
                 if (res.data.code === 200) {
                   // 表单基本的 curd 操作成功以后，需要继续调用工作流审批相关函数
-                  context.emit('fWfApproveHander')
+                  context.emit('fWfApproveHandler')
                   // 刷新主界面数据
                   // context.emit('fCreateEditCallback')
                 }

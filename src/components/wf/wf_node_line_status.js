@@ -5,6 +5,6 @@ export default {
         ['default', '#535353'],
         ['passed', '#0571fdff'],
         ['passing', '#ff5507ff'],
-        ['back', '#a00a0cff'],
+        ['back', '#cd0608'],
     ]),
 };

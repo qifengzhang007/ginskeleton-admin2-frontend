@@ -12,7 +12,6 @@ import CustomStop from './custom_stop.js'
 import CustomApprove from './custom_approve.js'
 import CustomDiverge from './custom_diverge.js'
 import CustomMerge from './custom_merge.js'
-import wfPanel from './wf_panel_set.js'
 import CustomText from './custom_text.js'
 import CustomTimer from './custom_timer.js'
 import CustomPolyline from './custom_polyline.js'
@@ -22,8 +21,9 @@ import '@logicflow/extension/lib/style/index.css'
 import '@logicflow/core/es/index.css';
 import '@logicflow/extension/es/index.css';
 
-// 业务配置
-import WfApproveDataState from './wf_busyness_data.js'
+import WfNodeLineStatus from './wf_node_line_status.js'
+
+
 
 export default {
     name: "WfDriverBusinessGraph",
@@ -251,6 +251,33 @@ export default {
             }
         }
 
+        //下一步、上一步操作时，改变节点状态
+      // @params nodeType 节点类型，可选值：'rect', 'circle', 'diamond', 'polyline'
+      // @params eleId 节点或者连接线等元素的 ID
+      // @params statusCode 状态码，可选值：'default', 'passed','passing', 'back'
+      // 备注：nodeType,eleId, statusCode 三个参数都都是当前节点的属性
+      const fChangeNodeStatus = (nodeType,eleId, statusCode) => {
+
+          console.log("nodeType:",nodeType,"eleId:",eleId, "statusCode:", statusCode)
+
+          if((nodeType??stateData.wfNodeSet.nodeType)==='polyline'){
+            // 对于边元素，获取边模型并设置属性
+            const edgeModel = wfRef.getEdgeModelById(eleId??stateData.wfNodeSet.curSelectedNodeId);
+             edgeModel.setProperties({
+               status: statusCode,
+             });
+          }else{
+            const nodeModel = wfRef.getNodeModelById(eleId??stateData.wfNodeSet.curSelectedNodeId);
+            nodeModel.setProperties({
+             status: statusCode,
+              style:{
+                stroke: WfNodeLineStatus.List.get(statusCode ?? 'default'),
+              }
+            });
+
+          }
+      }
+
         onMounted(() => {
             // 初始化事件函数
             // fInitEventFunctions();
@@ -349,15 +376,13 @@ export default {
             // 将图形移动到画布中央，该方法目前存在bug，注释本行，反而可以正常显示流程图。
             // wf.translateCenter();
 
-            // 拖拽面板的定义
-            // wfPanel.set(wf)
-
             // 最后将wf实例对象赋值给全局变量wfRef
             wfRef = wf
         })
 
         return {
-            ...toRefs(stateData)
+            ...toRefs(stateData),
+          fChangeNodeStatus
         }
     }
 }
