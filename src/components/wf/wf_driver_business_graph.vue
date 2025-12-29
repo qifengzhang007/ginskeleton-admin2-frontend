@@ -252,31 +252,56 @@ export default {
         }
 
         //下一步、上一步操作时，改变节点状态
-      // @params nodeType 节点类型，可选值：'rect', 'circle', 'diamond', 'polyline'
-      // @params eleId 节点或者连接线等元素的 ID
-      // @params statusCode 状态码，可选值：'default', 'passed','passing', 'back'
-      // 备注：nodeType,eleId, statusCode 三个参数都都是当前节点的属性
-      const fChangeNodeStatus = (nodeType,eleId, statusCode) => {
+        // @params nodeType 节点类型，可选值：'rect', 'circle', 'diamond', 'polyline'
+        // @params eleId 节点或者连接线等元素的 ID
+        // @params statusCode 状态码，可选值：'default', 'passed','passing', 'back'
+        // 备注：nodeType,eleId, statusCode 三个参数都都是当前节点的属性
+        const fChangeNodeStatus = (nodeType, eleId, statusCode) => {
 
-          console.log("nodeType:",nodeType,"eleId:",eleId, "statusCode:", statusCode)
+            console.log("nodeType:", nodeType, "eleId:", eleId, "statusCode:", statusCode)
 
-          if((nodeType??stateData.wfNodeSet.nodeType)==='polyline'){
-            // 对于边元素，获取边模型并设置属性
-            const edgeModel = wfRef.getEdgeModelById(eleId??stateData.wfNodeSet.curSelectedNodeId);
-             edgeModel.setProperties({
-               status: statusCode,
-             });
-          }else{
-            const nodeModel = wfRef.getNodeModelById(eleId??stateData.wfNodeSet.curSelectedNodeId);
-            nodeModel.setProperties({
-             status: statusCode,
-              style:{
-                stroke: WfNodeLineStatus.List.get(statusCode ?? 'default'),
-              }
-            });
+            if ((nodeType ?? stateData.wfNodeSet.nodeType) === 'polyline') {
+                // 对于边元素，获取边模型并设置属性
+                const edgeModel = wfRef.getEdgeModelById(eleId ?? stateData.wfNodeSet.curSelectedNodeId);
+                edgeModel.setProperties({
+                    status: statusCode,
+                });
+            } else {
+                const nodeModel = wfRef.getNodeModelById(eleId ?? stateData.wfNodeSet.curSelectedNodeId);
+                nodeModel.setProperties({
+                    status: statusCode,
+                    style: {
+                        stroke: WfNodeLineStatus.List.get(statusCode ?? 'default'),
+                    }
+                });
 
-          }
-      }
+            }
+        }
+
+        // 在tab切换时，渲染工作流图
+        const fRenderWfGraph = () => {
+            let wfGraphData = window.localStorage.getItem("wf-graph")
+            if (wfGraphData) {
+                wfRef.render(JSON.parse(wfGraphData)) // 数据渲染
+                let wfBaseInfoSet = window.localStorage.getItem("wf-baseinfo")
+                if (wfBaseInfoSet) {
+                    stateData.wfBaseInfoSet = JSON.parse(wfBaseInfoSet);
+                }
+                let wfNodeSetData = window.localStorage.getItem("wf-node-set")
+                const parsedData = JSON.parse(wfNodeSetData);
+                if (parsedData) {
+                    // 恢复Map数据
+                    stateData.wfNodeSet.nodeViewSet = new Map(parsedData.wfNodeSet.nodeViewSet);
+                    stateData.wfNodeSet.nodeJoinUsersSet = new Map(parsedData.wfNodeSet.nodeJoinUsersSet);
+                    stateData.wfNodeSet.nodeEventSet = new Map(parsedData.wfNodeSet.nodeEventSet);
+                }
+                // console.log("最后输出大变量：", stateData.wfNodeSet)
+            } else {
+                wfRef.render(stateData.renderData) // 数据渲染
+            }
+            // 将图形移动到画布中央，该方法目前存在bug，注释本行，反而可以正常显示流程图。
+            wf.translateCenter();
+        }
 
         onMounted(() => {
             // 初始化事件函数
@@ -353,36 +378,14 @@ export default {
             wf.register(CustomTimer)
             wf.register(CustomPolyline)
 
-            let wfGraphData = window.localStorage.getItem("wf-graph")
-            if (wfGraphData) {
-                wf.render(JSON.parse(wfGraphData)) // 数据渲染
-
-                let wfBaseInfoSet = window.localStorage.getItem("wf-baseinfo")
-                if (wfBaseInfoSet) {
-                    stateData.wfBaseInfoSet = JSON.parse(wfBaseInfoSet);
-                }
-                let wfNodeSetData = window.localStorage.getItem("wf-node-set")
-                const parsedData = JSON.parse(wfNodeSetData);
-                if (parsedData) {
-                    // 恢复Map数据
-                    stateData.wfNodeSet.nodeViewSet = new Map(parsedData.wfNodeSet.nodeViewSet);
-                    stateData.wfNodeSet.nodeJoinUsersSet = new Map(parsedData.wfNodeSet.nodeJoinUsersSet);
-                    stateData.wfNodeSet.nodeEventSet = new Map(parsedData.wfNodeSet.nodeEventSet);
-                }
-                // console.log("最后输出大变量：", stateData.wfNodeSet)
-            } else {
-                wf.render(stateData.renderData) // 数据渲染
-            }
-            // 将图形移动到画布中央，该方法目前存在bug，注释本行，反而可以正常显示流程图。
-            // wf.translateCenter();
-
             // 最后将wf实例对象赋值给全局变量wfRef
             wfRef = wf
         })
 
         return {
             ...toRefs(stateData),
-          fChangeNodeStatus
+            fChangeNodeStatus,
+            fRenderWfGraph,
         }
     }
 }
@@ -394,8 +397,8 @@ export default {
     display: block;
     margin: 0 auto;
     width: calc(100% - 10px);
-    min-height: 500px !important;
-    height: 500px !important;
+    min-height: 300px !important;
+    height: 300px !important;
 }
 
 .panel-start-icon .lf-dnd-shape {

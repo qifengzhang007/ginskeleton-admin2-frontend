@@ -1,14 +1,14 @@
 <template>
   <div class="wf-driver-business-main">
     <el-drawer v-model="propFormPage.isShowForWf" :close-on-click-modal="false" direction="rtl"
-               :title="propFormPage.drawerTitle" size="89%" resizable>
+      :title="propFormPage.drawerTitle" size="89%" resizable>
       <template #default>
         <!-- 主页面只需要引入相关子组件即可 -->
-        <el-tabs v-model="tabsActiveName" @tab-click="fTabsClick">
+        <el-tabs v-model="tabsActiveName" @tab-change="fTabsChange">
           <el-tab-pane label="流程表单" class="tabs-style" name="formPage">
             <div class="approve-formpage">
               <CreateEditForm ref="createEditFormRef" :propCreateEdit="propFormPage"
-                              @fWfApproveHandler="fWfApproveHandler"/>
+                @fWfApproveHandler="fWfApproveHandler" />
             </div>
 
             <GroupPanel title="审批操作" :collapse="true" :groupIsShow="true">
@@ -18,8 +18,8 @@
                     <el-col :span="24">
                       <el-form-item label="签字意见">
                         <span style="color: red">*</span>
-                        <el-input clearable type="textarea" v-model="wfApproveIdeas" :rows="5"
-                                  maxlength="512" show-word-limit/>
+                        <el-input clearable type="textarea" v-model="wfApproveIdeas" :rows="5" maxlength="512"
+                          show-word-limit />
                       </el-form-item>
                     </el-col>
                   </el-row>
@@ -29,7 +29,7 @@
 
           </el-tab-pane>
           <el-tab-pane label="流程图" class="tabs-style" name="wfGraph">
-            <WfDriverBusinessGraph  ref="wfDriverBusinessGraphRef"  :propFormPage="propFormPage"/>
+            <WfDriverBusinessGraph ref="wfDriverBusinessGraphRef" :propFormPage="propFormPage" />
           </el-tab-pane>
           <el-tab-pane label="步骤明细" class="tabs-style" name="wfStepDetail">
             1.起草
@@ -51,7 +51,7 @@
 </template>
 
 <script>
-import {reactive, toRefs, ref} from 'vue'
+import { reactive, toRefs, ref } from 'vue'
 import WfDriverBusinessGraph from './wf_driver_business_graph.vue'
 import GroupPanel from '@/components/common/group_panel.vue'
 import CreateEditForm from '@/components/system-setting/button/create_edit_form.vue'
@@ -69,7 +69,7 @@ export default {
     propFormPage: Object,
   },
   setup(props, context) {
-    const {propFormPage} = toRefs(props)
+    const { propFormPage } = toRefs(props)
     // propFormPage.value.isShow = propFormPage.value.isShowForWf
 
     const createEditFormRef = ref(null)
@@ -80,8 +80,11 @@ export default {
       wfApproveIdeas: '',
     })
 
-    const fTabsClick = (tabName, event) => {
-      console.log(tabName, event)
+    const fTabsChange = (tabName) => {
+      if (tabName === 'wfGraph') {
+        // 调用子组件的fRenderWfGraph函数
+        wfDriverBusinessGraphRef.value.fRenderWfGraph()
+      }
     }
     // 1.调用子组件的fConfirm函数
     const fCallEditFunction = () => {
@@ -99,8 +102,8 @@ export default {
     // 2.连接线——设置已经通过状态、退回状态，不能设置正在通过中(避免引发歧义)
     const fWfApproveHandler = () => {
       console.log("这里是工作流审批相关函数调用")
-      wfDriverBusinessGraphRef.value.fChangeNodeStatus('polyline','1f46ddc3-c4ad-4d14-98dd-57e4cb1ee4df','passed')
-      wfDriverBusinessGraphRef.value.fChangeNodeStatus('custom-start','ba7186db-da5e-497c-b572-323b89a7152d','passing')
+      wfDriverBusinessGraphRef.value.fChangeNodeStatus('polyline', '1f46ddc3-c4ad-4d14-98dd-57e4cb1ee4df', 'passed')
+      wfDriverBusinessGraphRef.value.fChangeNodeStatus('custom-start', 'ba7186db-da5e-497c-b572-323b89a7152d', 'passing')
 
     }
     return {
@@ -108,7 +111,7 @@ export default {
       createEditFormRef,  // 返回ref引用
       wfDriverBusinessGraphRef,  // 返回ref引用
       propFormPage,
-      fTabsClick,
+      fTabsChange,
       fCallEditFunction,
       fWfApproveHandler
     }
@@ -137,7 +140,7 @@ export default {
   display: block;
 }
 
-.tabs-style > .el-tabs__content {
+.tabs-style>.el-tabs__content {
   display: block;
   border: 1px solid #0d57eb;
   min-height: 600px !important;
