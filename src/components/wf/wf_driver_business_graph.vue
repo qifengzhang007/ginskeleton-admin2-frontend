@@ -1,5 +1,5 @@
 <template>
-    <div ref="wf-container" id="wf-container" />
+    <div ref="wf-container" id="wf-container" :style="wfContainerStyle" />
 </template>
 <script>
 import commonFunc from '@/libs/common_func'
@@ -47,6 +47,10 @@ export default {
         let wfRef = {};
 
         const stateData = reactive({
+          wfContainerStyle:{
+                width: (commonFunc.GetBrowserWidth() -100)+'px',
+                height:(commonFunc.GetBrowserHeight()-160)+'px',
+          },
             // 基本信息配置 -> 所有节点都通用的内容
             wfBaseInfoSet: {
                 wfNo: 'wf-2025-001',
@@ -300,7 +304,7 @@ export default {
                 wfRef.render(stateData.renderData) // 数据渲染
             }
             // 将图形移动到画布中央，该方法目前存在bug，注释本行，反而可以正常显示流程图。
-            wf.translateCenter();
+          // wfRef.translateCenter();
         }
 
         onMounted(() => {
@@ -396,9 +400,6 @@ export default {
 #wf-container {
     display: block;
     margin: 0 auto;
-    width: calc(100% - 10px);
-    min-height: 300px !important;
-    height: 300px !important;
 }
 
 .panel-start-icon .lf-dnd-shape {
