@@ -613,23 +613,6 @@ export default {
       // 官方事件类型api地址：https://site.logic-flow.cn/api/event-center
       // 常用事件类型：node:click、node:mouseleave（鼠标离开）、node:delete（删除节点）、node:dragstart（节点拖拽开始）、node:drop（节点拖拽结束）
       wf.on('node:click,edge:click', (data) => {
-        // 对于边元素，获取边模型并设置属性
-        // const edgeModel = wf.getEdgeModelById(data.data.id);
-        //  edgeModel.setProperties({
-        //    status: 'back',
-        //  });
-
-        // 相关事件触发需要判断节点类型为 线还是  node ，才能执行对应的函数
-
-        // 控制节点样式
-        // const nodeModel = wf.getNodeModelById(data.data.id);
-        // nodeModel.setProperties({
-        //  status: 'back',
-        //   style:{
-        //     stroke: '#e60206ff',
-        //   }
-        // });
-
         console.log("节点、连线点击事件：", data)
         // 根据节点类型，可以自定设置属性
         // data.data.properties.startAtTime = '2025-07-08 00:00:00'

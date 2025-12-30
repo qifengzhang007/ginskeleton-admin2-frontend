@@ -23,8 +23,6 @@ import '@logicflow/extension/es/index.css';
 
 import WfNodeLineStatus from './wf_node_line_status.js'
 
-
-
 export default {
     name: "WfDriverBusinessGraph",
     components: {
@@ -35,22 +33,16 @@ export default {
     },
     setup(props, context) {
         const { propFormPage } = toRefs(props)
-
         // 创建一个本地的测试数据对象
-        const testFormData = reactive({
-            value: null
-        })
-
         let wfContainer = useTemplateRef('wf-container')
         // 定义一个全局变量，接收工作流实例对象
         // 当wf在onMounted 创建以后给全局变量赋值
         let wfRef = {};
-
         const stateData = reactive({
-          wfContainerStyle:{
-                width: (commonFunc.GetBrowserWidth() -100)+'px',
-                height:(commonFunc.GetBrowserHeight()-160)+'px',
-          },
+            wfContainerStyle: {
+                width: (commonFunc.GetBrowserWidth() - 100) + 'px',
+                height: (commonFunc.GetBrowserHeight() - 160) + 'px',
+            },
             // 基本信息配置 -> 所有节点都通用的内容
             wfBaseInfoSet: {
                 wfNo: 'wf-2025-001',
@@ -119,141 +111,88 @@ export default {
             }
         })
 
-        // 替换SQL语句中的变量为真实值。， 注意：在工作流设计阶段不替换，仅在工作流运行时替换。
-        const fReplaceSqlVariables = (sqlExpr) => {
-            // 优先使用 propFormPage.value，如果为空则使用测试数据
-            const formData = propFormPage.value || testFormData.value;
-            if (!sqlExpr || !formData) {
-                return sqlExpr;
-            }
+        // ↓ ↓ ↓  START 工作流操作相关的处理函数   ↓ ↓ ↓ 
 
-            // 第一步：处理已经被引号包围的变量（如 '${propFormPage.cn_name}' 或 "${propFormPage.cn_name}"）
-            let result = sqlExpr;
-
-            // 处理单引号包围的变量
-            result = result.replace(/'(\$\{propFormPage\.value\.(\w+)\})'/g, (match, fullVar, fieldName) => {
-                const fieldValue = formData[fieldName];
-                if (fieldValue === null || fieldValue === undefined) {
-                    return 'NULL';
-                }
-                return `'${String(fieldValue).replace(/'/g, "''")}'`; // 转义单引号
-            });
-
-            // 处理双引号包围的变量
-            result = result.replace(/"(\$\{propFormPage\.value\.(\w+)\})"/g, (match, fullVar, fieldName) => {
-                const fieldValue = formData[fieldName];
-                if (fieldValue === null || fieldValue === undefined) {
-                    return 'NULL';
-                }
-                return `'${String(fieldValue).replace(/'/g, "''")}'`; // 转义单引号，统一使用单引号
-            });
-
-            // 第二步：处理没有被引号包围的变量
-            result = result.replace(/\$\{propFormPage\.value\.(\w+)\}/g, (match, fieldName) => {
-                const fieldValue = formData[fieldName];
-
-                // 根据字段值的类型进行适当的转义处理
-                if (fieldValue === null || fieldValue === undefined) {
-                    return 'NULL';
-                } else if (typeof fieldValue === 'string') {
-                    // 字符串类型需要加引号
-                    return `'${fieldValue.replace(/'/g, "''")}'`; // 转义单引号
-                } else if (typeof fieldValue === 'number') {
-                    // 数字类型直接返回
-                    return fieldValue.toString();
-                } else if (typeof fieldValue === 'boolean') {
-                    // 布尔类型转换为数字
-                    return fieldValue ? '1' : '0';
+        // 1.根据节点id，获取当前节点信息，如果节点id为空，就返回默认的开始节点
+        const fGetCurNodeInfo = (nodeId = '') => {
+            let tmpNodeItem = {}
+            console.log("nodes:", wfRef.getGraphData().nodes)
+            for (let item of wfRef.getGraphData().nodes) {
+                if (nodeId === '') {
+                    if (item.type === 'custom-start') {
+                        tmpNodeItem = item
+                        break
+                    }
                 } else {
-                    // 其他类型转换为字符串并加引号
-                    return `'${String(fieldValue).replace(/'/g, "''")}'`;
+                    if (item.id === nodeId) {
+                        tmpNodeItem = item
+                        break
+                    }
                 }
-            });
-
-            return result;
+            }
+            return tmpNodeItem;
         }
+        //2.获取当前节点配置的js事件表达式
+        // const fGetCurNodeJsExpr = (nodeId = '') => {
+        //     let tmpNodeItem = fGetCurNodeInfo(nodeId)
+        //     if (tmpNodeItem) {
+        //         return tmpNodeItem.jsCode
+        //     }
+        //     return ''
+        // }
+        // 流程动作处理
+        const fWfAction = (action = '', nodeId = '') => {
+            console.log("参数：", nodeId ?? stateData.wfNodeSet.curSelectedNodeId)
+            let curNodeItem = fGetCurNodeInfo(nodeId ?? stateData.wfNodeSet.curSelectedNodeId)
+            // 每个节点都有自己的连线、连线对应的事件、连线指向的下一个节点
+            // 改变状态时，需要依次处理的逻辑主要有：
+            // 1.执行当前连线的js事件
+            // 2.检查当前连线的审批人是否存在
+            // 3.前面的线-改变颜色、当前节点改变颜色(passed)
+            // 4.下一个节点改变颜色(passing)
 
-        // 设置静态测试值
-        const fSetTestData = () => {
-            // propFormPage.value={id:4,  cn_name: "查询"}    // 属性变量具有单向性，不能直接整个对象赋值
-            testFormData.value = {
-                id: 4,
-                created_at: "2021-01-28 09:45:50",
-                updated_at: "2022-06-03 17:58:54",
-                cn_name: "查询",
-                en_name: "select",
-                allow_method: "GET",
-                color: "#409eff",
-                status: 1,
-                remark: "primary"
+            // 开始当前节点的连接线
+            // for (let preLines of curNodeItem.properties.linesPre) {
+
+            // }
+            // 连接线、节点 都是流程图中的元素(ele)
+            // for (let nextLines of curNodeItem.properties.linesNext) {
+
+            // }
+
+            console.log("curNodeItem:", curNodeItem)
+            switch (action) {
+                // 退回
+                case 'wfBack':
+                    fChangeNodeStatus(curNodeItem.type, curNodeItem.id, 'back')
+                    break
+                // 保存
+                case 'wfSave':
+                // fChangeNodeStatus(nodeType, nodeId, 'default')
+                // break
+                // 加签(前置)
+                case 'wfBeforeNext':
+                // fChangeNodeStatus(nodeType, nodeId, 'passing')
+                // break
+                // 提交
+                case 'wfNext':
+                    fChangeNodeStatus(curNodeItem.type, curNodeItem.id, 'passed')
+                    break
+                // 加签(后置)
+                case 'wfNextAfter':
+                // fChangeNodeStatus(nodeType, nodeId, 'passing')
+                // break
+                // 当前节点（正在审批、处理）
+                case 'passing':
+                    fChangeNodeStatus(curNodeItem.type, curNodeItem.id, 'passing')
+                    break
+                default:
+                    console.log("wf 未知操作 action：", action)
             }
         }
 
-        //  js 事件处理逻辑
-        // ↓↓↓  动态执行JS代码的函数   ↓↓↓
-        const fExecuteJsCode = (jsCode, contextVars) => {
-            try {
-                // 创建参数名称数组
-                const paramNames = Object.keys(contextVars);
-                const paramValues = Object.values(contextVars);
 
-                // 使用 Function 构造函数创建函数
-                const func = new Function(...paramNames, `
-                try {
-                    ${jsCode}
-                    return { success: true, message: "执行成功" };
-                } catch(error) {
-                    console.error("JS代码执行错误:", error);
-                    return { success: false, message: error.message };
-                }
-            `);
-
-                // 执行函数
-                return func(...paramValues);
-            } catch (error) {
-                console.error("JS代码编译或执行失败:", error);
-                return { success: false, message: error.message };
-            }
-        }
-        // 为事件生成执行函数
-        const fGenerateEventFunction = (jsCode) => {
-            return () => {
-                // 创建安全的执行上下文
-                const context = {
-                    propFormPage: propFormPage.value || testFormData.value,
-                    testFormData: testFormData.value,
-                    stateData: stateData,
-                    // 安全的全局对象
-                    console: console,
-                    Date: Date,
-                    Math: Math,
-                    JSON: JSON,
-                    // 可以按需添加更多安全的全局对象
-                };
-
-                const result = fExecuteJsCode(jsCode, context);
-                if (!result.success) {
-                    commonFunc.Curd.FailTips(`事件执行失败: ${result.message}`);
-                }
-                return result;
-            };
-        }
-        // 初始化事件函数
-        const fInitEventFunctions = () => {
-            stateData.wfNodeSet.actionEvent.forEach((event, index) => {
-                if (event.jsCode) {
-                    event.fEvent = fGenerateEventFunction(event.jsCode);
-                }
-            });
-        }
-        // 更新事件JS代码并重新生成函数
-        const fUpdateEventCode = (eventType, newJsCode) => {
-            const event = stateData.wfNodeSet.actionEvent.find(e => e.type === eventType);
-            if (event) {
-                event.jsCode = newJsCode;
-                event.fEvent = fGenerateEventFunction(newJsCode);
-            }
-        }
+        // ↑ ↑ ↑  END 工作流操作相关的处理函数   ↑ ↑ ↑
 
         //下一步、上一步操作时，改变节点状态
         // @params nodeType 节点类型，可选值：'rect', 'circle', 'diamond', 'polyline'
@@ -304,7 +243,7 @@ export default {
                 wfRef.render(stateData.renderData) // 数据渲染
             }
             // 将图形移动到画布中央，该方法目前存在bug，注释本行，反而可以正常显示流程图。
-          // wfRef.translateCenter();
+            // wfRef.translateCenter();
         }
 
         onMounted(() => {
@@ -390,6 +329,7 @@ export default {
             ...toRefs(stateData),
             fChangeNodeStatus,
             fRenderWfGraph,
+            fWfAction,
         }
     }
 }

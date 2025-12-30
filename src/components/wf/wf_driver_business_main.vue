@@ -101,9 +101,10 @@ export default {
     // 1.节点——设置通过、正在工作中状态
     // 2.连接线——设置已经通过状态、退回状态，不能设置正在通过中(避免引发歧义)
     const fWfApproveHandler = () => {
-      console.log("这里是工作流审批相关函数调用")
-      wfDriverBusinessGraphRef.value.fChangeNodeStatus('polyline', '1f46ddc3-c4ad-4d14-98dd-57e4cb1ee4df', 'passed')
-      wfDriverBusinessGraphRef.value.fChangeNodeStatus('custom-start', 'ba7186db-da5e-497c-b572-323b89a7152d', 'passing')
+      console.log("线条是下一步 .... ")
+      wfDriverBusinessGraphRef.value.fWfAction('passing')
+      // wfDriverBusinessGraphRef.value.fChangeNodeStatus('polyline', '1f46ddc3-c4ad-4d14-98dd-57e4cb1ee4df', 'passed')
+      // wfDriverBusinessGraphRef.value.fChangeNodeStatus('custom-start', 'ba7186db-da5e-497c-b572-323b89a7152d', 'passing')
 
     }
     return {
@@ -146,7 +147,8 @@ export default {
   min-height: 600px !important;
 }
 
-div.el-drawer__footer {
+div.el-drawer__footer,
+.drawer-footer {
   text-align: center !important;
 }
 </style>
