@@ -470,7 +470,7 @@ export default {
 
       // 遍历所有边，填充连接信息
       edges.forEach(edge => {
-        const { id: edgeId, sourceNodeId, targetNodeId } = edge;
+        const { id: edgeId, sourceNodeId, targetNodeId,type } = edge;
 
         const sourceNode = nodeMap.get(sourceNodeId);
         const targetNode = nodeMap.get(targetNodeId);
@@ -481,7 +481,7 @@ export default {
         }
 
         // 填充源节点的后续信息
-        sourceNode.properties.linesNext.push(edgeId);
+        sourceNode.properties.linesNext.push(type+edgeId);
         sourceNode.properties.nodesNext.push({
           nodeId: targetNodeId,
           nodeType: targetNode.type,
@@ -489,7 +489,7 @@ export default {
         });
 
         // 填充目标节点的前置信息
-        targetNode.properties.linesPre.push(edgeId);
+        targetNode.properties.linesPre.push(type+edgeId);
         targetNode.properties.nodesPre.push({
           nodeId: sourceNodeId,
           nodeType: sourceNode.type
