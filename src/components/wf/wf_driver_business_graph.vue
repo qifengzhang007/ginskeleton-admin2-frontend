@@ -317,7 +317,7 @@ export default {
           }
           // 如果节点相关的所有表达式都返回了 fasle ，那么就给出错误提示
           if (!eventRes) {
-            alert("流程节点连线却少有效的事件表达式，请检查流程设计模板")
+            alert("流程节点连线javascript事件表达式至少有一个需要返回 true,流程才能继续提交")
           }
           break
           // 加签(后置)
