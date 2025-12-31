@@ -3,7 +3,7 @@
     <el-table style="width: 100%" highlight-current-row size="small" max-height="250" :data="propWfNodeSet.actionEvent"
       :row-class-name="filterRow">
       <el-table-column prop="type" label="事件类型" width="120" />
-      <el-table-column prop="action" label="事件名称" width="120" />
+      <el-table-column prop="action" label="触发动作" width="120" />
       <el-table-column prop="isActive" label="状态" width="120">
         <template #default="scope">
           <div @click="() => { scope.row.isActive = !scope.row.isActive }">
@@ -54,7 +54,7 @@ export default {
       setEventRelaCurRowIndex: -1, // 设置审批事件时，关联的当前行索引
       eventExprExample: `// 保存事件处理
 console.log("执行保存操作");
-propFormPage.value=updated_at = new Date().toLocaleString();
+propFormPage.value.curdFormData.remark = '设置示例值';
 // 设置状态为已保存
 propFormPage.value.status = 1;`,
     })

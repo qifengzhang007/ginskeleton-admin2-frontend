@@ -38,7 +38,7 @@ export default {
       sqlExprExample: `-- sql 表达式查询结果必须包含用户 id、user_name 字段
 -- sql查询时涉及到的参数请使用 {{item.表单字段名}}
 -- item 表示被审批的表单数据对象，从该对象程序可以获取到所有表单字段值
-select id ,real_name  from tb_users where id IN ( \${propFormPage.value.id})
+select id ,real_name  from tb_users where id IN ( \${propFormPage.value.curdFormData.id})
       `,
     })
     const fClose = () => {
