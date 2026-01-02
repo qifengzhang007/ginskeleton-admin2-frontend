@@ -128,21 +128,22 @@ export default {
         // 节点事件配置
         tempShowEventJsExpr: '', // 临时展示js事件表达式，用于在事件设置弹窗中展示
         tempShowEventSqlExpr: '', // 临时展示sql事件表达式，用于在事件设置弹窗中展示
+        // sort 默认值为9,取值区间为[1-9] 按照倒序排序执行，例如： node上绑定了 wfNext、edges 上绑定了 wfNext 事件，则必须降序排序，按照顺序执行
         actionEvent: [
           {
-            "type": "wfBack", "action": "退回", isActive: 1, jsCode: '', sqlCode: '', fEvent: null // 动态生成的函数
+            "type": "wfBack", "action": "退回", isActive: 0, jsCode: '', sqlCode: '', sort: 9
           },
           {
-            "type": "wfSave", "action": "保存", isActive: 1, jsCode: '', sqlCode: '', fEvent: null
+            "type": "wfSave", "action": "保存", isActive: 0, jsCode: '', sqlCode: '', sort: 9
           },
           {
-            "type": "wfBeforeNext", "action": "加签(前置)", isActive: 0, jsCode: '', sqlCode: '', fEvent: null
+            "type": "wfBeforeNext", "action": "加签(前置)", isActive: 0, jsCode: '', sqlCode: '', sort: 9
           },
           {
-            "type": "wfNext", "action": "提交", isActive: 1, jsCode: '', sqlCode: '', fEvent: null
+            "type": "wfNext", "action": "提交", isActive: 0, jsCode: '', sqlCode: '', sort: 9
           },
           {
-            "type": "wfNextAfter", "action": "加签(后置)", isActive: 0, jsCode: '', sqlCode: '', fEvent: null
+            "type": "wfNextAfter", "action": "加签(后置)", isActive: 0, jsCode: '', sqlCode: '', sort: 9
           }
         ],
         // jsCode 示例代码
@@ -154,44 +155,8 @@ export default {
       },
       renderData: {
         // 节点数据
-        nodes: [
-          // 节点数据属性：节点1
-          // {
-          //   id: 'node_id_1',
-          //   type: 'rect',
-          //   x: 50,
-          //   y: 50,
-          //   text: {x: 50, y: 50, value: '节点1'}, // 节点文本
-          //   properties: {
-          //     width: 80,
-          //     height: 80,
-          //     style: {
-          //       stroke: 'blue',
-          //     },
-          //     isPass: 'true', //例如：在审批流场景，我们定义某个节点，这个节点通过了，节点为绿色，不通过节点为红色。
-          //   },
-          // },
-          // // 节点2
-          // {
-          //   id: 'node_id_2',
-          //   type: 'circle',
-          //   x: 200,
-          //   y: 300,
-          //   text: {x: 300, y: 300, value: '节点2'},
-          //   properties: {},
-          // },
-        ],
-        edges: [
-          // 边数据属性
-          // {
-          //   id: 'edge_id',
-          //   type: 'polyline',
-          //   sourceNodeId: 'node_id_1',
-          //   targetNodeId: 'node_id_2',
-          //   text: {x: 139, y: 200, value: '连线'}, // 连线文本
-          //   properties: {},
-          // },
-        ]
+        nodes: [],
+        edges: []
 
       }
     })
@@ -361,69 +326,69 @@ export default {
 
     //  js 事件处理逻辑
     // ↓↓↓  动态执行JS代码的函数   ↓↓↓
-    const fExecuteJsCode = (jsCode, contextVars) => {
-      try {
-        // 创建参数名称数组
-        const paramNames = Object.keys(contextVars);
-        const paramValues = Object.values(contextVars);
-
-        // 使用 Function 构造函数创建函数
-        const func = new Function(...paramNames, `
-                try {
-                    ${jsCode}
-                    return { success: true, message: "执行成功" };
-                } catch(error) {
-                    console.error("JS代码执行错误:", error);
-                    return { success: false, message: error.message };
-                }
-            `);
-
-        // 执行函数
-        return func(...paramValues);
-      } catch (error) {
-        console.error("JS代码编译或执行失败:", error);
-        return { success: false, message: error.message };
-      }
-    }
+    // const fExecuteJsCode = (jsCode, contextVars) => {
+    //   try {
+    //     // 创建参数名称数组
+    //     const paramNames = Object.keys(contextVars);
+    //     const paramValues = Object.values(contextVars);
+    //
+    //     // 使用 Function 构造函数创建函数
+    //     const func = new Function(...paramNames, `
+    //             try {
+    //                 ${jsCode}
+    //                 return { success: true, message: "执行成功" };
+    //             } catch(error) {
+    //                 console.error("JS代码执行错误:", error);
+    //                 return { success: false, message: error.message };
+    //             }
+    //         `);
+    //
+    //     // 执行函数
+    //     return func(...paramValues);
+    //   } catch (error) {
+    //     console.error("JS代码编译或执行失败:", error);
+    //     return { success: false, message: error.message };
+    //   }
+    // }
     // 为事件生成执行函数
-    const fGenerateEventFunction = (jsCode) => {
-      return () => {
-        // 创建安全的执行上下文
-        const context = {
-          propFormPage: propFormPage.value || testFormData.value,
-          testFormData: testFormData.value,
-          stateData: stateData,
-          // 安全的全局对象
-          console: console,
-          Date: Date,
-          Math: Math,
-          JSON: JSON,
-          // 可以按需添加更多安全的全局对象
-        };
-
-        const result = fExecuteJsCode(jsCode, context);
-        if (!result.success) {
-          commonFunc.Curd.FailTips(`事件执行失败: ${result.message}`);
-        }
-        return result;
-      };
-    }
-    // 初始化事件函数
-    const fInitEventFunctions = () => {
-      stateData.wfNodeSet.actionEvent.forEach((event, index) => {
-        if (event.jsCode) {
-          event.fEvent = fGenerateEventFunction(event.jsCode);
-        }
-      });
-    }
+    // const fGenerateEventFunction = (jsCode) => {
+    //   return () => {
+    //     // 创建安全的执行上下文
+    //     const context = {
+    //       propFormPage: propFormPage.value || testFormData.value,
+    //       testFormData: testFormData.value,
+    //       stateData: stateData,
+    //       // 安全的全局对象
+    //       console: console,
+    //       Date: Date,
+    //       Math: Math,
+    //       JSON: JSON,
+    //       // 可以按需添加更多安全的全局对象
+    //     };
+    //
+    //     const result = fExecuteJsCode(jsCode, context);
+    //     if (!result.success) {
+    //       commonFunc.Curd.FailTips(`事件执行失败: ${result.message}`);
+    //     }
+    //     return result;
+    //   };
+    // }
+    // // 初始化事件函数
+    // const fInitEventFunctions = () => {
+    //   stateData.wfNodeSet.actionEvent.forEach((event, index) => {
+    //     if (event.jsCode) {
+    //       event.fEvent = fGenerateEventFunction(event.jsCode);
+    //     }
+    //   });
+    // }
     // 更新事件JS代码并重新生成函数
-    const fUpdateEventCode = (eventType, newJsCode) => {
-      const event = stateData.wfNodeSet.actionEvent.find(e => e.type === eventType);
-      if (event) {
-        event.jsCode = newJsCode;
-        event.fEvent = fGenerateEventFunction(newJsCode);
-      }
-    }
+    // const fUpdateEventCode = (eventType, newJsCode) => {
+    //   const event = stateData.wfNodeSet.actionEvent.find(e => e.type === eventType);
+    //   if (event) {
+    //     event.jsCode = newJsCode;
+    //     event.fEvent = fGenerateEventFunction(newJsCode);
+    //   }
+    // }
     // 节点事件保存
     const fSaveNodeEvent = (curNodeId) => {
       // 使用深拷贝来保存事件配置，避免引用共享问题
@@ -535,7 +500,6 @@ export default {
 
     onMounted(() => {
       // 初始化事件函数
-      fInitEventFunctions();
       const wf = new LogicFlow({
         container: wfContainer.value,
         grid: {
