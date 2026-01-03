@@ -257,15 +257,6 @@ export default {
         curNodeBindEleIds.push(tmpItem)
       }
 
-      //前一步连接线
-      // for (let preLine of curNodeItem.properties.linesPre) {
-      //   eleItem.type = 'preLine'
-      //   eleItem.id = preLine
-      //   tmpItem = Object.assign({}, eleItem)
-      //   curNodeBindEleIds.push(tmpItem)
-      // }
-
-      console.log("当前节点关联的所有元素id信息:", curNodeBindEleIds)
       // 根据元素id查询绑定在元素的jsCode表达式、sql表达式
       for (let index in curNodeBindEleIds) {
         curNodeBindEleIds[index].actionEvent = stateData.wfNodeSet.nodeEventSet.get(curNodeBindEleIds[index].id)?.filter(
@@ -276,7 +267,13 @@ export default {
             }
         ) || []
       }
+      // 对于已经提取的事件，需要根据事件执行顺序进行排序
+      curNodeBindEleIds.sort((a, b) => {
+        // 降序排列：b的sort值减去a的sort值
+        return stateData.wfNodeSet.nodeEventExecSort.get(b.id) - stateData.wfNodeSet.nodeEventExecSort.get(a.id)
+      })
       console.log("当前节点关联的所有数据、表达式:", curNodeBindEleIds)
+
       let eventRes = false
       switch (action) {
           // 退回
@@ -384,6 +381,7 @@ export default {
           // 恢复Map数据
           stateData.wfNodeSet.nodeViewSet = new Map(parsedData.wfNodeSet.nodeViewSet);
           stateData.wfNodeSet.nodeJoinUsersSet = new Map(parsedData.wfNodeSet.nodeJoinUsersSet);
+          stateData.wfNodeSet.nodeEventExecSort = new Map(parsedData.wfNodeSet.nodeEventExecSort);
           stateData.wfNodeSet.nodeEventSet = new Map(parsedData.wfNodeSet.nodeEventSet);
         }
         // console.log("最后输出大变量：", stateData.wfNodeSet)
