@@ -88,7 +88,7 @@ export default {
     })
 
     const fConfirm = () => {
-      console.log("底层组件被调用:", propCreateEdit.value.curdFormData)
+      console.log("底层表单组件的confirm函数被调用:", propCreateEdit.value.curdFormData)
       // 表单参数校验完成后提交
       stateData.formRef.validate((valid, fields) => {
         if (valid) {

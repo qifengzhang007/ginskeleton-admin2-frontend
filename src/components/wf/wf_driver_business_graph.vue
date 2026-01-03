@@ -86,19 +86,19 @@ export default {
         tempShowEventSqlExpr: '', // 临时展示sql事件表达式，用于在事件设置弹窗中展示
         actionEvent: [
           {
-            "type": "wfBack", "action": "退回", isActive: 1, jsCode: '', sqlCode: '', fEvent: null // 动态生成的函数
+            "type": "wfBack", "action": "退回", isActive: false, jsCode: '', sqlCode: ''
           },
           {
-            "type": "wfSave", "action": "保存", isActive: 1, jsCode: '', sqlCode: '', fEvent: null
+            "type": "wfSave", "action": "保存", isActive: false, jsCode: '', sqlCode: ''
           },
           {
-            "type": "wfBeforeNext", "action": "加签(前置)", isActive: 0, jsCode: '', sqlCode: '', fEvent: null
+            "type": "wfBeforeNext", "action": "加签(前置)", isActive: false, jsCode: '', sqlCode: ''
           },
           {
-            "type": "wfNext", "action": "提交", isActive: 1, jsCode: '', sqlCode: '', fEvent: null
+            "type": "wfNext", "action": "提交", isActive: false, jsCode: '', sqlCode: ''
           },
           {
-            "type": "wfNextAfter", "action": "加签(后置)", isActive: 0, jsCode: '', sqlCode: '', fEvent: null
+            "type": "wfNextAfter", "action": "加签(后置)", isActive: false, jsCode: '', sqlCode: ''
           }
         ],
         nodeEventSet: new Map(),
@@ -263,11 +263,12 @@ export default {
       //   curNodeBindEleIds.push(tmpItem)
       // }
 
+      console.log("当前节点关联的所有元素id信息:", curNodeBindEleIds)
       // 根据元素id查询绑定在元素的jsCode表达式、sql表达式
       for (let index in curNodeBindEleIds) {
         curNodeBindEleIds[index].actionEvent = stateData.wfNodeSet.nodeEventSet.get(curNodeBindEleIds[index].id)?.filter(
             (item, key) => {
-              if (item.isActive === 1 && (item.jsCode !== '' || item.sqlCode !== '')) {
+              if (item.isActive && (item.jsCode !== '' || item.sqlCode !== '')) {
                 return true
               }
             }

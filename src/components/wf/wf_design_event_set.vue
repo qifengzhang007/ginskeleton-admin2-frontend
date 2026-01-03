@@ -4,11 +4,11 @@
       :row-class-name="filterRow">
       <el-table-column prop="type" label="事件类型" width="100" />
       <el-table-column prop="action" label="触发动作" width="110" />
-      <el-table-column prop="sort" label="事件排序" width="100" align="center">
-        <template #default="scope">
-          <el-input-number v-model="scope.row.sort" size="small" :min="1" :max="9"  />
-        </template>
-      </el-table-column>
+<!--      <el-table-column prop="sort" label="事件排序" width="100" align="center">-->
+<!--        <template #default="scope">-->
+<!--          <el-input-number v-model="scope.row.sort" size="small" :min="1" :max="9"  />-->
+<!--        </template>-->
+<!--      </el-table-column>-->
       <el-table-column prop="isActive" label="状态" width="80" >
         <template #default="scope">
           <div @click="() => { scope.row.isActive = !scope.row.isActive }">

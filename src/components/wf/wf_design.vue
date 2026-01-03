@@ -131,19 +131,19 @@ export default {
         // sort 默认值为9,取值区间为[1-9] 按照倒序排序执行，例如： node上绑定了 wfNext、edges 上绑定了 wfNext 事件，则必须降序排序，按照顺序执行
         actionEvent: [
           {
-            "type": "wfBack", "action": "退回", isActive: 0, jsCode: '', sqlCode: '', sort: 9
+            "type": "wfBack", "action": "退回", isActive: false, jsCode: '', sqlCode: ''
           },
           {
-            "type": "wfSave", "action": "保存", isActive: 0, jsCode: '', sqlCode: '', sort: 9
+            "type": "wfSave", "action": "保存", isActive: false, jsCode: '', sqlCode: ''
           },
           {
-            "type": "wfBeforeNext", "action": "加签(前置)", isActive: 0, jsCode: '', sqlCode: '', sort: 9
+            "type": "wfBeforeNext", "action": "加签(前置)", isActive: false, jsCode: '', sqlCode: ''
           },
           {
-            "type": "wfNext", "action": "提交", isActive: 0, jsCode: '', sqlCode: '', sort: 9
+            "type": "wfNext", "action": "提交", isActive: false, jsCode: '', sqlCode: ''
           },
           {
-            "type": "wfNextAfter", "action": "加签(后置)", isActive: 0, jsCode: '', sqlCode: '', sort: 9
+            "type": "wfNextAfter", "action": "加签(后置)", isActive: false, jsCode: '', sqlCode: ''
           }
         ],
         // jsCode 示例代码
