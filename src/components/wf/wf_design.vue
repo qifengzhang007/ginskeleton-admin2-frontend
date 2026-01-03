@@ -1,23 +1,23 @@
 <template>
   <Split :splitRatio="70">
     <template #left>
-      <div ref="wf-container" id="wf-container" />
+      <div ref="wf-container" id="wf-container"/>
     </template>
 
     <template #right>
       <div>
         <el-tabs v-model="activeTabName" class="demo-tabs" @tab-click="fTabClick">
           <el-tab-pane label="基本信息" name="first">
-            <WfDesignBaseInfoSet :propWfBaseInfoSet="wfBaseInfoSet" @fWfDesignSaveCallback="fWfDesignSaveCallback" />
+            <WfDesignBaseInfoSet :propWfBaseInfoSet="wfBaseInfoSet" @fWfDesignSaveCallback="fWfDesignSaveCallback"/>
           </el-tab-pane>
           <el-tab-pane label="页面属性设置" name="second">
-            <WfDesignFormPageSet :propWfNodeSet="wfNodeSet" />
+            <WfDesignFormPageSet :propWfNodeSet="wfNodeSet"/>
           </el-tab-pane>
           <el-tab-pane label="参与人设置" name="third">
-            <WfDesignJoinUsersSet :propWfNodeSet="wfNodeSet" />
+            <WfDesignJoinUsersSet :propWfNodeSet="wfNodeSet"/>
           </el-tab-pane>
           <el-tab-pane label="事件设置" name="fourth">
-            <WfDesignEventSet :propWfNodeSet="wfNodeSet" />
+            <WfDesignEventSet :propWfNodeSet="wfNodeSet"/>
           </el-tab-pane>
         </el-tabs>
       </div>
@@ -27,10 +27,10 @@
 <script>
 import Split from '@/components/common/split.vue'
 import commonFunc from '@/libs/common_func'
-import { reactive, toRefs, onMounted, useTemplateRef } from 'vue'
+import {reactive, toRefs, onMounted, useTemplateRef} from 'vue'
 // 修改导入方式，使用命名导入
 import LogicFlow from "@logicflow/core";
-import { Control, Menu, DndPanel, ProximityConnect } from '@logicflow/extension'
+import {Control, Menu, DndPanel, ProximityConnect} from '@logicflow/extension'
 import CustomStart from './custom_start.js'
 import CustomStop from './custom_stop.js'
 import CustomApprove from './custom_approve.js'
@@ -72,7 +72,7 @@ export default {
     propFormPage: Object,
   },
   setup(props, context) {
-    const { propFormPage } = toRefs(props)
+    const {propFormPage} = toRefs(props)
 
     // 创建一个本地的测试数据对象
     const testFormData = reactive({
@@ -126,9 +126,10 @@ export default {
         nodeJoinUsersSet: new Map(),
 
         // 节点事件配置
+        tmpShowEventExecSort: 9, // 当前元素排序，用于相关事件的执行顺序判断，取值范围：[1-9]
+        nodeEventExecSort: new Map(),
         tempShowEventJsExpr: '', // 临时展示js事件表达式，用于在事件设置弹窗中展示
         tempShowEventSqlExpr: '', // 临时展示sql事件表达式，用于在事件设置弹窗中展示
-        // sort 默认值为9,取值区间为[1-9] 按照倒序排序执行，例如： node上绑定了 wfNext、edges 上绑定了 wfNext 事件，则必须降序排序，按照顺序执行
         actionEvent: [
           {
             "type": "wfBack", "action": "退回", isActive: false, jsCode: '', sqlCode: ''
@@ -146,11 +147,6 @@ export default {
             "type": "wfNextAfter", "action": "加签(后置)", isActive: false, jsCode: '', sqlCode: ''
           }
         ],
-        // jsCode 示例代码
-        // console.log("执行保存操作");
-        // propFormPage.updated_at = new Date().toLocaleString();
-        // 设置状态为已保存
-        // propFormPage.status = 1;
         nodeEventSet: new Map(),
       },
       renderData: {
@@ -324,79 +320,29 @@ export default {
       }
     }
 
-    //  js 事件处理逻辑
-    // ↓↓↓  动态执行JS代码的函数   ↓↓↓
-    // const fExecuteJsCode = (jsCode, contextVars) => {
-    //   try {
-    //     // 创建参数名称数组
-    //     const paramNames = Object.keys(contextVars);
-    //     const paramValues = Object.values(contextVars);
-    //
-    //     // 使用 Function 构造函数创建函数
-    //     const func = new Function(...paramNames, `
-    //             try {
-    //                 ${jsCode}
-    //                 return { success: true, message: "执行成功" };
-    //             } catch(error) {
-    //                 console.error("JS代码执行错误:", error);
-    //                 return { success: false, message: error.message };
-    //             }
-    //         `);
-    //
-    //     // 执行函数
-    //     return func(...paramValues);
-    //   } catch (error) {
-    //     console.error("JS代码编译或执行失败:", error);
-    //     return { success: false, message: error.message };
-    //   }
-    // }
-    // 为事件生成执行函数
-    // const fGenerateEventFunction = (jsCode) => {
-    //   return () => {
-    //     // 创建安全的执行上下文
-    //     const context = {
-    //       propFormPage: propFormPage.value || testFormData.value,
-    //       testFormData: testFormData.value,
-    //       stateData: stateData,
-    //       // 安全的全局对象
-    //       console: console,
-    //       Date: Date,
-    //       Math: Math,
-    //       JSON: JSON,
-    //       // 可以按需添加更多安全的全局对象
-    //     };
-    //
-    //     const result = fExecuteJsCode(jsCode, context);
-    //     if (!result.success) {
-    //       commonFunc.Curd.FailTips(`事件执行失败: ${result.message}`);
-    //     }
-    //     return result;
-    //   };
-    // }
-    // // 初始化事件函数
-    // const fInitEventFunctions = () => {
-    //   stateData.wfNodeSet.actionEvent.forEach((event, index) => {
-    //     if (event.jsCode) {
-    //       event.fEvent = fGenerateEventFunction(event.jsCode);
-    //     }
-    //   });
-    // }
-    // 更新事件JS代码并重新生成函数
-    // const fUpdateEventCode = (eventType, newJsCode) => {
-    //   const event = stateData.wfNodeSet.actionEvent.find(e => e.type === eventType);
-    //   if (event) {
-    //     event.jsCode = newJsCode;
-    //     event.fEvent = fGenerateEventFunction(newJsCode);
-    //   }
-    // }
-    // 节点事件保存
+    // 节点事件相关的逻辑保存
+    //1. 保存节点事件执行排序
+    const fSaveNodeEventExecSort = (curNodeId) => {
+      stateData.wfNodeSet.nodeEventExecSort.set(curNodeId, stateData.wfNodeSet.tmpShowEventExecSort);
+    }
+    const fLoadNodeEventExecSort = (curNodeId) => {
+      let tmpCurNodeEventExecSort = stateData.wfNodeSet.nodeEventExecSort.get(curNodeId)
+      if (!tmpCurNodeEventExecSort) {
+        stateData.wfNodeSet.tmpShowEventExecSort = 9
+      } else {
+        stateData.wfNodeSet.tmpShowEventExecSort = tmpCurNodeEventExecSort
+      }
+    }
+    //2. 保存节点事件配置
     const fSaveNodeEvent = (curNodeId) => {
+      fSaveNodeEventExecSort(curNodeId)
       // 使用深拷贝来保存事件配置，避免引用共享问题
       const deepCopyActionEvent = JSON.parse(JSON.stringify(stateData.wfNodeSet.actionEvent));
       stateData.wfNodeSet.nodeEventSet.set(curNodeId, deepCopyActionEvent);
     }
     // 节点事件加载
     const fLoadNodeEvent = (curNodeId) => {
+      fLoadNodeEventExecSort(curNodeId)
       let tmpCurNodeEvent = stateData.wfNodeSet.nodeEventSet.get(curNodeId)
       if (!tmpCurNodeEvent) {
         for (let index in stateData.wfNodeSet.actionEvent) {
@@ -405,7 +351,6 @@ export default {
       } else {
         stateData.wfNodeSet.actionEvent = stateData.wfNodeSet.nodeEventSet.get(curNodeId)
       }
-
     }
 
     /**
@@ -414,7 +359,7 @@ export default {
      * @returns {Object} 处理后的图形数据
      */
     const parseLogicFlowData = (graphData) => {
-      const { nodes = [], edges = [] } = graphData;
+      const {nodes = [], edges = []} = graphData;
 
       // 创建节点映射，方便快速查找
       const nodeMap = new Map();
@@ -435,7 +380,7 @@ export default {
 
       // 遍历所有边，填充连接信息
       edges.forEach(edge => {
-        const { id: edgeId, sourceNodeId, targetNodeId,type } = edge;
+        const {id: edgeId, sourceNodeId, targetNodeId, type} = edge;
 
         const sourceNode = nodeMap.get(sourceNodeId);
         const targetNode = nodeMap.get(targetNodeId);
@@ -446,7 +391,7 @@ export default {
         }
 
         // 填充源节点的后续信息
-        sourceNode.properties.linesNext.push(type+edgeId);
+        sourceNode.properties.linesNext.push(type + edgeId);
         sourceNode.properties.nodesNext.push({
           nodeId: targetNodeId,
           nodeType: targetNode.type,
@@ -454,7 +399,7 @@ export default {
         });
 
         // 填充目标节点的前置信息
-        targetNode.properties.linesPre.push(type+edgeId);
+        targetNode.properties.linesPre.push(type + edgeId);
         targetNode.properties.nodesPre.push({
           nodeId: sourceNodeId,
           nodeType: sourceNode.type
@@ -475,10 +420,10 @@ export default {
       // const replacedSql = fReplaceSqlVariables(originalSql)
 
       if (wfRef && wfRef.getGraphData()) {
-        let tmpFLogiclowData = parseLogicFlowData(wfRef.getGraphData())  // 
-        console.log("更加完善的logicFlow数据：", tmpFLogiclowData)
+        let tmpFLogicFlowData = parseLogicFlowData(wfRef.getGraphData())  //
+        console.log("更加完善的logicFlow数据：", tmpFLogicFlowData)
         // 保存工作流-图形设计信息
-        window.localStorage.setItem("wf-graph", JSON.stringify(tmpFLogiclowData));
+        window.localStorage.setItem("wf-graph", JSON.stringify(tmpFLogicFlowData));
         // 保存工作流-基本信息
         window.localStorage.setItem("wf-baseinfo", JSON.stringify(stateData.wfBaseInfoSet));
         // 保存工作流-节点设计信息
@@ -487,6 +432,7 @@ export default {
             ...stateData.wfNodeSet,
             nodeViewSet: Array.from(stateData.wfNodeSet.nodeViewSet.entries()),
             nodeJoinUsersSet: Array.from(stateData.wfNodeSet.nodeJoinUsersSet.entries()),
+            nodeEventExecSort: Array.from(stateData.wfNodeSet.nodeEventExecSort.entries()),
             nodeEventSet: Array.from(stateData.wfNodeSet.nodeEventSet.entries())
           }
         };
@@ -649,6 +595,7 @@ export default {
           // 恢复Map数据
           stateData.wfNodeSet.nodeViewSet = new Map(parsedData.wfNodeSet.nodeViewSet);
           stateData.wfNodeSet.nodeJoinUsersSet = new Map(parsedData.wfNodeSet.nodeJoinUsersSet);
+          stateData.wfNodeSet.nodeEventExecSort = new Map(parsedData.wfNodeSet.nodeEventExecSort);
           stateData.wfNodeSet.nodeEventSet = new Map(parsedData.wfNodeSet.nodeEventSet);
         }
         // console.log("最后输出大变量：", stateData.wfNodeSet)

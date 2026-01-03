@@ -82,6 +82,8 @@ export default {
         nodeJoinUsersSet: new Map(),
 
         // 节点事件配置
+        tmpShowEventExecSort: 9, // 当前元素排序，用于相关事件的执行顺序判断，取值范围：[1-9]
+        nodeEventExecSort: new Map(),
         tempShowEventJsExpr: '', // 临时展示js事件表达式，用于在事件设置弹窗中展示
         tempShowEventSqlExpr: '', // 临时展示sql事件表达式，用于在事件设置弹窗中展示
         actionEvent: [
