@@ -55,7 +55,7 @@ class CustomDiamondModel extends DiamondNodeModel {
             // 自定义文本坐标：向下移动 40px
             value: textValue,
             x: data.x,
-            y: data.y
+            y: data.y+60
         };
         // 给 data 添加 width 和 height 属性
         data.width = 120;

@@ -139,6 +139,9 @@ export default {
   height: 100%;
   display: block;
 }
+:deep(div.is-top) {
+  margin: 0 !important;
+}
 
 .tabs-style>.el-tabs__content {
   display: block;

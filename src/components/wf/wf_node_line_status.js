@@ -3,8 +3,8 @@ export default {
     // 使用数组的数组形式初始化Map - 节点连线状态
     List: new Map([
         ['default', '#535353'],
-        ['passed', '#0571fdff'],
-        ['passing', '#ff5507ff'],
+        ['passed', '#2984fa'],
+        ['passing', '#fa6a28'],
         ['back', '#cd0608'],
     ]),
 };

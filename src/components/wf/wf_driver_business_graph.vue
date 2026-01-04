@@ -1,5 +1,13 @@
 <template>
-  <div ref="wf-container" id="wf-container" :style="wfContainerStyle"/>
+  <div>
+  <div>
+    未审批:<span class="approve-color-block" style=" background: #3c3c3c"></span>
+    已审批:<span class="approve-color-block" style=" background: #2984fa"></span>
+    正在审批:<span class="approve-color-block" style=" background: #fa6a28"></span>
+    被退回:<span class="approve-color-block" style=" background: #cd0608"></span>
+  </div>
+    <div ref="wf-container" id="wf-container" :style="wfContainerStyle"/>
+  </div>
 </template>
 <script>
 import commonFunc from '@/libs/common_func'
@@ -372,8 +380,8 @@ export default {
           console.log("wf 未知操作 action：", action)
       }
 
-      // 这里就开始提交前端数据到后端
-      console.log("提交前端界面数据到后端存储")
+      // 这里就开始提交前端数据到后端、后台保存
+      console.log("提交前端界面数据到后端、后台保存")
     }
 
     const fGetEleOriginId = (eleId = '') => {
@@ -541,5 +549,12 @@ export default {
   height: 20px;
   /* 控制图片缩放方式 */
   object-fit: cover;
+}
+.approve-color-block{
+  margin: 4px 6px 4px 4px;
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border-radius: 3px;
 }
 </style>
