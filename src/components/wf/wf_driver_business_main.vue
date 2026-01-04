@@ -42,7 +42,7 @@
 
       <template #footer>
         <div class="drawer-footer">
-          <el-button type="primary" @click="fCallEditFunction"> 工作流调试(wfNext)</el-button>
+          <el-button type="primary" @click="fCallEditFunction"> 下一步(wfNext)</el-button>
         </div>
       </template>
 

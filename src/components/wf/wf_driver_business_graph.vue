@@ -292,7 +292,7 @@ export default {
         case 'wfNext':
           // 1.下一步操作时，节点挂载的js表达式 + 下一步连线js表达式都需要操作
           for (let item of curNodeBindEleIds) {
-            console.log("开始执行元素绑定事件：", item)
+            // console.log("开始执行元素绑定事件：", item)
             eventRes = fExecJsExpr(action, item.actionEvent)
             if (item.type === 'nextLine' && eventRes) {
               // 注意： js表达式返回 true 、false 必须是连接线的结果，审批节点只需要执行js代码、不需要返回结果
@@ -302,16 +302,56 @@ export default {
               // 当前节点状态设置为已通过
               fChangeNodeStatus(curNodeItem.type, curNodeItem.id, 'passed')
               // 当前连线状态设置为已通过
-              fChangeNodeStatus('polyline', (item.id).replace(/polyline/g, ''), 'passed')
+              fChangeNodeStatus('polyline', fGetEleOriginId(item.id), 'passed')
 
-              let tmpNextNode = fGetNextNodeInfoByLineId((item.id).replace(/polyline/g, ''))
-            // 如果下一个节点状态是停止，那么直接显示蓝色通过即可
-             let tmpNextNodeStatusCode=tmpNextNode.type==='custom-stop'?'passed':'passing'
+              let tmpNextNode = fGetNextNodeInfoByLineId(fGetEleOriginId(item.id))
+              // 如果下一个节点状态是停止，那么直接显示蓝色通过即可
+              let tmpNextNodeStatusCode = tmpNextNode.type === 'custom-stop' ? 'passed' : 'passing'
               stateData.wfNodeSet.nodeType = tmpNextNode.type
               stateData.wfNodeSet.curSelectedNodeId = tmpNextNode.id
-              //设置下一个节点状态
-              fChangeNodeStatus(tmpNextNode.type, tmpNextNode.id, tmpNextNodeStatusCode)
-              break;
+
+              // 处理分支节点会同时出现多个连接线的情况
+              // ↓↓↓ 如果下一个节点是分支节点，那么就需要嵌套调用本函数，让流程继续提交到下一个节点 ↓↓↓
+              if (tmpNextNode.type === 'custom-diverge') {
+                fWfAction(action, tmpNextNode.id)
+                // ↓↓↓  处理合并节点涉及的自动下一步逻辑 ↓↓↓
+              } else if (tmpNextNode.type === 'custom-merge') {
+                // 获取所有前置连接线
+                const preLines = tmpNextNode.properties.linesPre || [];
+                // console.log("合并节点前面所有前置连接线:", preLines)
+                // 检查所有前置连接线是否都已通过
+                let allMergeNodePreLinesPassed = true;
+                for (let lineId of preLines) {
+                  const lineModel = wfRef.getEdgeModelById(fGetEleOriginId(lineId));
+                  if (lineModel && lineModel.properties?.status !== 'passed') {
+                    allMergeNodePreLinesPassed = false;
+                    break;
+                  }
+                }
+
+                if (allMergeNodePreLinesPassed) {
+                  // console.log("所有前置连接线都已通过，可以继续执行下一步");
+                  // 继续执行流程
+                  fWfAction(action, tmpNextNode.id);
+                } else {
+                  // console.log("还有前置连接线未通过，暂不执行下一步");
+                  // 设置合并节点状态为已通过
+                  fChangeNodeStatus(tmpNextNode.type, tmpNextNode.id, 'passing');
+                }
+
+
+              } else {
+                // 下一个节点不是分支，那么就执行一次，设置下一个节点状态即可
+                fChangeNodeStatus(tmpNextNode.type, tmpNextNode.id, tmpNextNodeStatusCode)
+
+                // 当前节点不是分支节点，那么就直接跳出循环
+                if (!(curNodeItem.type === 'custom-diverge')) {
+                  // console.log("当前节点（不是）分支节点，那么就直接跳出循环")
+                  break;
+                } else {
+                  // console.log("当前节点【是】分支节点，继续执行分支逻辑")
+                }
+              }
             }
             console.log("eventRes:", eventRes)
           }
@@ -336,6 +376,12 @@ export default {
       console.log("提交前端界面数据到后端存储")
     }
 
+    const fGetEleOriginId = (eleId = '') => {
+      let originId = eleId.replace(/polyline/g, '')
+      // 继续替换其他元素类型的前缀
+      // let originId=  originId.replace(/customer-approve/g, '')
+      return originId
+    }
 
     // ↑ ↑ ↑  END 工作流操作相关的处理函数   ↑ ↑ ↑
 
