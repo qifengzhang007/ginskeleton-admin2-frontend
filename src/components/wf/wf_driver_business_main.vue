@@ -42,6 +42,7 @@
 
       <template #footer>
         <div class="drawer-footer">
+          <el-button type="primary" @click="fCallEditFunctionBack"> 上一步(wfBack)</el-button>
           <el-button type="primary" @click="fCallEditFunction"> 下一步(wfNext)</el-button>
         </div>
       </template>
@@ -86,7 +87,7 @@ export default {
         wfDriverBusinessGraphRef.value.fRenderWfGraph()
       }
     }
-    // 1.调用子组件的fConfirm函数
+    // 1.下一步：调用子组件的fConfirm函数
     const fCallEditFunction = () => {
       if (createEditFormRef.value && createEditFormRef.value.fConfirm) {
         // 测试调用子组件的fConfirm函数
@@ -104,14 +105,19 @@ export default {
       wfDriverBusinessGraphRef.value.fWfAction('wfNext')
       // wfDriverBusinessGraphRef.value.fChangeNodeStatus('polyline', '1f46ddc3-c4ad-4d14-98dd-57e4cb1ee4df', 'passed')
       // wfDriverBusinessGraphRef.value.fChangeNodeStatus('custom-start', 'ba7186db-da5e-497c-b572-323b89a7152d', 'passing')
-
     }
+    // 3.上一步：调用子组件的fWfAction函数
+    const fCallEditFunctionBack = () => {
+      wfDriverBusinessGraphRef.value.fWfAction('wfBack')
+    }
+
     return {
       ...stateData,
       createEditFormRef,  // 返回ref引用
       wfDriverBusinessGraphRef,  // 返回ref引用
       propFormPage,
       fTabsChange,
+      fCallEditFunctionBack,
       fCallEditFunction,
       fWfApproveHandler
     }
@@ -139,6 +145,7 @@ export default {
   height: 100%;
   display: block;
 }
+
 :deep(div.is-top) {
   margin: 0 !important;
 }

@@ -1,16 +1,17 @@
 <template>
   <div id="wf-event-set">
     <div style="margin-bottom: 10px;">
-      <el-tag type="primary">当前元素类型：{{propWfNodeSet.nodeType==='polyline'?'Node':'Line'}}</el-tag>
+      <el-tag type="primary">当前元素类型：{{ propWfNodeSet.nodeType === 'polyline' ? 'Node' : 'Line' }}</el-tag>
       <span style="display: inline-block;width: 20px"></span>
       <el-tag type="danger">元素事件顺序(倒序):</el-tag>
-      <el-input-number   controls-position="right" v-model="propWfNodeSet.tmpShowEventExecSort" size="small" :min="1" :max="9" />
+      <el-input-number controls-position="right" v-model="propWfNodeSet.tmpShowEventExecSort" size="small" :min="1"
+        :max="9" />
     </div>
     <el-table style="width: 100%" highlight-current-row size="small" max-height="250" :data="propWfNodeSet.actionEvent"
       :row-class-name="filterRow">
       <el-table-column prop="type" label="事件类型" width="100" />
       <el-table-column prop="action" label="触发动作" width="110" />
-      <el-table-column prop="isActive" label="状态" width="80" >
+      <el-table-column prop="isActive" label="状态" width="80">
         <template #default="scope">
           <div @click="() => { scope.row.isActive = !scope.row.isActive }">
             <template v-if="scope.row.isActive">
@@ -94,7 +95,6 @@ propFormPage.value.status = 1;`,
         }
       }
       return ''
-
     }
 
     return {
@@ -111,8 +111,8 @@ propFormPage.value.status = 1;`,
 
 
 <style scoped>
-div.el-input-number{
-  margin:0 0 0 2px;
-  width:150px !important;
+div.el-input-number {
+  margin: 0 0 0 2px;
+  width: 150px !important;
 }
 </style>
