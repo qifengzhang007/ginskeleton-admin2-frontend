@@ -336,6 +336,8 @@ export default {
                                     // console.log("当前节点【是】分支节点，继续执行分支逻辑")
                                 }
                             }
+                        } else {
+                            console.log("当前节点前面的连线表达式返回了false，不允许继续执行：", eventRes)
                         }
                     }
                     break
@@ -643,7 +645,7 @@ export default {
 }
 
 .approve-color-block {
-    margin: 6px 40px 6px 4px;
+    margin: 4px 40px 6px 4px;
     display: inline-block;
     width: 20px;
     height: 18px;
