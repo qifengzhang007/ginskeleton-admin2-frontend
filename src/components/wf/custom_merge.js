@@ -55,11 +55,8 @@ class CustomDiamondModel extends DiamondNodeModel {
             // 自定义文本坐标：向下移动 40px
             value: textValue,
             x: data.x,
-            y: data.y+60
+            y: data.y + 60
         };
-        // 给 data 添加 width 和 height 属性
-        data.width = 120;
-        data.height = 80;
         // 自定义业务需要的属性字段
         data.properties = {
             // 业务类型标识
@@ -78,6 +75,9 @@ class CustomDiamondModel extends DiamondNodeModel {
         };
         // 只传递 data 参数
         super(data, graphModel);
+        // 设置菱形的宽度、高度
+        this.rx = 40
+        this.ry = 50
     }
 }
 
