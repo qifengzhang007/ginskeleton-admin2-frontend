@@ -4,7 +4,7 @@ export default {
     List: new Map([
         ['default', '#535353'],
         ['passed', '#2984fa'],
-        ['passing', '#ff0b0bff'],
-        ['back', '#771e1eff'],
+        ['passing', '#fa6902'],
+        ['back', '#e3a993'],
     ]),
 };
