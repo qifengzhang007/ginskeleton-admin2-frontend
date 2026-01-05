@@ -475,7 +475,7 @@ export default {
         const nodeModel = wfRef.getNodeModelById(eleId ?? stateData.wfNodeSet.curSelectedNodeId);
         nodeModel.setProperties({
           status: statusCode,
-          radius:10,
+          radius:2,
           style: {
             stroke: WfNodeLineStatus.List.get(statusCode ?? 'default'),
           }

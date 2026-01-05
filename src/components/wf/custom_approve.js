@@ -73,7 +73,7 @@ class CustomRectModel extends RectNodeModel {
         // 宽度和高度：控制矩形大小
         this.width = 130;
         this.height = 70;
-        this.radius = 2;
+        this.radius = 0;
     }
 }
 
