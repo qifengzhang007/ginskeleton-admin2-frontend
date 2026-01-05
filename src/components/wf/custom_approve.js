@@ -23,7 +23,7 @@ class CustomRectView extends RectNode {
     // 自定义节点外观
     getShape() {
         const { model } = this.props;
-        const { x, y, width, height } = model;
+        const { x, y, width, height, radius } = model;
         const style = model.getNodeStyle();
         return h('g', {}, [
             h('rect', {
@@ -31,7 +31,9 @@ class CustomRectView extends RectNode {
                 x: x - width / 2,
                 y: y - height / 2,
                 width,
-                height
+                height,
+                rx: radius,
+                ry: radius
             }),
             this.getIconShape()
         ]);
@@ -71,6 +73,7 @@ class CustomRectModel extends RectNodeModel {
         // 宽度和高度：控制矩形大小
         this.width = 130;
         this.height = 70;
+        this.radius = 2;
     }
 }
 
