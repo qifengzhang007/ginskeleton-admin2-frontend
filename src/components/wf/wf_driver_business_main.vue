@@ -44,16 +44,18 @@
         <div class="drawer-footer">
           <el-button type="primary" @click="fCallEditFunctionBack"> 上一步(wfBack)</el-button>
           <el-button type="primary" @click="fCallEditFunction"> 下一步(wfNext)</el-button>
+          <el-button type="primary" @click="fGetWfNodes"> 获取Nodes(wfNodes)</el-button>
         </div>
       </template>
-
     </el-drawer>
+    <WfLoopSelectNode :propSelect="propSelect" @fWfNodeSelectedCallback="fWfNodeSelectedCallback" />
   </div>
 </template>
 
 <script>
 import { reactive, toRefs, ref } from 'vue'
 import WfDriverBusinessGraph from './wf_driver_business_graph.vue'
+import WfLoopSelectNode from './wf_loop_select_node.vue'
 import GroupPanel from '@/components/common/group_panel.vue'
 import CreateEditForm from '@/components/system-setting/button/create_edit_form.vue'
 
@@ -64,6 +66,7 @@ export default {
     WfDriverBusinessGraph,
     GroupPanel,
     CreateEditForm,
+    WfLoopSelectNode,
   },
   props: {
     // 流程设计器绑定的表单对象，被每个页面引用以后，相关值是动态的
@@ -79,6 +82,12 @@ export default {
     const stateData = reactive({
       tabsActiveName: 'formPage',
       wfApproveIdeas: '',
+      propSelect: {
+        isShow: false,
+        title: '请选择流程节点',
+        mode: 'more', // more、one
+        propWfNodes: [],
+      },
     })
 
     const fTabsChange = (tabName) => {
@@ -111,6 +120,62 @@ export default {
       wfDriverBusinessGraphRef.value.fWfAction('wfBack')
     }
 
+    // 展示、选择所有的流程节点信息
+    const fGetWfNodes = () => {
+      stateData.propSelect.propWfNodes = fSortNodes(wfDriverBusinessGraphRef.value.fGetGraphNodes())
+      stateData.propSelect.isShow = true
+    }
+    //被选中的流程节点-回调处理
+    const fWfNodeSelectedCallback = (selectedNode) => {
+      if (Array.isArray(selectedNode)) {
+        console.log("选中的节点为array时，说明是多选：", selectedNode)
+      } else if (typeof selectedNode === 'object' && selectedNode.lendth >= 1) {
+        console.log("选中的节点为object时，说明是单选：", selectedNode)
+      } else {
+        console.log("选中的节点为其他类型：", selectedNode)
+      }
+    }
+    // 节点排序函数：按照流程流转顺序排列节点
+    const fSortNodes = (nodes) => {
+      if (!nodes || nodes.length === 0) {
+        return []
+      }
+      const sortedNodes = []
+      const nodeMap = new Map()
+
+      nodes.forEach(node => {
+        nodeMap.set(node.id, node)
+      })
+      let startNode = nodes.find(node => node.type === 'custom-start')
+      if (!startNode) {
+        return nodes
+      }
+      const nodeQueue = [startNode]
+      const visitedNodes = new Set([startNode.id])
+      while (nodeQueue.length > 0) {
+        const currentNode = nodeQueue.shift()
+        const nodeWithTitle = {
+          ...currentNode,
+          title: currentNode.text ? currentNode.text.value : ''
+        }
+        sortedNodes.push(nodeWithTitle)
+        if (currentNode.properties && currentNode.properties.nodesNext && currentNode.properties.nodesNext.length > 0) {
+          currentNode.properties.nodesNext.forEach(nextNodeInfo => {
+            const nextNodeId = nextNodeInfo.nodeId
+
+            if (!visitedNodes.has(nextNodeId)) {
+              const nextNode = nodeMap.get(nextNodeId)
+              if (nextNode) {
+                visitedNodes.add(nextNodeId)
+                nodeQueue.push(nextNode)
+              }
+            }
+          })
+        }
+      }
+      return sortedNodes
+    }
+
     return {
       ...stateData,
       createEditFormRef,  // 返回ref引用
@@ -119,7 +184,9 @@ export default {
       fTabsChange,
       fCallEditFunctionBack,
       fCallEditFunction,
-      fWfApproveHandler
+      fWfApproveHandler,
+      fGetWfNodes,
+      fWfNodeSelectedCallback
     }
   }
 }

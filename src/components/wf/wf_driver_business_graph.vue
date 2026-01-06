@@ -7,6 +7,7 @@
             被退回:<span class="approve-color-block" style=" background: #e3a993"></span>
         </div>
         <div ref="wf-container" id="wf-container" :style="wfContainerStyle" />
+        <WfLoopSelectNode :propSelect="selectNodeDialog" @fWfNodeSelectedCallback="fWfNodeSelectedCallback" />
     </div>
 </template>
 <script>
@@ -28,12 +29,14 @@ import '@logicflow/core/dist/index.css';
 import '@logicflow/extension/lib/style/index.css'
 import '@logicflow/core/es/index.css';
 import '@logicflow/extension/es/index.css';
-
 import WfNodeLineStatus from './wf_node_line_status.js'
+import WfLoopSelectNode from './wf_loop_select_node.vue'
 
 export default {
     name: "WfDriverBusinessGraph",
-    components: {},
+    components: {
+        WfLoopSelectNode
+    },
     props: {
         // 流程设计器绑定的表单对象，被每个页面引用以后，相关值是动态的
         propFormPage: Object,
@@ -117,6 +120,13 @@ export default {
                 // 节点数据
                 nodes: [],
                 edges: []
+            },
+            selectNodeDialog: {
+                isShow: false,
+                title: '请选择要退回的节点',
+                mode: 'more',
+                propWfNodes: [],
+                resolve: null  // 用于存储Promise的resolve函数
             }
         })
 
@@ -236,6 +246,21 @@ export default {
             }
             return finalResult;
         }
+        // 弹窗逻辑使用 Promise 语法
+        const fShowSelectNodeDialog = (nodes) => {
+            return new Promise((resolve) => {
+                stateData.selectNodeDialog.isShow = true
+                stateData.selectNodeDialog.propWfNodes = nodes
+                stateData.selectNodeDialog.mode = 'more'
+                stateData.selectNodeDialog.resolve = resolve
+            })
+        }
+        // 弹窗-被选中的流程节点-回调处理
+        const fWfNodeSelectedCallback = (selectedNodes) => {
+            if (stateData.selectNodeDialog.resolve) {
+                stateData.selectNodeDialog.resolve(selectedNodes)
+            }
+        }
 
         // 流程动作处理
         const fWfAction = (action = '', nodeId = '') => {
@@ -311,7 +336,32 @@ export default {
                                 fWfAction(action, tmpPreNode.id)
                                 // ↓↓↓  处理合并节点涉及的自动下一步逻辑 ↓↓↓
                             } else if (tmpPreNode.type === 'custom-merge') {
-                                fWfAction(action, tmpPreNode.id);
+                                console.log("【如果前一个节点是合并节点，需要特殊处理】")
+                                // 获取前一个节点信息
+                                let pre2StepNodes = fGetPreNodeInfoByLineId(fGetEleOriginId(item.id))
+                                console.log("custom-merge 的前一个节点信息，一般是存在多个分支节点：", pre2StepNodes.properties.nodesPre)
+                                // 获取所有前置节点信息
+                                let preNodes = []
+                                for (let nodeId of pre2StepNodes.properties.nodesPre) {
+                                    let nodeInfo = fGetCurNodeInfo(nodeId)
+                                    preNodes.push({
+                                        id: nodeInfo.id,
+                                        title: nodeInfo.text || nodeInfo.id,
+                                        type: nodeInfo.type
+                                    })
+                                }
+                                // 弹出选择框，等待用户选择
+                                let selectedNodes = await fShowSelectNodeDialog(preNodes)
+                                console.log("程序暂停，等待用户的选择的节点：", selectedNodes)
+                                // 判断当前节点的前面2步节点是否包含用户选择的节点，如果包含继续执行退回
+                                // 【这里存在2个数组判断交集】
+                                // let isIntersect = selectedNodes.some(node => pre2StepNodes.properties.nodesPre.includes(node.id))
+                                // if (isIntersect) {
+                                //     fWfAction(action, tmpPreNode.id)
+                                // } else {
+                                //     console.log("用户选择的节点不是当前节点的前面2步节点，不允许退回")
+                                // }
+
                             } else {
                                 // 前一个节点不是分支、合并之外的普通节点，那么修改状态即可
                                 fChangeNodeStatus(tmpPreNode.type, tmpPreNode.id, 'passing')
@@ -510,6 +560,14 @@ export default {
             // wfRef.translateCenter();
         }
 
+        const fGetGraphNodes = () => {
+            if (!wfRef || typeof wfRef.getGraphData !== 'function') {
+                console.warn('LogicFlow 实例尚未初始化，请先调用 fRenderWfGraph')
+                return []
+            }
+            return wfRef.getGraphData().nodes
+        }
+
         onMounted(() => {
             // 初始化事件函数
             // fInitEventFunctions();
@@ -594,6 +652,8 @@ export default {
             fChangeNodeStatus,
             fRenderWfGraph,
             fWfAction,
+            fGetGraphNodes,
+            fWfNodeSelectedCallback
         }
     }
 }

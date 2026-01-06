@@ -26,6 +26,7 @@ declare module 'vue' {
     CommonTable_header2: typeof import('./components/common/table_header2.vue')['default']
     CommonTags2: typeof import('./components/common/tags2.vue')['default']
     CommonUpload_file: typeof import('./components/common/upload_file.vue')['default']
+    copy: typeof import('./components/wf/wf_design_event_expr copy.vue')['default']
     DataDictionaryProvinceCity: typeof import('./components/data-dictionary/province-city/index.vue')['default']
     DataDictionaryProvinceCityCreate_edit: typeof import('./components/data-dictionary/province-city/create_edit.vue')['default']
     ElAside: typeof import('element-plus/es')['ElAside']
@@ -111,6 +112,7 @@ declare module 'vue' {
     WfWf_driver_business: typeof import('./components/wf/wf_driver_business.vue')['default']
     WfWf_driver_business_graph: typeof import('./components/wf/wf_driver_business_graph.vue')['default']
     WfWf_driver_business_main: typeof import('./components/wf/wf_driver_business_main.vue')['default']
+    WfWf_loop_select_node: typeof import('./components/wf/wf_loop_select_node.vue')['default']
     WfWfDesignJoinUserBySqlSetDetail: typeof import('./components/wf/wf_design_join_user_by_sql_set_detail.vue')['default']
   }
 }
