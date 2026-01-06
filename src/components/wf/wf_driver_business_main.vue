@@ -110,14 +110,14 @@ export default {
     // 主要操作逻辑：
     // 1.节点——设置通过、正在工作中状态
     // 2.连接线——设置已经通过状态、退回状态，不能设置正在通过中(避免引发歧义)
-    const fWfApproveHandler = () => {
-      wfDriverBusinessGraphRef.value.fWfAction('wfNext')
+    const fWfApproveHandler = async () => {
+      await wfDriverBusinessGraphRef.value.fWfAction('wfNext')
       // wfDriverBusinessGraphRef.value.fChangeNodeStatus('polyline', '1f46ddc3-c4ad-4d14-98dd-57e4cb1ee4df', 'passed')
       // wfDriverBusinessGraphRef.value.fChangeNodeStatus('custom-start', 'ba7186db-da5e-497c-b572-323b89a7152d', 'passing')
     }
     // 3.上一步：调用子组件的fWfAction函数
-    const fCallEditFunctionBack = () => {
-      wfDriverBusinessGraphRef.value.fWfAction('wfBack')
+    const fCallEditFunctionBack = async () => {
+      await wfDriverBusinessGraphRef.value.fWfAction('wfBack')
     }
 
     // 展示、选择所有的流程节点信息
