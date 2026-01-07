@@ -78,7 +78,7 @@ export default {
   props: {
     propWfBaseInfoSet: Object,
   },
-  emits: ['fWfDesignSaveCallback'],
+  emits: ['fWfDesignSaveCallback', 'fFormPageChange'],
 
   setup(props, context) {
     const { propWfBaseInfoSet } = toRefs(props)
@@ -102,14 +102,11 @@ export default {
       }
     })
 
-    // 选择业务表单
     const fSelectFormPage = (pageCode) => {
       console.log('pageCode:' + pageCode)
       propWfBaseInfoSet.value.pageCode = pageCode
       propWfBaseInfoSet.value.pageLoad = ((WfApproveDataState.defineApproveFormPages.find(item => item.code === pageCode)))?.loadPage
-      //
-      //module.default.setup?.()?.propCreateEdit?.value
-      // console.log("调试表单对象 propCreateEdit 的值：")
+      context.emit('fFormPageChange', pageCode)
     }
 
     const fSaveWf = () => {

@@ -8,7 +8,8 @@
       <div>
         <el-tabs v-model="activeTabName" class="demo-tabs" @tab-click="fTabClick">
           <el-tab-pane label="基本信息" name="first">
-            <WfDesignBaseInfoSet :propWfBaseInfoSet="wfBaseInfoSet" @fWfDesignSaveCallback="fWfDesignSaveCallback" />
+            <WfDesignBaseInfoSet :propWfBaseInfoSet="wfBaseInfoSet" @fWfDesignSaveCallback="fWfDesignSaveCallback"
+              @fFormPageChange="fFormPageChange" />
           </el-tab-pane>
           <el-tab-pane label="页面属性设置" name="second">
             <WfDesignFormPageSet :propWfNodeSet="wfNodeSet" />
@@ -217,6 +218,14 @@ export default {
       // if (tab.index === 1) {
 
       // }
+    }
+
+    const fFormPageChange = (pageCode) => {
+      console.log('表单切换事件，pageCode:', pageCode)
+      const curNodeId = stateData.wfNodeSet.curSelectedNodeId
+      if (curNodeId && pageCode) {
+        fLoadCurNodeViewSet(curNodeId, pageCode)
+      }
     }
 
     // ↓↓↓ ##** 节点相关的页面可视化、只读性数据状态控制 **##   ↓↓↓
@@ -620,7 +629,8 @@ export default {
     return {
       ...toRefs(stateData),
       fTabClick,
-      fWfDesignSaveCallback
+      fWfDesignSaveCallback,
+      fFormPageChange
     }
   }
 }
