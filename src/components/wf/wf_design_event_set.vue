@@ -3,7 +3,7 @@
     <div style="margin-bottom: 10px;">
       <el-tag type="primary">当前元素类型：{{ propWfNodeSet.nodeType === 'polyline' ? 'Node' : 'Line' }}</el-tag>
       <span style="display: inline-block;width: 20px"></span>
-      <el-tag type="danger">元素事件顺序(倒序):</el-tag>
+      <el-tag type="danger">提交事件优先级:</el-tag>
       <el-input-number controls-position="right" v-model="propWfNodeSet.tmpShowEventExecSort" size="small" :min="1"
         :max="9" />
     </div>
