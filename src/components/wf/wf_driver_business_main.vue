@@ -53,7 +53,7 @@
 </template>
 
 <script>
-import { reactive, toRefs, ref } from 'vue'
+import { reactive, toRefs, ref, watch, nextTick } from 'vue'
 import WfDriverBusinessGraph from './wf_driver_business_graph.vue'
 import WfLoopSelectNode from './wf_loop_select_node.vue'
 import GroupPanel from '@/components/common/group_panel.vue'
@@ -88,14 +88,32 @@ export default {
         mode: 'more', // more、one
         propWfNodes: [],
       },
+      isGraphRendered: false, // 流程图是否已渲染标志位
     })
 
     const fTabsChange = (tabName) => {
       if (tabName === 'wfGraph') {
-        // 调用子组件的fRenderWfGraph函数
-        wfDriverBusinessGraphRef.value.fRenderWfGraph()
+        // 判断流程图是否已渲染，避免重复渲染
+        if (!stateData.isGraphRendered) {
+          wfDriverBusinessGraphRef.value.fRenderWfGraph()
+        }
       }
     }
+
+    // 监听主组件显示状态，自动渲染流程图
+    watch(() => propFormPage.value.isShowForWf, async (newVal) => {
+      if (newVal) {
+        // 等待 DOM 更新后渲染流程图
+        await nextTick()
+        if (wfDriverBusinessGraphRef.value && wfDriverBusinessGraphRef.value.fRenderWfGraph) {
+          wfDriverBusinessGraphRef.value.fRenderWfGraph()
+          // 标记流程图已渲染
+          stateData.isGraphRendered = true
+        }
+      } else {
+        stateData.isGraphRendered = false
+      }
+    })
     // 1.下一步：调用子组件的fConfirm函数
     const fCallEditFunction = () => {
       if (createEditFormRef.value && createEditFormRef.value.fConfirm) {
@@ -199,7 +217,7 @@ export default {
 }
 
 .approve-formpage {
-  margin: 0 4px 10px 4px;
+  margin: 10px 4px 10px 4px;
   display: block;
   color: #ff0000;
 }
