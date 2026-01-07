@@ -6,15 +6,15 @@
       待审批:<span class="approve-color-block" style=" background: #fa3402ff"></span>
       被退回:<span class="approve-color-block" style=" background: #e3a993"></span>
     </div>
-    <div ref="wf-container" id="wf-container" :style="wfContainerStyle"/>
-    <WfLoopSelectNode :propSelect="selectNodeDialog" @fWfNodeSelectedCallback="fWfNodeSelectedCallback"/>
+    <div ref="wf-container" id="wf-container" :style="wfContainerStyle" />
+    <WfLoopSelectNode :propSelect="selectNodeDialog" @fWfNodeSelectedCallback="fWfNodeSelectedCallback" />
   </div>
 </template>
 <script>
 import commonFunc from '@/libs/common_func'
-import {onMounted, reactive, toRefs, useTemplateRef} from 'vue'
+import { onMounted, reactive, toRefs, useTemplateRef } from 'vue'
 // 修改导入方式，使用命名导入
-import {ProximityConnect} from '@logicflow/extension'
+import { ProximityConnect } from '@logicflow/extension'
 import LogicFlow from "@logicflow/core";
 import CustomStart from './custom_start.js'
 import CustomStop from './custom_stop.js'
@@ -42,7 +42,7 @@ export default {
     propFormPage: Object,
   },
   setup(props, context) {
-    const {propFormPage} = toRefs(props)
+    const { propFormPage } = toRefs(props)
     // 创建一个本地的测试数据对象
     let wfContainer = useTemplateRef('wf-container')
     // 定义一个全局变量，接收工作流实例对象
@@ -281,7 +281,7 @@ export default {
 
       // 连接线、节点 都是流程图中的元素(ele)
       let curNodeBindEleIds = []
-      let eleItem = {'type': '', 'id': '', actionEvent: []}
+      let eleItem = { 'type': '', 'id': '', actionEvent: [] }
 
       // 首先，将当前审批节点信息加入待处理的数组，后续根据不同的节点类型，加入不同的连接线事件
       eleItem.type = curNodeItem.type
@@ -291,7 +291,7 @@ export default {
 
       let eventRes = false
       switch (action) {
-          // 退回
+        // 退回
         case 'wfBack':
           if (curNodeItem.type === 'custom-start') {
             // 如果当前流程，在最后一个节点，不允许进行下一步
@@ -302,44 +302,34 @@ export default {
             eleItem.type = 'preLine'
             eleItem.id = preLine
             tmpItem = Object.assign({}, eleItem)
-
-            curNodeBindEleIds.push(tmpItem)
+            // 当前节点前面的线与用户选择的节点后面的线是否有交集，如果有交集，才能push
+            if (curNodeItem.type === 'custom-merge') {
+              let isIntersect = false
+              let originLineIds = curNodeItem.properties.linesPre
+              let findIntersectLine = []
+              // console.log("【当前节点前面的连线Ids】：", originLineIds)
+              // console.log("允许退回的节点：", allowBackNodes)
+              findIntersectLine = originLineIds.filter((line) => {
+                return allowBackNodes.some((node) => {
+                  let tmpAllowBackNode = fGetCurNodeInfo(node.id)
+                  // console.log("【允许退回节点/复审节点>next-line】:", tmpAllowBackNode.properties.linesNext)
+                  return tmpAllowBackNode.properties.linesNext.includes(line)
+                })
+              })
+              // console.log("【当前节点前面的线和复审节点后面的线交集线：】", findIntersectLine)
+              for (let line of findIntersectLine) {
+                curNodeBindEleIds.push({ 'type': 'preLine', 'id': line })
+              }
+            } else {
+              curNodeBindEleIds.push(tmpItem)
+            }
           }
+
           curNodeBindEleIds = fGetCurNodeBindEvents(action, curNodeBindEleIds)
           console.log("当前节点绑定的信息(元素+事件)：", curNodeBindEleIds)
           for (let item of curNodeBindEleIds) {
-            // 判断当前节点前面的连线  和 用户选择的节点下一步连接是否有交集，有交集才能继续执行后面的代码
-            let isAllowBack = true  // 允许退回默认为假
-            let tmpAllowBack=true
-            if (allowBackNodes.length > 0) {
-               tmpAllowBack=false
-              console.log("【用户传递的允许退回的节点列表】",allowBackNodes)
-              for (let allowNode of allowBackNodes) {
-                let tmpAllowNode = fGetCurNodeInfo(allowNode.id)
-                console.log("每个节点对应的信息：",tmpAllowNode)
-                // 判断两个数组是否有交集
-                let hasIntersection = tmpAllowNode.properties.linesNext.some(line =>
-                    curNodeItem.properties.linesPre.includes(line)
-                )
-                console.log("当前节点与选择节点交集情况 ：",hasIntersection)
-                if (hasIntersection) {
-                  tmpAllowBack = true
-                  break // 只要有一个节点有交集就允许退回
-                }
-
-              }
-            }
-            isAllowBack=tmpAllowBack
-            allowBackNodes=[]
-            // 不允许退回的节点，直接处理下一个节点
-            if (!isAllowBack) {
-              console.log("【当前节点不允许退回，不执行后续退回事件】",curNodeItem)
-              continue
-            }
-
             eventRes = fExecJsExpr(action, item.actionEvent)
             console.log("开始执行元素绑定事件：", item, "执行结果：", eventRes)
-
             if (item.type === 'preLine' && eventRes) {
               // 注意： js表达式返回 true 、false 必须是连接线的结果，审批节点只需要执行js代码、不需要返回结果
               // 如果前一步连接线表达式执行以后获取到了 true 结果，
@@ -362,14 +352,13 @@ export default {
               // ↓↓↓ 如果前一个节点是分支节点，那么就需要嵌套调用本函数，让流程继续提交到前一个节点 ↓↓↓
               if (tmpPreNode.type === 'custom-diverge') {
                 // 【分支节点，退回时需要支持选择性退回】
-                console.log("分支节点的退回需要特殊处理：", tmpPreNode)
+                // console.log("分支节点的退回需要特殊处理：", tmpPreNode)
                 await fWfAction(action, tmpPreNode.id)
                 // ↓↓↓  处理合并节点涉及的自动下一步逻辑 ↓↓↓
               } else if (tmpPreNode.type === 'custom-merge') {
-                console.log("【如果前一个节点是合并节点，需要特殊处理】")
-                // 获取前一个节点信息
+                // 获取前一个节点信息，pre2StepNodes 表示基于类似终审节点为开始，计算为前面2步的节点信息
                 let pre2StepNodes = fGetPreNodeInfoByLineId(fGetEleOriginId(item.id))
-                console.log("custom-merge 的前一个节点信息，一般是存在多个分支节点：", pre2StepNodes.properties.nodesPre)
+                // console.log("custom-merge 的前一个节点信息，一般是存在多个分支节点：", pre2StepNodes.properties.nodesPre)
                 // 获取所有前置节点信息
                 let preNodes = []
                 for (let nodeItem of pre2StepNodes.properties.nodesPre) {
@@ -380,20 +369,12 @@ export default {
                     type: nodeInfo.type
                   })
                 }
-                console.log("待选择的节点信息：", preNodes)
+                // console.log("待选择的节点信息：", preNodes)
                 // 弹出选择框，等待用户选择
                 let selectedNodes = await fShowSelectNodeDialog(preNodes)
-                console.log("程序暂停，等待用户的选择的节点：", selectedNodes)
+                // console.log("程序暂停，用户已经勾选的选择的节点：", selectedNodes)
                 await fWfAction(action, tmpPreNode.id, selectedNodes)
-                // 判断当前节点的前面2步节点是否包含用户选择的节点
-                // let preNodeIds = pre2StepNodes.properties.nodesPre.map(node => node.nodeId)
-                // let isIntersect = selectedNodes.some(node => preNodeIds.includes(node.id))
 
-                // if (isIntersect) {
-                //
-                // } else {
-                //   console.log("用户选择的节点不是当前节点的前面2步节点，不允许退回")
-                // }
 
               } else {
                 // 前一个节点不是分支、合并之外的普通节点，那么修改状态即可
@@ -410,16 +391,17 @@ export default {
               console.log("当前节点前面的连线表达式返回了false，不允许继续执行：", eventRes)
             }
           }
+
           break
-          // 保存
+        // 保存
         case 'wfSave':
-          // fChangeNodeStatus(nodeType, nodeId, 'default')
-          // break
-          // 加签(前置)
+        // fChangeNodeStatus(nodeType, nodeId, 'default')
+        // break
+        // 加签(前置)
         case 'wfBeforeNext':
-          // fChangeNodeStatus(nodeType, nodeId, 'passing')
-          // break
-          // 提交
+        // fChangeNodeStatus(nodeType, nodeId, 'passing')
+        // break
+        // 提交
         case 'wfNext':
           // 基于当前节点信心，继续加入下一步连接线等事件信息
           for (let nextLine of curNodeItem.properties.linesNext) {
@@ -495,11 +477,11 @@ export default {
             alert("流程节点连线javascript事件表达式至少有一个需要返回 true,流程才能继续提交")
           }
           break
-          // 加签(后置)
+        // 加签(后置)
         case 'wfNextAfter':
-          // fChangeNodeStatus(nodeType, nodeId, 'passing')
-          // break
-          // 当前节点（正在审批、处理）
+        // fChangeNodeStatus(nodeType, nodeId, 'passing')
+        // break
+        // 当前节点（正在审批、处理）
         case 'passing':
           fChangeNodeStatus(curNodeItem.type, curNodeItem.id, 'passing')
           break
@@ -515,11 +497,11 @@ export default {
     const fGetCurNodeBindEvents = (paramsWfAction = '', curNodeBindEleIds = []) => {
       for (let index in curNodeBindEleIds) {
         curNodeBindEleIds[index].actionEvent = stateData.wfNodeSet.nodeEventSet.get(curNodeBindEleIds[index].id)?.filter(
-            (item, key) => {
-              if (item.isActive && item.type === paramsWfAction && (item.jsCode !== '' || item.sqlCode !== '')) {
-                return true
-              }
+          (item, key) => {
+            if (item.isActive && item.type === paramsWfAction && (item.jsCode !== '' || item.sqlCode !== '')) {
+              return true
             }
+          }
         ) || []
       }
       // 对于已经提取的事件，需要根据事件执行顺序进行排序
