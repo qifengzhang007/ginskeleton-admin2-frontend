@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div>
+    <div style="margin:5px 0;">
       未审批:<span class="approve-color-block" style=" background: #3c3c3c"></span>
       已审批:<span class="approve-color-block" style=" background: #2984fa"></span>
       待审批:<span class="approve-color-block" style=" background: #fa3402ff"></span>
