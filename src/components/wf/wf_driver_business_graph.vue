@@ -151,6 +151,16 @@ export default {
       }
       return tmpNodeItem;
     }
+    const fGetCurLineInfo = (lineId = '') => {
+      let tmpLineItem = {}
+      for (let item of wfRef.getGraphData().edges) {
+        if (item.id === lineId) {
+          tmpLineItem = item
+          break
+        }
+      }
+      return tmpLineItem;
+    }
 
     //2.根据连接线——> 找到下一个节点
     // @lineId 参数为元素的原始id(凡是调用原始函数的，参数都必须是原始id)
@@ -504,10 +514,28 @@ export default {
           }
         ) || []
       }
+
       // 对于已经提取的事件，需要根据事件执行顺序进行排序
+      // 节点绑定的元素排序规则：
+      //1.对于提交类(next) ,优先按照线的排序、执行的真、假为优先级
+      //2.对于退回的节点连线，则按照原路返回为最优原则。
       curNodeBindEleIds.sort((a, b) => {
-        // 降序排列：b的sort值减去a的sort值
-        return stateData.wfNodeSet.nodeEventExecSort.get(b.id) - stateData.wfNodeSet.nodeEventExecSort.get(a.id)
+        if (a.type === 'preLine' && b.type === 'preLine') {
+          const aLineInfo = fGetCurLineInfo(fGetEleOriginId(a.id))
+          const bLineInfo = fGetCurLineInfo(fGetEleOriginId(b.id))
+          const aStatus = aLineInfo.properties?.status
+          const bStatus = bLineInfo.properties?.status
+
+          if (aStatus === 'passed' && bStatus !== 'passed') {
+            return -1
+          }
+          if (bStatus === 'passed' && aStatus !== 'passed') {
+            return 1
+          }
+        }
+        const aSort = stateData.wfNodeSet.nodeEventExecSort.get(a.id)
+        const bSort = stateData.wfNodeSet.nodeEventExecSort.get(b.id)
+        return bSort - aSort
       })
       return curNodeBindEleIds
     }
