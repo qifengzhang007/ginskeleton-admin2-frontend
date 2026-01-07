@@ -1,7 +1,7 @@
 <template>
   <div id="wf-event-set">
     <div style="margin-bottom: 10px;">
-      <el-tag type="primary">当前元素类型：{{ propWfNodeSet.nodeType === 'polyline' ? 'Node' : 'Line' }}</el-tag>
+      <el-tag type="primary">当前元素类型：{{ propWfNodeSet.nodeType === 'polyline' ? 'Node' : 'Line ' }}</el-tag>
       <span style="display: inline-block;width: 20px"></span>
       <el-tag type="danger">提交事件优先级:</el-tag>
       <el-input-number controls-position="right" v-model="propWfNodeSet.tmpShowEventExecSort" size="small" :min="1"
@@ -84,13 +84,11 @@ propFormPage.value.status = 1;`,
       }
 
     }
-    //     /* 只显示 type === 'wfNext' 的行 */
+
+    // 根据条件，隐藏部分元素
     const filterRow = (row, rowIndex) => {
-      // 不是审批节点 或者 开始节点，那么事件系统就只显示下一步按钮表达式
-      if (!(propWfNodeSet.value.nodeType === 'custom-approve' || propWfNodeSet.value.nodeType === 'custom-start')) {
-        if (row.row.type === "wfNext") {
-          return ''
-        } else {
+      if (propWfNodeSet.value.nodeType === 'polyline') {
+        if (!(row.row.type === "wfNext" || row.row.type === "wfBack")) {
           return 'hide-row'
         }
       }
@@ -114,5 +112,9 @@ propFormPage.value.status = 1;`,
 div.el-input-number {
   margin: 0 0 0 2px;
   width: 150px !important;
+}
+
+:deep(.hide-row) {
+  display: none;
 }
 </style>
