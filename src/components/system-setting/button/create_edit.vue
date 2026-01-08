@@ -100,7 +100,7 @@ export default {
         cn_name: { label: '按钮名', visible: true, readonly: false },
         en_name: { label: '英文编码', visible: true, readonly: false },
         color: { label: '按钮颜色', visible: true, readonly: false },
-        status: { label: '状态2', visible: true, readonly: false },
+        status: { label: '状态', visible: true, readonly: false },
         allow_method: { label: '请求方式', visible: true, readonly: false },
         remark: { label: '备注', visible: true, readonly: false }
       }
