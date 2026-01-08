@@ -45,6 +45,7 @@
           <el-button type="primary" @click="fCallEditFunctionBack"> 上一步(wfBack)</el-button>
           <el-button type="primary" @click="fCallEditFunction"> 下一步(wfNext)</el-button>
           <el-button type="primary" @click="fGetWfNodes"> 获取Nodes(wfNodes)</el-button>
+          <el-button type="primary" @click="fControlNodeEleDynamicShow"> node元素控制</el-button>
         </div>
       </template>
     </el-drawer>
@@ -109,6 +110,8 @@ export default {
           wfDriverBusinessGraphRef.value.fRenderWfGraph()
           // 标记流程图已渲染
           stateData.isGraphRendered = true
+          // 每一次渲染流程图后，都需要控制节点元素的动态显示、编辑性
+          fControlNodeEleDynamicShow()
         }
       } else {
         stateData.isGraphRendered = false
@@ -130,12 +133,14 @@ export default {
     // 2.连接线——设置已经通过状态、退回状态，不能设置正在通过中(避免引发歧义)
     const fWfApproveHandler = async () => {
       await wfDriverBusinessGraphRef.value.fWfAction('wfNext')
-      // wfDriverBusinessGraphRef.value.fChangeNodeStatus('polyline', '1f46ddc3-c4ad-4d14-98dd-57e4cb1ee4df', 'passed')
-      // wfDriverBusinessGraphRef.value.fChangeNodeStatus('custom-start', 'ba7186db-da5e-497c-b572-323b89a7152d', 'passing')
+      // 每一次渲染流程图后，都需要控制节点元素的动态显示、编辑性
+      fControlNodeEleDynamicShow()
     }
     // 3.上一步：调用子组件的fWfAction函数
     const fCallEditFunctionBack = async () => {
       await wfDriverBusinessGraphRef.value.fWfAction('wfBack')
+      // 每一次渲染流程图后，都需要控制节点元素的动态显示、编辑性
+      fControlNodeEleDynamicShow()
     }
 
     // 展示、选择所有的流程节点信息
@@ -194,6 +199,22 @@ export default {
       return sortedNodes
     }
 
+    // 控制节点元素动态显示、编辑性
+    const fControlNodeEleDynamicShow = () => {
+      // console.log("当前节点类型：" + wfDriverBusinessGraphRef.value.wfNodeSet.nodeType)
+      // console.log("当前节点ID：" + wfDriverBusinessGraphRef.value.wfNodeSet.curSelectedNodeId)
+      // console.log("当前节点nodeViewSet：", wfDriverBusinessGraphRef.value.wfNodeSet.nodeViewSet)
+      let curNodeId = wfDriverBusinessGraphRef.value.wfNodeSet.nodeType + wfDriverBusinessGraphRef.value.wfNodeSet.curSelectedNodeId
+      if (curNodeId && createEditFormRef.value) {
+        // 测试调用子组件的fConfirm函数
+        let curNodeViewSet = wfDriverBusinessGraphRef.value.wfNodeSet.nodeViewSet.get(curNodeId)
+        if (typeof curNodeViewSet === 'object') {
+          createEditFormRef.value.formFieldsConfigForWF = Object.assign({}, curNodeViewSet)
+          console.log("以node设置的动态值为准的新值：", createEditFormRef.value.formFieldsConfigForWF)
+        }
+      }
+    }
+
     return {
       ...stateData,
       createEditFormRef,  // 返回ref引用
@@ -204,7 +225,8 @@ export default {
       fCallEditFunction,
       fWfApproveHandler,
       fGetWfNodes,
-      fWfNodeSelectedCallback
+      fWfNodeSelectedCallback,
+      fControlNodeEleDynamicShow
     }
   }
 }

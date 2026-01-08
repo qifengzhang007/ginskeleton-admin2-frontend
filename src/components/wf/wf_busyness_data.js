@@ -6,7 +6,7 @@ export default {
         {
             name: "开发测试(按钮-新增页面的审批)",
             code: "buttonCreateEdit", // 使用有意义的页面编码即可
-            loadPage: () => import('@/components/system-setting/button/create_edit.vue'),
+            loadPage: () => import('@/components/system-setting/button/create_edit_form.vue'),
         },
         {
             name: "开发测试-002",

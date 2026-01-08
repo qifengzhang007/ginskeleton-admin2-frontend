@@ -581,7 +581,8 @@ export default {
     const fRenderWfGraph = () => {
       let wfGraphData = window.localStorage.getItem("wf-graph")
       if (wfGraphData) {
-        wfRef.render(JSON.parse(wfGraphData)) // 数据渲染
+        let parseWfGraphData = JSON.parse(wfGraphData)
+        wfRef.render(parseWfGraphData) // 数据渲染
         let wfBaseInfoSet = window.localStorage.getItem("wf-baseinfo")
         if (wfBaseInfoSet) {
           stateData.wfBaseInfoSet = JSON.parse(wfBaseInfoSet);
@@ -595,12 +596,29 @@ export default {
           stateData.wfNodeSet.nodeEventExecSort = new Map(parsedData.wfNodeSet.nodeEventExecSort);
           stateData.wfNodeSet.nodeEventSet = new Map(parsedData.wfNodeSet.nodeEventSet);
         }
+        // 节点数据渲染完毕后，判断当前节点是否有值，如果没有，就把开始节点设置为当前节点
+        if (!stateData.wfNodeSet.curSelectedNodeId) {
+          // console.log("所有节点：", parseWfGraphData.nodes)
+          let startNode = parseWfGraphData.nodes.find(item => {
+            if (item.type === 'custom-start') {
+              return true
+            }
+          })
+          // console.log("找到第一个节点：", startNode)
+          stateData.wfNodeSet.nodeType = startNode?.type
+          stateData.wfNodeSet.curSelectedNodeId = startNode?.id
+          if (stateData.wfNodeSet.curSelectedNodeId && stateData.wfNodeSet.nodeType) {
+            fChangeNodeStatus(startNode?.type, startNode?.id, 'passing')
+          }
+        }
         // console.log("最后输出大变量：", stateData.wfNodeSet)
       } else {
         wfRef.render(stateData.renderData) // 数据渲染
       }
       // 将图形移动到画布中央，该方法目前存在bug，注释本行，反而可以正常显示流程图。
       // wfRef.translateCenter();
+
+
     }
 
     const fGetGraphNodes = () => {
@@ -612,8 +630,6 @@ export default {
     }
 
     onMounted(() => {
-      // 初始化事件函数
-      // fInitEventFunctions();
       const wf = new LogicFlow({
         container: wfContainer.value,
         grid: {

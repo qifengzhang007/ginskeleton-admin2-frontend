@@ -97,11 +97,12 @@ export default {
       formFieldsConfigForWF: {
         // 这里面的字段以对象形式定义， 主要用于控制界面元素的可视性、只读性
         // label 主要给工作流设计器展示字段使用
-        cn_name: { label: '按钮名', visible: true, enableEdit: false },
-        en_name: { label: '英文编码', visible: true, enableEdit: false },
-        color: { label: '按钮颜色', visible: true, enableEdit: false },
-        status: { label: '状态', visible: true, enableEdit: false },
-        remark: { label: '备注', visible: true, enableEdit: false }
+        cn_name: { label: '按钮名', visible: true, readonly: false },
+        en_name: { label: '英文编码', visible: true, readonly: false },
+        color: { label: '按钮颜色', visible: true, readonly: false },
+        status: { label: '状态2', visible: true, readonly: false },
+        allow_method: { label: '请求方式', visible: true, readonly: false },
+        remark: { label: '备注', visible: true, readonly: false }
       }
     })
 

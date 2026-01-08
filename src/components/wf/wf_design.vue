@@ -241,7 +241,6 @@ export default {
           stateData.wfBaseInfoSet.pageLoad().then((module) => {
             stateData.wfNodeSet.curNodeViewSet = module.default.setup?.()?.formFieldsConfigForWF?.value
             // 将当前节点的可视化配置信息转换为数组形式，用于渲染界面数据(属于临时展示性数据)
-            // console.log("节点ID信息不存在")
             fCurNodeViewObjToArray(stateData.wfNodeSet.curNodeViewSet)
           })
         } else {

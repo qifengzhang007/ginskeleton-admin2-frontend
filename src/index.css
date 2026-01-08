@@ -264,3 +264,11 @@ input.el-input__inner {
     margin-bottom: 10px !important;
     border-bottom: dashed 1px rgb(130, 130, 130) !important;
 }
+
+.el-select__wrapper.is-disabled {
+    background-color: #ffffff !important;
+}
+
+.el-select__wrapper.is-disabled .el-select__selected-item {
+    color: #3d3d3d !important;
+}

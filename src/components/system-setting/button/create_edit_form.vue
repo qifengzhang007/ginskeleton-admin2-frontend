@@ -2,37 +2,41 @@
   <el-form ref="formRef" :inline-message="true" :model="propCreateEdit.curdFormData" :rules="rules"
     label-position="left" label-width="110px">
     <el-row justify="space-between">
-      <el-col :span="11">
+      <el-col :span="11" v-show="formFieldsConfigForWF.cn_name.visible">
         <el-form-item label="按钮名" prop="cn_name">
-          <el-input clearable v-model="propCreateEdit.curdFormData.cn_name" />
+          <el-input clearable v-model="propCreateEdit.curdFormData.cn_name"
+            :readonly="formFieldsConfigForWF.cn_name.readonly" />
         </el-form-item>
       </el-col>
-      <el-col :span="11">
+      <el-col :span="11" v-show="formFieldsConfigForWF.en_name.visible">
         <el-form-item label="英文编码" prop="en_name">
-          <el-input clearable v-model="propCreateEdit.curdFormData.en_name" />
+          <el-input clearable v-model="propCreateEdit.curdFormData.en_name"
+            :readonly="formFieldsConfigForWF.en_name.readonly" />
         </el-form-item>
       </el-col>
     </el-row>
 
     <el-row justify="space-between">
-      <el-col :span="11">
+      <el-col :span="11" v-show="formFieldsConfigForWF.color.visible">
         <el-form-item label="按钮颜色" prop="color">
-          <el-input v-model="propCreateEdit.curdFormData.color" placeholder="这里的颜色只用于后台菜单展示，不作用于前端"
-            style="width: 90%" />
+          <el-input v-model="propCreateEdit.curdFormData.color" placeholder="这里的颜色只用于后台菜单展示，不作用于前端" style="width: 90%"
+            :readonly="formFieldsConfigForWF.color.readonly" />
           <el-color-picker v-model="propCreateEdit.curdFormData.color" />
         </el-form-item>
       </el-col>
-      <el-col :span="11">
+      <el-col :span="11" v-show="formFieldsConfigForWF.allow_method.visible">
         <el-form-item label="请求方式" prop="allow_method">
-          <el-input clearable v-model="propCreateEdit.curdFormData.allow_method" placeholder="GET、POST等" />
+          <el-input clearable v-model="propCreateEdit.curdFormData.allow_method" placeholder="GET、POST等"
+            :readonly="formFieldsConfigForWF.allow_method.readonly" />
         </el-form-item>
       </el-col>
     </el-row>
 
     <el-row justify="space-between">
-      <el-col :span="11">
+      <el-col :span="11" v-show="formFieldsConfigForWF.status.visible">
         <el-form-item label="状态">
-          <el-select v-model="propCreateEdit.curdFormData.status" :fit-input-width="true">
+          <el-select v-model="propCreateEdit.curdFormData.status" :fit-input-width="true"
+            :disabled="formFieldsConfigForWF.status.readonly">
             <el-option v-for="item in selectStatus" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
@@ -40,10 +44,10 @@
     </el-row>
 
     <el-row justify="space-between">
-      <el-col :span="24">
+      <el-col :span="24" v-show="formFieldsConfigForWF.remark.visible">
         <el-form-item label="备注">
           <el-input clearable type="textarea" v-model="propCreateEdit.curdFormData.remark" :rows="3" maxlength="128"
-            show-word-limit />
+            show-word-limit :readonly="formFieldsConfigForWF.remark.readonly" />
         </el-form-item>
       </el-col>
     </el-row>
@@ -79,11 +83,12 @@ export default {
       formFieldsConfigForWF: {
         // 这里面的字段以对象形式定义， 主要用于控制界面元素的可视性、只读性
         // label 主要给工作流设计器展示字段使用
-        cn_name: { label: '按钮名', visible: true, enableEdit: false },
-        en_name: { label: '英文编码', visible: true, enableEdit: false },
-        color: { label: '按钮颜色', visible: true, enableEdit: false },
-        status: { label: '状态', visible: true, enableEdit: false },
-        remark: { label: '备注', visible: true, enableEdit: false }
+        cn_name: { label: '按钮名', visible: true, readonly: false },
+        en_name: { label: '英文编码', visible: true, readonly: false },
+        color: { label: '按钮颜色', visible: true, readonly: false },
+        status: { label: '状态2', visible: true, readonly: false },
+        allow_method: { label: '请求方式', visible: true, readonly: false },
+        remark: { label: '备注', visible: true, readonly: false }
       }
     })
 
