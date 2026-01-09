@@ -59,7 +59,7 @@ class CustomRectModel extends RectNodeModel {
             linesNext: [],
             nodesPre: [],
             nodesNext: [],
-            // default(未通过- #535353),passed(已通过 - #0066ebff)、passing(审批中 - #01377eff)、back(退回 - #e60206ff)
+             // default(未通过),passed(未通过)、passing(审批中)、back(退回)
             status: 'default',
             style: {
                 stroke: '#535353',

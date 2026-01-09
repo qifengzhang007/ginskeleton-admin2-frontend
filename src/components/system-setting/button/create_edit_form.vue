@@ -104,7 +104,23 @@ export default {
               readonly: false
             },
           ]
-        }
+        },
+        dev_field2: {
+          label: '子表字段控制2', isShow: true, readonly: false, children: [
+            {
+              label: 'AA接口地址2',
+              field: 'request_url',
+              isShow: true,
+              readonly: false
+            },
+            {
+              label: 'AA备注0022',
+              field: 'remark',
+              isShow: true,
+              readonly: false
+            },
+          ]
+        },
       }
     })
 
