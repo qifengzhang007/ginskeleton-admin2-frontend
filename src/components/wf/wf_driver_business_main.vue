@@ -31,7 +31,7 @@
           <el-tab-pane label="流程图" class="tabs-style" name="wfGraph">
             <WfDriverBusinessGraph ref="wfDriverBusinessGraphRef" :propFormPage="propFormPage" />
           </el-tab-pane>
-          <el-tab-pane label="步骤明细" class="tabs-style" name="wfStepDetail">
+          <el-tab-pane label="审批详情" class="tabs-style" name="wfStepDetail">
             1.起草
             2.审批
             3.完成
@@ -210,7 +210,7 @@ export default {
         let curNodeViewSet = wfDriverBusinessGraphRef.value.wfNodeSet.nodeViewSet.get(curNodeId)
         if (typeof curNodeViewSet === 'object') {
           createEditFormRef.value.formFieldsConfigForWF = Object.assign({}, curNodeViewSet)
-          console.log("以node设置的动态值为准的新值：", createEditFormRef.value.formFieldsConfigForWF)
+          // console.log("以node设置的动态值为准的新值：", createEditFormRef.value.formFieldsConfigForWF)
         }
       }
     }
