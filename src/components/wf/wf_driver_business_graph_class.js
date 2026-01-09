@@ -1,0 +1,398 @@
+/**
+ * 工作流驱动业务图处理类
+ * 负责处理工作流相关的所有业务逻辑
+ */
+import WfNodeLineStatus from './wf_node_line_status.js'
+
+export default class WfDriverBusinessGraphClass {
+    constructor(options) {
+        this.stateData = options.stateData
+        this.wfRef = options.wfRef
+        this.propFormPage = options.propFormPage
+    }
+
+    getCurNodeInfo(nodeId = '') {
+        let tmpNodeItem = {}
+        for (let item of this.wfRef.getGraphData().nodes) {
+            if (nodeId === '') {
+                if (item.type === 'custom-start') {
+                    tmpNodeItem = item
+                    break
+                }
+            } else {
+                if (item.id === nodeId) {
+                    tmpNodeItem = item
+                    break
+                }
+            }
+        }
+        return tmpNodeItem
+    }
+
+    getCurLineInfo(lineId = '') {
+        let tmpLineItem = {}
+        for (let item of this.wfRef.getGraphData().edges) {
+            if (item.id === lineId) {
+                tmpLineItem = item
+                break
+            }
+        }
+        return tmpLineItem
+    }
+
+    getNextNodeInfoByLineId(lineId = '') {
+        let tmpNodeItem = {}
+        for (let item of this.wfRef.getGraphData().edges) {
+            if (item.id === lineId) {
+                tmpNodeItem = this.getCurNodeInfo(item.targetNodeId)
+                break
+            }
+        }
+        return tmpNodeItem
+    }
+
+    getPreNodeInfoByLineId(lineId = '') {
+        let tmpNodeItem = {}
+        for (let item of this.wfRef.getGraphData().edges) {
+            if (item.id === lineId) {
+                tmpNodeItem = this.getCurNodeInfo(item.sourceNodeId)
+                break
+            }
+        }
+        return tmpNodeItem
+    }
+
+    execJsExpr(action, actionEvent) {
+        if (actionEvent.length === 0) {
+            return true
+        }
+
+        let finalResult = false
+        for (let item of actionEvent) {
+            if (item.type === action) {
+                if (item.jsCode) {
+                    try {
+                        let processedCode = item.jsCode.replace(/\{\{([^}]+)\}\}/g, (match, varPath) => {
+                            const varPathTrimmed = varPath.trim()
+                            let currentValue
+
+                            if (varPathTrimmed === 'propFormPage.value') {
+                                currentValue = this.propFormPage.value
+                            } else if (varPathTrimmed.startsWith('propFormPage.value.')) {
+                                const subPath = varPathTrimmed.substring('propFormPage.value.'.length)
+                                currentValue = this.propFormPage.value
+                                if (currentValue && subPath) {
+                                    const subParts = subPath.split('.')
+                                    for (let part of subParts) {
+                                        if (currentValue && typeof currentValue === 'object' && part in currentValue) {
+                                            currentValue = currentValue[part]
+                                        } else {
+                                            currentValue = undefined
+                                            break
+                                        }
+                                    }
+                                }
+                            } else {
+                                currentValue = window[varPathTrimmed]
+                            }
+
+                            if (typeof currentValue === 'string') {
+                                return `'${currentValue}'`
+                            } else if (typeof currentValue === 'object' && currentValue !== null) {
+                                return JSON.stringify(currentValue)
+                            } else if (typeof currentValue === 'undefined') {
+                                return 'undefined'
+                            } else {
+                                return String(currentValue)
+                            }
+                        })
+
+                        console.log("处理后的JS代码:", processedCode)
+
+                        const func = new Function('propFormPage', processedCode)
+                        const result = func(this.propFormPage)
+
+                        console.log("JS表达式执行结果:", result)
+
+                        finalResult = result === undefined ? false : Boolean(result)
+
+                    } catch (error) {
+                        console.error("执行JS表达式时出错:", error)
+                        finalResult = false
+                    }
+                }
+            }
+        }
+        return finalResult
+    }
+
+    showSelectNodeDialog(nodes) {
+        return new Promise((resolve) => {
+            this.stateData.selectNodeDialog.isShow = true
+            this.stateData.selectNodeDialog.propWfNodes = nodes
+            this.stateData.selectNodeDialog.mode = 'more'
+            this.stateData.selectNodeDialog.resolve = resolve
+        })
+    }
+
+    wfNodeSelectedCallback(selectedNodes) {
+        if (this.stateData.selectNodeDialog.resolve) {
+            this.stateData.selectNodeDialog.resolve(selectedNodes)
+        }
+    }
+
+    async wfAction(action = '', nodeId = '', allowBackNodes = []) {
+        console.log("当前节点记录的参数：", nodeId ? nodeId : this.stateData.wfNodeSet.curSelectedNodeId)
+        let curNodeItem = this.getCurNodeInfo(nodeId ? nodeId : this.stateData.wfNodeSet.curSelectedNodeId)
+        console.log("当前节点信息：", curNodeItem)
+        if (curNodeItem.type === 'custom-stop') {
+            console.log("当前流程已经结束，不允许下一步、退回等操作")
+            return
+        }
+
+        let curNodeBindEleIds = []
+        let eleItem = { 'type': '', 'id': '', actionEvent: [] }
+
+        eleItem.type = curNodeItem.type
+        eleItem.id = curNodeItem.type + curNodeItem.id
+        let tmpItem = Object.assign({}, eleItem)
+        curNodeBindEleIds.push(tmpItem)
+
+        let eventRes = false
+        switch (action) {
+            case 'wfBack':
+                if (curNodeItem.type === 'custom-start') {
+                    console.log("当前流程已经到达开始节点，不允许继续退回")
+                    return
+                }
+                for (let preLine of curNodeItem.properties.linesPre) {
+                    eleItem.type = 'preLine'
+                    eleItem.id = preLine
+                    tmpItem = Object.assign({}, eleItem)
+                    if (curNodeItem.type === 'custom-merge') {
+                        let originLineIds = curNodeItem.properties.linesPre
+                        let findIntersectLine = originLineIds.filter((line) => {
+                            return allowBackNodes.some((node) => {
+                                let tmpAllowBackNode = this.getCurNodeInfo(node.id)
+                                return tmpAllowBackNode.properties.linesNext.includes(line)
+                            })
+                        })
+                        for (let line of findIntersectLine) {
+                            curNodeBindEleIds.push({ 'type': 'preLine', 'id': line })
+                        }
+                    } else {
+                        curNodeBindEleIds.push(tmpItem)
+                    }
+                }
+
+                curNodeBindEleIds = this.getCurNodeBindEvents(action, curNodeBindEleIds)
+                console.log("当前节点绑定的信息(元素+事件)：", curNodeBindEleIds)
+                for (let item of curNodeBindEleIds) {
+                    eventRes = this.execJsExpr(action, item.actionEvent)
+                    console.log("开始执行元素绑定事件：", item, "执行结果：", eventRes)
+                    if (item.type === 'preLine' && eventRes) {
+                        this.changeNodeStatus(curNodeItem.type, curNodeItem.id, 'back')
+                        this.changeNodeStatus('polyline', this.getEleOriginId(item.id), 'back')
+
+                        let tmpPreNode = this.getPreNodeInfoByLineId(this.getEleOriginId(item.id))
+                        console.log("前一个节点信息：", tmpPreNode)
+
+                        this.stateData.wfNodeSet.nodeType = tmpPreNode.type
+                        this.stateData.wfNodeSet.curSelectedNodeId = tmpPreNode.id
+
+                        if (tmpPreNode.type === 'custom-diverge') {
+                            await this.wfAction(action, tmpPreNode.id)
+                        } else if (tmpPreNode.type === 'custom-merge') {
+                            let pre2StepNodes = this.getPreNodeInfoByLineId(this.getEleOriginId(item.id))
+                            let preNodes = []
+                            for (let nodeItem of pre2StepNodes.properties.nodesPre) {
+                                let nodeInfo = this.getCurNodeInfo(nodeItem.nodeId)
+                                preNodes.push({
+                                    id: nodeInfo.id,
+                                    title: nodeInfo.text.value || '',
+                                    type: nodeInfo.type
+                                })
+                            }
+                            let selectedNodes = await this.showSelectNodeDialog(preNodes)
+                            await this.wfAction(action, tmpPreNode.id, selectedNodes)
+                        } else {
+                            this.changeNodeStatus(tmpPreNode.type, tmpPreNode.id, 'passing')
+                            if (!(curNodeItem.type === 'custom-merge')) {
+                                break
+                            }
+                        }
+                    } else {
+                        console.log("当前节点前面的连线表达式返回了false，不允许继续执行：", eventRes)
+                    }
+                }
+                break
+
+            case 'wfSave':
+                break
+
+            case 'wfBeforeNext':
+                break
+
+            case 'wfNext':
+                for (let nextLine of curNodeItem.properties.linesNext) {
+                    eleItem.type = 'nextLine'
+                    eleItem.id = nextLine
+                    tmpItem = Object.assign({}, eleItem)
+                    curNodeBindEleIds.push(tmpItem)
+                }
+                curNodeBindEleIds = this.getCurNodeBindEvents(action, curNodeBindEleIds)
+                for (let item of curNodeBindEleIds) {
+                    eventRes = this.execJsExpr(action, item.actionEvent)
+                    if (item.type === 'nextLine' && eventRes) {
+                        this.changeNodeStatus(curNodeItem.type, curNodeItem.id, 'passed')
+                        this.changeNodeStatus('polyline', this.getEleOriginId(item.id), 'passed')
+
+                        let tmpNextNode = this.getNextNodeInfoByLineId(this.getEleOriginId(item.id))
+                        let tmpNextNodeStatusCode = tmpNextNode.type === 'custom-stop' ? 'passed' : 'passing'
+                        this.stateData.wfNodeSet.nodeType = tmpNextNode.type
+                        this.stateData.wfNodeSet.curSelectedNodeId = tmpNextNode.id
+
+                        if (tmpNextNode.type === 'custom-diverge') {
+                            await this.wfAction(action, tmpNextNode.id)
+                        } else if (tmpNextNode.type === 'custom-merge') {
+                            const preLines = tmpNextNode.properties.linesPre || []
+                            let allMergeNodePreLinesPassed = true
+                            for (let lineId of preLines) {
+                                const lineModel = this.wfRef.getEdgeModelById(this.getEleOriginId(lineId))
+                                if (lineModel && lineModel.properties?.status !== 'passed') {
+                                    allMergeNodePreLinesPassed = false
+                                    break
+                                }
+                            }
+                            if (allMergeNodePreLinesPassed) {
+                                await this.wfAction(action, tmpNextNode.id)
+                            } else {
+                                this.changeNodeStatus(tmpNextNode.type, tmpNextNode.id, 'passing')
+                            }
+                        } else {
+                            this.changeNodeStatus(tmpNextNode.type, tmpNextNode.id, tmpNextNodeStatusCode)
+                            if (!(curNodeItem.type === 'custom-diverge')) {
+                                break
+                            }
+                        }
+                    }
+                    console.log("eventRes:", eventRes)
+                }
+                if (!eventRes) {
+                    alert("流程节点连线javascript事件表达式至少有一个需要返回 true,流程才能继续提交")
+                }
+                break
+
+            case 'wfNextAfter':
+                break
+
+            case 'passing':
+                this.changeNodeStatus(curNodeItem.type, curNodeItem.id, 'passing')
+                break
+
+            default:
+                console.log("wf 未知操作 action：", action)
+        }
+
+        console.log("提交前端界面数据到后端、后台保存")
+    }
+
+    getCurNodeBindEvents(paramsWfAction = '', curNodeBindEleIds = []) {
+        for (let index in curNodeBindEleIds) {
+            curNodeBindEleIds[index].actionEvent = this.stateData.wfNodeSet.nodeEventSet.get(curNodeBindEleIds[index].id)?.filter(
+                (item, key) => {
+                    if (item.isActive && item.type === paramsWfAction && (item.jsCode !== '' || item.sqlCode !== '')) {
+                        return true
+                    }
+                }
+            ) || []
+        }
+
+        curNodeBindEleIds.sort((a, b) => {
+            if (a.type === 'preLine' && b.type === 'preLine') {
+                const aLineInfo = this.getCurLineInfo(this.getEleOriginId(a.id))
+                const bLineInfo = this.getCurLineInfo(this.getEleOriginId(b.id))
+                const aStatus = aLineInfo.properties?.status
+                const bStatus = bLineInfo.properties?.status
+
+                if (aStatus === 'passed' && bStatus !== 'passed') {
+                    return -1
+                }
+                if (bStatus === 'passed' && aStatus !== 'passed') {
+                    return 1
+                }
+            }
+            const aSort = this.stateData.wfNodeSet.nodeEventExecSort.get(a.id)
+            const bSort = this.stateData.wfNodeSet.nodeEventExecSort.get(b.id)
+            return bSort - aSort
+        })
+        return curNodeBindEleIds
+    }
+
+    getEleOriginId(eleId = '') {
+        let originId = eleId.replace(/polyline/g, '')
+        return originId
+    }
+
+    changeNodeStatus(nodeType, eleId, statusCode) {
+        console.log("nodeType:", nodeType, "eleId:", eleId, "statusCode:", statusCode)
+
+        if ((nodeType ?? this.stateData.wfNodeSet.nodeType) === 'polyline') {
+            const edgeModel = this.wfRef.getEdgeModelById(eleId ?? this.stateData.wfNodeSet.curSelectedNodeId)
+            edgeModel.setProperties({
+                status: statusCode,
+            })
+        } else {
+            const nodeModel = this.wfRef.getNodeModelById(eleId ?? this.stateData.wfNodeSet.curSelectedNodeId)
+            nodeModel.setProperties({
+                status: statusCode,
+                radius: 2,
+                style: {
+                    stroke: WfNodeLineStatus.List.get(statusCode ?? 'default'),
+                }
+            })
+        }
+    }
+
+    renderWfGraph() {
+        let wfGraphData = window.localStorage.getItem("wf-graph")
+        if (wfGraphData) {
+            let parseWfGraphData = JSON.parse(wfGraphData)
+            this.wfRef.render(parseWfGraphData)
+            let wfBaseInfoSet = window.localStorage.getItem("wf-baseinfo")
+            if (wfBaseInfoSet) {
+                this.stateData.wfBaseInfoSet = JSON.parse(wfBaseInfoSet)
+            }
+            let wfNodeSetData = window.localStorage.getItem("wf-node-set")
+            const parsedData = JSON.parse(wfNodeSetData)
+            if (parsedData) {
+                this.stateData.wfNodeSet.nodeViewSet = new Map(parsedData.wfNodeSet.nodeViewSet)
+                this.stateData.wfNodeSet.nodeJoinUsersSet = new Map(parsedData.wfNodeSet.nodeJoinUsersSet)
+                this.stateData.wfNodeSet.nodeEventExecSort = new Map(parsedData.wfNodeSet.nodeEventExecSort)
+                this.stateData.wfNodeSet.nodeEventSet = new Map(parsedData.wfNodeSet.nodeEventSet)
+            }
+            if (!this.stateData.wfNodeSet.curSelectedNodeId) {
+                let startNode = parseWfGraphData.nodes.find(item => {
+                    if (item.type === 'custom-start') {
+                        return true
+                    }
+                })
+                this.stateData.wfNodeSet.nodeType = startNode?.type
+                this.stateData.wfNodeSet.curSelectedNodeId = startNode?.id
+                if (this.stateData.wfNodeSet.curSelectedNodeId && this.stateData.wfNodeSet.nodeType) {
+                    this.changeNodeStatus(startNode?.type, startNode?.id, 'passing')
+                }
+            }
+        } else {
+            this.wfRef.render(this.stateData.renderData)
+        }
+    }
+
+    getGraphNodes() {
+        if (!this.wfRef || typeof this.wfRef.getGraphData !== 'function') {
+            console.warn('LogicFlow 实例尚未初始化，请先调用 renderWfGraph')
+            return []
+        }
+        return this.wfRef.getGraphData().nodes
+    }
+}
