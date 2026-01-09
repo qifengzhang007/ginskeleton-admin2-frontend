@@ -4,7 +4,8 @@
  */
 import WfNodeLineStatus from './wf_node_line_status.js'
 
-export default class WfDriverBusinessGraphClass {
+// 工作流 - 业务渲染以及操作处理类
+export default class WfBusinesRenderOperate {
     constructor(options) {
         this.stateData = options.stateData
         this.wfRef = options.wfRef

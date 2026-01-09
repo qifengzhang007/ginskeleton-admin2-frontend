@@ -31,7 +31,7 @@ import '@logicflow/core/es/index.css';
 import '@logicflow/extension/es/index.css';
 import WfNodeLineStatus from './wf_node_line_status.js'
 import WfLoopSelectNode from './wf_loop_select_node.vue'
-import WfDriverBusinessGraphClass from './wf_driver_business_graph_class.js'
+import WfBusinesRenderOperate from './wf_driver_business_graph_class.js'
 
 export default {
   name: "WfDriverBusinessGraph",
@@ -235,7 +235,7 @@ export default {
       wfRef = wf
 
       // 初始化工作流驱动业务图实例
-      WfDriverBusinessGraph = new WfDriverBusinessGraphClass({
+      WfDriverBusinessGraph = new WfBusinesRenderOperate({
         stateData,
         wfRef,
         propFormPage
