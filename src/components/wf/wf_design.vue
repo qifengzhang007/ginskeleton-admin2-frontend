@@ -229,29 +229,85 @@ export default {
     }
 
     // ↓↓↓ ##** 节点相关的页面可视化、只读性数据状态控制 **##   ↓↓↓
-    // 根据当前节点ID加载可视化、只读性配置信息
-    const fLoadCurNodeViewSet = (curNodeId, pageCode) => {
-      // console.log(curNodeId, pageCode)
-      if (curNodeId !== "" && pageCode !== "") {
-        // 变量没有数据，就从关联表单加载默认配置
-        stateData.wfNodeSet.curNodeViewSet = stateData.wfNodeSet.nodeViewSet.get(curNodeId)
-        if (!stateData.wfNodeSet.curNodeViewSet) {
-          // console.log("无值 - curNodeViewSet", stateData.wfNodeSet.curNodeViewSet)
-          stateData.wfBaseInfoSet.pageLoad = ((WfApproveDataState.defineApproveFormPages.find(item => item.code === pageCode)))?.loadPage
-          stateData.wfBaseInfoSet.pageLoad().then((module) => {
-            stateData.wfNodeSet.curNodeViewSet = module.default.setup?.()?.formFieldsConfigForWF?.value
-            // 将当前节点的可视化配置信息转换为数组形式，用于渲染界面数据(属于临时展示性数据)
-            fCurNodeViewObjToArray(stateData.wfNodeSet.curNodeViewSet)
-          })
-        } else {
-          // console.log("有值 - curNodeViewSet", stateData.wfNodeSet.curNodeViewSet)
-          // 变量有数据，就从变量获取对象 - 转为数组形式，可以渲染到界面
-          // console.log("节点ID信息已经存在")
-          // 将当前节点的可视化配置信息转换为数组形式，用于渲染界面数据(属于临时展示性数据)
-          fCurNodeViewObjToArray(stateData.wfNodeSet.curNodeViewSet)
+    // 同步当前节点视图配置与原始页面配置
+const fSyncNodeViewSet = (curNodeViewSet, originFormFieldsConfigForWF) => {
+  // 创建一个新对象来存储同步后的数据
+  const syncedNodeViewSet = {};
+  
+  // 遍历原始配置中的每个字段
+  for (const fieldKey in originFormFieldsConfigForWF) {
+    if (originFormFieldsConfigForWF.hasOwnProperty(fieldKey)) {
+      const originField = originFormFieldsConfigForWF[fieldKey];
+      const currentField = curNodeViewSet[fieldKey];
+      
+      // 如果当前配置中存在该字段
+      if (currentField) {
+        // 创建字段副本
+        syncedNodeViewSet[fieldKey] = { ...currentField };
+        
+        // 如果字段有children属性，需要同步children
+        if (originField.children && Array.isArray(originField.children)) {
+          if (currentField.children && Array.isArray(currentField.children)) {
+            // 同步children字段
+            const syncedChildren = [];
+            const originChildrenMap = new Map();
+            
+            // 创建原始children的映射，按field字段索引
+            originField.children.forEach(child => {
+              if (child.field) {
+                originChildrenMap.set(child.field, child);
+              }
+            });
+            
+            // 同步当前children
+            currentField.children.forEach(currentChild => {
+              if (currentChild.field && originChildrenMap.has(currentChild.field)) {
+                syncedChildren.push(currentChild);
+              }
+            });
+            
+            syncedNodeViewSet[fieldKey].children = syncedChildren;
+          } else {
+            // 如果当前字段没有children，使用原始配置的children
+            syncedNodeViewSet[fieldKey].children = originField.children;
+          }
         }
+      } else {
+        // 如果当前配置中不存在该字段，使用原始配置
+        syncedNodeViewSet[fieldKey] = { ...originField };
       }
     }
+  }
+  
+  return syncedNodeViewSet;
+};
+    // 根据当前节点ID加载可视化、只读性配置信息
+const fLoadCurNodeViewSet = (curNodeId, pageCode) => {
+  if (curNodeId !== "" && pageCode !== "") {
+    stateData.wfBaseInfoSet.pageLoad = ((WfApproveDataState.defineApproveFormPages.find(item => item.code === pageCode)))?.loadPage
+    stateData.wfBaseInfoSet.pageLoad().then((module) => {
+      let originFormFieldsConfigForWF = module.default.setup?.()?.formFieldsConfigForWF?.value
+      
+      stateData.wfNodeSet.curNodeViewSet = stateData.wfNodeSet.nodeViewSet.get(curNodeId)
+      
+      if (!stateData.wfNodeSet.curNodeViewSet) {
+        // 如果节点没有保存过配置，直接使用原始配置
+        stateData.wfNodeSet.curNodeViewSet = originFormFieldsConfigForWF
+      } else {
+        // 同步配置：删除不存在的字段，保留存在的字段
+        stateData.wfNodeSet.curNodeViewSet = fSyncNodeViewSet(
+          stateData.wfNodeSet.curNodeViewSet, 
+          originFormFieldsConfigForWF
+        )
+      }
+      
+      console.log("同步后的stateData.wfNodeSet.curNodeViewSet:", stateData.wfNodeSet.curNodeViewSet)
+      
+      // 将当前节点的可视化配置信息转换为数组形式，用于渲染界面数据
+      fCurNodeViewObjToArray(stateData.wfNodeSet.curNodeViewSet)
+    })
+  }
+}
     // 将当前节点的可视化、只读性配置对象信息转为数组形式，用于渲染界面数据
     const fCurNodeViewObjToArray = (curNodeViewSet) => {
       stateData.wfNodeSet.curNodeViewSetArray = [];
