@@ -115,10 +115,10 @@ export default {
       formFieldsConfigForWF: {
         // 这里面的字段以对象形式定义， 主要用于控制界面元素的可视性、只读性
         // label 主要给工作流设计器展示字段使用
-        user_name: { label: '账号', visible: true, readonly: false },
-        real_name: { label: '真是姓名', visible: true, readonly: false },
-        status: { label: '状态', visible: true, readonly: false },
-        remark: { label: '备注', visible: true, readonly: false }
+        user_name: { label: '账号', isShow: true, readonly: false },
+        real_name: { label: '真是姓名', isShow: true, readonly: false },
+        status: { label: '状态', isShow: true, readonly: false },
+        remark: { label: '备注', isShow: true, readonly: false }
       }
     })
 
