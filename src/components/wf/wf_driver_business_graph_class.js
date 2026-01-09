@@ -52,6 +52,13 @@ export default class WfBusinesRenderOperate {
         return tmpNodeItem
     }
 
+    // 获取节点相关的审批人信息
+    getNodeApproverInfo(nodeId = '') {
+        let tmpNodeItem = this.stateData.wfNodeSet.nodeJoinUsersSet.get(nodeId)
+        console.log("节点相关的审批人信息：", tmpNodeItem)
+        return tmpNodeItem
+    }
+
     getPreNodeInfoByLineId(lineId = '') {
         let tmpNodeItem = {}
         for (let item of this.wfRef.getGraphData().edges) {
@@ -62,11 +69,63 @@ export default class WfBusinesRenderOperate {
         }
         return tmpNodeItem
     }
+    // 替换sql表达式中的 ${} 变量，获取最终的sql表达式
+    // sql表达式： select  id,user_name,real_name  from  tb_users   where   id  not in (  ${propFormPage.value.curdFormData.id}   ) 
+    // ${propFormPage.value.curdFormData.id}  表示js变量 ，需要从当前类 this.propFormPage 中解析出实际值
+    // 最终返回解析后的实际sql语句
+    replaceSqlExprVar(sqlExpr = '') {
+        console.log("替换前的sql:", sqlExpr)
+        if (sqlExpr === '') return ''
 
+        let finalSqlExpr = sqlExpr
+        // 使用正则表达式匹配 $ { } 格式的变量，支持 $ { 字段名 } 形式（$和{之间、{}内部可能有空格）
+        finalSqlExpr = finalSqlExpr.replace(/\$\s*\{\s*([^}]+)\s*\}/g, (match, varPath) => {
+            const varPathTrimmed = varPath.trim()
+            let currentValue
+
+            if (varPathTrimmed === 'propFormPage.value') {
+                currentValue = this.propFormPage.value
+            } else if (varPathTrimmed.startsWith('propFormPage.value.')) {
+                const subPath = varPathTrimmed.substring('propFormPage.value.'.length)
+                currentValue = this.propFormPage.value
+                if (currentValue && subPath) {
+                    const subParts = subPath.split('.')
+                    for (let part of subParts) {
+                        if (currentValue && typeof currentValue === 'object' && part in currentValue) {
+                            currentValue = currentValue[part]
+                        } else {
+                            currentValue = undefined
+                            break
+                        }
+                    }
+                }
+            } else {
+                // 如果不是 propFormPage.value 开头的变量，尝试从 window 对象中获取
+                currentValue = window[varPathTrimmed]
+            }
+
+            // 处理不同类型的变量值
+            if (typeof currentValue === 'string') {
+                // 字符串类型需要添加单引号
+                return `'${currentValue}'`
+            } else if (typeof currentValue === 'object' && currentValue !== null) {
+                // 对象类型转换为 JSON 字符串
+                return `'${JSON.stringify(currentValue)}'`
+            } else if (typeof currentValue === 'undefined' || currentValue === null) {
+                // 未定义或 null 值转换为 NULL
+                return 'NULL'
+            } else {
+                // 其他类型（数字、布尔等）直接转换为字符串
+                return String(currentValue)
+            }
+        })
+        console.log("实际替换后的sql语句：", finalSqlExpr)
+        return finalSqlExpr
+    }
+
+    // 执行js表达式
     execJsExpr(action, actionEvent) {
-        if (actionEvent.length === 0) {
-            return true
-        }
+        if (actionEvent.length === 0) return true
 
         let finalResult = false
         for (let item of actionEvent) {
@@ -245,13 +304,23 @@ export default class WfBusinesRenderOperate {
                 for (let item of curNodeBindEleIds) {
                     eventRes = this.execJsExpr(action, item.actionEvent)
                     if (item.type === 'nextLine' && eventRes) {
-                        this.changeNodeStatus(curNodeItem.type, curNodeItem.id, 'passed')
-                        this.changeNodeStatus('polyline', this.getEleOriginId(item.id), 'passed')
 
+                        // 【当前节点即将跳转到的下一个节点时，需要判断下一个节点的审批人是否存在】
                         let tmpNextNode = this.getNextNodeInfoByLineId(this.getEleOriginId(item.id))
+                        console.log("当前节点即将跳转到的下一个节点：", tmpNextNode)
+                        let tmpApproverInfo = this.getNodeApproverInfo(tmpNextNode.type + tmpNextNode.id)
+                        console.log("下一个节点的审批人信息：", tmpApproverInfo)
+                        this.replaceSqlExprVar(tmpApproverInfo.approveUsers.findUserBySqlExpr)
+                        // 在继续之前前端代码时，需要请求后端，判断下一个节点相关的执行人是否存在
+                        // 【后续编写后端代码】
+
                         let tmpNextNodeStatusCode = tmpNextNode.type === 'custom-stop' ? 'passed' : 'passing'
                         this.stateData.wfNodeSet.nodeType = tmpNextNode.type
                         this.stateData.wfNodeSet.curSelectedNodeId = tmpNextNode.id
+
+                        this.changeNodeStatus(curNodeItem.type, curNodeItem.id, 'passed')
+                        this.changeNodeStatus('polyline', this.getEleOriginId(item.id), 'passed')
+
 
                         if (tmpNextNode.type === 'custom-diverge') {
                             await this.wfAction(action, tmpNextNode.id)
@@ -330,6 +399,7 @@ export default class WfBusinesRenderOperate {
         return curNodeBindEleIds
     }
 
+    // 将带有自定义前缀的连接线转为原始连接线id(去除前缀)
     getEleOriginId(eleId = '') {
         let originId = eleId.replace(/polyline/g, '')
         return originId
