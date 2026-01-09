@@ -1,14 +1,14 @@
 <template>
   <div>
     <el-dialog v-model="propCtrlChilrenCol.isShow"
-      :title="propCtrlChilrenCol.title.length > 1 ? propCtrlChilrenCol.title : '设置子表字段只读、可编辑性'" width="30%" draggable
+      :title="propCtrlChilrenCol.title.length > 1 ? propCtrlChilrenCol.title : '设置子表字段可视性、只读性'" width="30%" draggable
       top="10vh" @close="fClose">
       <template #header>
         <div>
           <el-icon>
             <Search color="#606060FF" />
           </el-icon>
-          {{ propCtrlChilrenCol.title.length > 1 ? propCtrlChilrenCol.title : '设置子表字段只读、可编辑性' }}
+          {{ propCtrlChilrenCol.title.length > 1 ? propCtrlChilrenCol.title : '设置子表字段可视性、只读性' }}
         </div>
       </template>
 

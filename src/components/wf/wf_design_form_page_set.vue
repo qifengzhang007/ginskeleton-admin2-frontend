@@ -53,7 +53,7 @@ export default {
       // 子表控制 - 子表字段设置弹窗
       propCtrlChilrenCol: {
         isShow: false,
-        title: '设置子表字段只读、可编辑性',
+        title: '设置子表字段可视性、只读性',
         children: [],
         mainIndex: -1,
       },
@@ -68,13 +68,13 @@ export default {
 
     // 子表元素控制
     const fControlChilrenTableEle = (index, row) => {
-      console.log('index:', index, 'row:', row)
+      // console.log('index:', index, 'row:', row)
       stateData.propCtrlChilrenCol.isShow = true
       stateData.propCtrlChilrenCol.mainIndex = index
       stateData.propCtrlChilrenCol.children = row.children
     }
     const fControlChilrenTableEleCallBack = (data) => {
-            // console.log("自组件修改后自动改变主表数据：", propWfNodeSet.value.curNodeViewSetArray)
+      // console.log("自组件修改后自动改变主表数据：", propWfNodeSet.value.curNodeViewSetArray)
     }
 
 
