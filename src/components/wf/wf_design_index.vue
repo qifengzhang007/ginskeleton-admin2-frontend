@@ -3,21 +3,19 @@
     <div class="tableList-area">
       <div class="toolBanner">
         工作流编号/名称:
-        <el-input clearable v-model="tableList.searchKeyWords.wfNoOrName" placeholder="工作流编号或名称" class="keyWordsInput" />
+        <el-input clearable v-model="tableList.searchKeyWords.wf_no_or_name" placeholder="工作流编号或名称" class="keyWordsInput" />
         页面名称/编码:
-        <el-input clearable v-model="tableList.searchKeyWords.PageNameOrCode" placeholder="页面名称或编码" class="keyWordsInput" />
+        <el-input clearable v-model="tableList.searchKeyWords.page_name_or_code" placeholder="页面名称或编码" class="keyWordsInput" />
         工作流版本:
-        <el-input clearable v-model="tableList.searchKeyWords.WfVersion" placeholder="工作流版本" class="keyWordsInput" />
+        <el-input clearable v-model="tableList.searchKeyWords.wf_version" placeholder="工作流版本" class="keyWordsInput" />
         <el-button-group v-if="tableList.buttonGroupIsShow">
           <el-button type="primary" @click="fSearch" icon="Search" v-if="tableList.buttonList.select">查询</el-button>
-          <el-button type="success" @click="fCreateEdit('insert')" icon="Plus"
-            v-if="tableList.buttonList.insert">新增</el-button>
-          <el-button type="primary" @click="fCreateEdit('update')" icon="Edit"
-            v-if="tableList.buttonList.update">修改</el-button>
+          <el-button type="success" @click="fCreateEdit('wf_insert')" icon="Plus"
+            v-if="tableList.buttonList.insert">创建流程</el-button>
+          <el-button type="primary" @click="fCreateEdit('wf_update')" icon="Edit"
+            v-if="tableList.buttonList.update">编辑流程</el-button>
           <el-button type="danger" @click="fDelete('delete')" icon="Delete"
-            v-if="tableList.buttonList.delete">删除</el-button>
-          <!-- <el-button type="success" @click="fStartApprove" icon="Plus"
-            v-if="tableList.buttonList.insert">启动审批</el-button> -->
+            v-if="tableList.buttonList.delete">批量删除</el-button>
         </el-button-group>
       </div>
 
@@ -44,7 +42,7 @@
     </div>
 
     <!--    新增、修改组件： 需要两个必传参数：1.属性变量、2.新增或者修改后的回调函数 -->
-     <!-- <CreateEdit :propCreateEdit="curdCreateEdit" @fCreateEditCallback="fCreateEditCallback" /> -->
+      <WfDesign :propWfDesign="propWfDesign" />
     <!--    删除组件 : 需要两个必传参数：1.属性变量、2.删除后的回调函数  -->
     <DeleteDataDialog :propDelete="curdDelete" @fDeleteCallback="fDeleteCallback" />
 
@@ -61,7 +59,7 @@ import Paging from '@/components/common/paging.vue'
 import TableHeader1 from '@/components/common/table_header1.vue'
 import TableHeader2 from '@/components/common/table_header2.vue'
 import { destroy, list } from '@/api/wf/design'
-// import CreateEdit from './create_edit.vue'
+import WfDesign from './wf_design.vue'
 
 
 export default {
@@ -69,7 +67,7 @@ export default {
   components: {
     TableHeader1,
     TableHeader2,
-    // CreateEdit,
+    WfDesign,
     DeleteDataDialog,
     Paging,
   },
@@ -81,9 +79,9 @@ export default {
       tableList: {
         // 查询相关的关键词
         searchKeyWords: {
-          wfNoOrName: '',
-          PageNameOrCode: '',
-          WfVersion: '',
+          wf_no_or_name: '',
+          page_name_or_code: '',
+          wf_version: '',
           page: 1,
           limit: 20
         },
@@ -102,10 +100,9 @@ export default {
           height: commonFunc.TableHeight(),
         }
       },
-      // 新增、修改时，传递给子组件的属性变量，
-      curdCreateEdit: {
+      // wf - 设计器
+      propWfDesign:{
         isShow: false,
-        isShowForWf: false,  // 表单审批时控制相关的工作流界面是否显示
         drawerTitle: '',
         curdFormData: {
           action: '',
@@ -117,7 +114,7 @@ export default {
           page_code: '',
           remark: '',
           status: 1,
-        }
+        },
       },
       // 删除数据时，传递给子组件的属性变量，数据格式如下：
       curdDelete: {
@@ -160,43 +157,27 @@ export default {
     // 新增、修改相关
     const fCreateEdit = (action) => {
       switch (action) {
-        case 'insert':
-          stateData.curdCreateEdit.curdFormData.status = 1
-          delete stateData.curdCreateEdit.curdFormData['id']  // 去除新增无关的字段 id
+        case 'wf_insert':
+          delete stateData.propWfDesign.curdFormData['id']  // 去除新增无关的字段 id
           break;
-        case 'update':
+        case 'wf_update':
           const selectedArray = stateData.tableRef.getSelectionRows()
           if (commonFunc.Curd.EditCheck(selectedArray.length === 1)) {
-            stateData.curdCreateEdit.curdFormData = Object.assign({}, selectedArray[0])
-            delete stateData.curdCreateEdit.curdFormData['created_at']  // 去除更新无关的字段
-            delete stateData.curdCreateEdit.curdFormData['updated_at']
+            stateData.propWfDesign.curdFormData = Object.assign({}, selectedArray[0])
+            delete stateData.propWfDesign.curdFormData['created_at']  // 去除更新无关的字段
+            delete stateData.propWfDesign.curdFormData['updated_at']
           } else {
             return
           }
           break;
       }
-      stateData.curdCreateEdit.curdFormData.action = action
-      stateData.curdCreateEdit.drawerTitle = commonFunc.CurdActionName[action]
-      stateData.curdCreateEdit.isShow = true
+      stateData.propWfDesign.curdFormData.action = action
+      stateData.propWfDesign.drawerTitle = commonFunc.CurdActionName[action]
+      stateData.propWfDesign.isShow = true
     }
     const fCreateEditCallback = () => {
       fSearch()
     }
-
-    // 启动审批
-    // const fStartApprove = () => {
-    //   const selectedArray = stateData.tableRef.getSelectionRows()
-    //   if (commonFunc.Curd.EditCheck(selectedArray.length === 1)) {
-    //     stateData.curdCreateEdit.curdFormData = Object.assign({}, selectedArray[0])
-    //     delete stateData.curdCreateEdit.curdFormData['created_at']  // 去除更新无关的字段
-    //     delete stateData.curdCreateEdit.curdFormData['updated_at']
-    //   } else {
-    //     return
-    //   }
-    //   stateData.curdCreateEdit.curdFormData.action = "approve"
-    //   stateData.curdCreateEdit.drawerTitle = "业务审批"
-    //   stateData.curdCreateEdit.isShowForWf = true
-    // }
 
     // 删除之前收集请求参数、弹出对话框
     const fDelete = (action) => {
@@ -242,7 +223,6 @@ export default {
       fDeleteCallback,
       fFormatter,
       fTableRowClick,
-      // fStartApprove
     }
   }
 }

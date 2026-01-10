@@ -62,7 +62,9 @@ export default {
         insert: '新增',
         insert_by_copy: '新增(通过复制)',
         update: '修改',
-        delete: '删除'
+        delete: '删除',
+        wf_insert: '创建流程',
+        wf_update: '编辑流程',
     },
     // 全局统一分页配置
     PageSizeOptions: [5, 20, 50, 100, 200, 500],

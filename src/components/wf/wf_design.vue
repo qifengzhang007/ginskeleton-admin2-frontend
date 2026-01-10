@@ -1,37 +1,46 @@
 <template>
-  <Split :splitRatio="70">
-    <template #left>
-      <div ref="wf-container" id="wf-container" />
-    </template>
-
-    <template #right>
-      <div>
-        <el-tabs v-model="activeTabName" class="demo-tabs" @tab-click="fTabClick">
-          <el-tab-pane label="基本信息" name="first">
-            <WfDesignBaseInfoSet :propWfBaseInfoSet="wfBaseInfoSet" @fWfDesignSaveCallback="fWfDesignSaveCallback"
-              @fFormPageChange="fFormPageChange" />
-          </el-tab-pane>
-          <el-tab-pane label="页面属性设置" name="second">
-            <WfDesignFormPageSet :propWfNodeSet="wfNodeSet" />
-          </el-tab-pane>
-          <el-tab-pane label="参与人设置" name="third">
-            <WfDesignJoinUsersSet :propWfNodeSet="wfNodeSet" />
-          </el-tab-pane>
-          <el-tab-pane label="事件设置" name="fourth">
-            <WfDesignEventSet :propWfNodeSet="wfNodeSet" />
-          </el-tab-pane>
-        </el-tabs>
-      </div>
-    </template>
-  </Split>
+  <div>
+    <el-drawer v-model="propWfDesign.isShow" :before-close="fClose" :close-on-click-modal="false" direction="rtl"
+               :title="propWfDesign.drawerTitle" :size="drawerSize">
+      <template #default>
+        <SeekbarForDrawer @fSeekBarCallback="fSeekBarCallback"/>
+        <Split :splitRatio="70">
+          <template #left>
+            <div ref="wf-container" id="wf-container" />
+          </template>
+          <template #right>
+            <div>
+              <el-tabs v-model="activeTabName" @tab-click="fTabClick">
+                <el-tab-pane label="基本信息" name="first">
+                  <WfDesignBaseInfoSet :propWfBaseInfoSet="wfBaseInfoSet" @fWfDesignSaveCallback="fWfDesignSaveCallback"
+                                       @fFormPageChange="fFormPageChange" />
+                </el-tab-pane>
+                <el-tab-pane label="页面属性设置" name="second">
+                  <WfDesignFormPageSet :propWfNodeSet="wfNodeSet" />
+                </el-tab-pane>
+                <el-tab-pane label="参与人设置" name="third">
+                  <WfDesignJoinUsersSet :propWfNodeSet="wfNodeSet" />
+                </el-tab-pane>
+                <el-tab-pane label="事件设置" name="fourth">
+                  <WfDesignEventSet :propWfNodeSet="wfNodeSet" />
+                </el-tab-pane>
+              </el-tabs>
+            </div>
+          </template>
+        </Split>
+      </template>
+    </el-drawer>
+  </div>
 </template>
+
 <script>
 import Split from '@/components/common/split.vue'
 import commonFunc from '@/libs/common_func'
-import { reactive, toRefs, onMounted, useTemplateRef } from 'vue'
+import {reactive, toRefs, onMounted, useTemplateRef, watch, nextTick} from 'vue'
+import SeekbarForDrawer from '@/components/common/seekbar_for_drawer.vue'
 // 修改导入方式，使用命名导入
 import LogicFlow from "@logicflow/core";
-import { Control, Menu, DndPanel, ProximityConnect } from '@logicflow/extension'
+import {Control, Menu, DndPanel, ProximityConnect} from '@logicflow/extension'
 import CustomStart from './custom_start.js'
 import CustomStop from './custom_stop.js'
 import CustomApprove from './custom_approve.js'
@@ -66,19 +75,15 @@ export default {
     WfDesignJoinUsersSet,
     WfDesignFormPageSet,
     WfDesignEventSet,
-    // CreatedEdit
+    SeekbarForDrawer
   },
   props: {
     // 流程设计器绑定的表单对象，被每个页面引用以后，相关值是动态的
-    propFormPage: Object,
+    // propFormPage: Object,
+    propWfDesign: Object,
   },
   setup(props, context) {
-    const { propFormPage } = toRefs(props)
-
-    // 创建一个本地的测试数据对象
-    const testFormData = reactive({
-      value: null
-    })
+    const { propWfDesign} = toRefs(props)
 
     let wfContainer = useTemplateRef('wf-container')
     // 定义一个全局变量，接收工作流实例对象
@@ -86,6 +91,7 @@ export default {
     let wfRef = {};
 
     const stateData = reactive({
+      drawerSize: '100%',
       activeTabName: 'first',
       // 基本信息配置 -> 所有节点都通用的内容
       wfBaseInfoSet: {
@@ -158,70 +164,14 @@ export default {
       }
     })
 
-    // 替换SQL语句中的变量为真实值。， 注意：在工作流设计阶段不替换，仅在工作流运行时替换。
-    const fReplaceSqlVariables = (sqlExpr) => {
-      // 优先使用 propFormPage.value，如果为空则使用测试数据
-      const formData = propFormPage.value || testFormData.value;
-      if (!sqlExpr || !formData) {
-        return sqlExpr;
-      }
-
-      // 第一步：处理已经被引号包围的变量（如 '${propFormPage.cn_name}' 或 "${propFormPage.cn_name}"）
-      let result = sqlExpr;
-
-      // 处理单引号包围的变量
-      result = result.replace(/'(\$\{propFormPage\.value\.(\w+)\})'/g, (match, fullVar, fieldName) => {
-        const fieldValue = formData[fieldName];
-        if (fieldValue === null || fieldValue === undefined) {
-          return 'NULL';
-        }
-        return `'${String(fieldValue).replace(/'/g, "''")}'`; // 转义单引号
-      });
-
-      // 处理双引号包围的变量
-      result = result.replace(/"(\$\{propFormPage\.value\.(\w+)\})"/g, (match, fullVar, fieldName) => {
-        const fieldValue = formData[fieldName];
-        if (fieldValue === null || fieldValue === undefined) {
-          return 'NULL';
-        }
-        return `'${String(fieldValue).replace(/'/g, "''")}'`; // 转义单引号，统一使用单引号
-      });
-
-      // 第二步：处理没有被引号包围的变量
-      result = result.replace(/\$\{propFormPage\.value\.(\w+)\}/g, (match, fieldName) => {
-        const fieldValue = formData[fieldName];
-
-        // 根据字段值的类型进行适当的转义处理
-        if (fieldValue === null || fieldValue === undefined) {
-          return 'NULL';
-        } else if (typeof fieldValue === 'string') {
-          // 字符串类型需要加引号
-          return `'${fieldValue.replace(/'/g, "''")}'`; // 转义单引号
-        } else if (typeof fieldValue === 'number') {
-          // 数字类型直接返回
-          return fieldValue.toString();
-        } else if (typeof fieldValue === 'boolean') {
-          // 布尔类型转换为数字
-          return fieldValue ? '1' : '0';
-        } else {
-          // 其他类型转换为字符串并加引号
-          return `'${String(fieldValue).replace(/'/g, "''")}'`;
-        }
-      });
-
-      return result;
-    }
 
     const fTabClick = (tab, event) => {
-      console.log("tab被点击事件-tab：", tab.index)
+      // console.log("tab被点击事件-tab：", tab.index)
       // 如果tabs点击页签2，则需要重新根据组件加载相关的流程配置变量。
-      // if (tab.index === 1) {
-
-      // }
     }
 
     const fFormPageChange = (pageCode) => {
-      console.log('表单切换事件，pageCode:', pageCode)
+      // console.log('表单切换事件，pageCode:', pageCode)
       const curNodeId = stateData.wfNodeSet.curSelectedNodeId
       if (curNodeId && pageCode) {
         fLoadCurNodeViewSet(curNodeId, pageCode)
@@ -230,84 +180,84 @@ export default {
 
     // ↓↓↓ ##** 节点相关的页面可视化、只读性数据状态控制 **##   ↓↓↓
     // 同步当前节点视图配置与原始页面配置
-const fSyncNodeViewSet = (curNodeViewSet, originFormFieldsConfigForWF) => {
-  // 创建一个新对象来存储同步后的数据
-  const syncedNodeViewSet = {};
-  
-  // 遍历原始配置中的每个字段
-  for (const fieldKey in originFormFieldsConfigForWF) {
-    if (originFormFieldsConfigForWF.hasOwnProperty(fieldKey)) {
-      const originField = originFormFieldsConfigForWF[fieldKey];
-      const currentField = curNodeViewSet[fieldKey];
-      
-      // 如果当前配置中存在该字段
-      if (currentField) {
-        // 创建字段副本
-        syncedNodeViewSet[fieldKey] = { ...currentField };
-        
-        // 如果字段有children属性，需要同步children
-        if (originField.children && Array.isArray(originField.children)) {
-          if (currentField.children && Array.isArray(currentField.children)) {
-            // 同步children字段
-            const syncedChildren = [];
-            const originChildrenMap = new Map();
-            
-            // 创建原始children的映射，按field字段索引
-            originField.children.forEach(child => {
-              if (child.field) {
-                originChildrenMap.set(child.field, child);
+    const fSyncNodeViewSet = (curNodeViewSet, originFormFieldsConfigForWF) => {
+      // 创建一个新对象来存储同步后的数据
+      const syncedNodeViewSet = {};
+
+      // 遍历原始配置中的每个字段
+      for (const fieldKey in originFormFieldsConfigForWF) {
+        if (originFormFieldsConfigForWF.hasOwnProperty(fieldKey)) {
+          const originField = originFormFieldsConfigForWF[fieldKey];
+          const currentField = curNodeViewSet[fieldKey];
+
+          // 如果当前配置中存在该字段
+          if (currentField) {
+            // 创建字段副本
+            syncedNodeViewSet[fieldKey] = {...currentField};
+
+            // 如果字段有children属性，需要同步children
+            if (originField.children && Array.isArray(originField.children)) {
+              if (currentField.children && Array.isArray(currentField.children)) {
+                // 同步children字段
+                const syncedChildren = [];
+                const originChildrenMap = new Map();
+
+                // 创建原始children的映射，按field字段索引
+                originField.children.forEach(child => {
+                  if (child.field) {
+                    originChildrenMap.set(child.field, child);
+                  }
+                });
+
+                // 同步当前children
+                currentField.children.forEach(currentChild => {
+                  if (currentChild.field && originChildrenMap.has(currentChild.field)) {
+                    syncedChildren.push(currentChild);
+                  }
+                });
+
+                syncedNodeViewSet[fieldKey].children = syncedChildren;
+              } else {
+                // 如果当前字段没有children，使用原始配置的children
+                syncedNodeViewSet[fieldKey].children = originField.children;
               }
-            });
-            
-            // 同步当前children
-            currentField.children.forEach(currentChild => {
-              if (currentChild.field && originChildrenMap.has(currentChild.field)) {
-                syncedChildren.push(currentChild);
-              }
-            });
-            
-            syncedNodeViewSet[fieldKey].children = syncedChildren;
+            }
           } else {
-            // 如果当前字段没有children，使用原始配置的children
-            syncedNodeViewSet[fieldKey].children = originField.children;
+            // 如果当前配置中不存在该字段，使用原始配置
+            syncedNodeViewSet[fieldKey] = {...originField};
           }
         }
-      } else {
-        // 如果当前配置中不存在该字段，使用原始配置
-        syncedNodeViewSet[fieldKey] = { ...originField };
+      }
+
+      return syncedNodeViewSet;
+    };
+    // 根据当前节点ID加载可视化、只读性配置信息
+    const fLoadCurNodeViewSet = (curNodeId, pageCode) => {
+      if (curNodeId !== "" && pageCode !== "") {
+        stateData.wfBaseInfoSet.pageLoad = ((WfApproveDataState.defineApproveFormPages.find(item => item.code === pageCode)))?.loadPage
+        stateData.wfBaseInfoSet.pageLoad().then((module) => {
+          let originFormFieldsConfigForWF = module.default.setup?.()?.formFieldsConfigForWF?.value
+
+          stateData.wfNodeSet.curNodeViewSet = stateData.wfNodeSet.nodeViewSet.get(curNodeId)
+
+          if (!stateData.wfNodeSet.curNodeViewSet) {
+            // 如果节点没有保存过配置，直接使用原始配置
+            stateData.wfNodeSet.curNodeViewSet = originFormFieldsConfigForWF
+          } else {
+            // 同步配置：删除不存在的字段，保留存在的字段
+            stateData.wfNodeSet.curNodeViewSet = fSyncNodeViewSet(
+                stateData.wfNodeSet.curNodeViewSet,
+                originFormFieldsConfigForWF
+            )
+          }
+
+          console.log("同步后的stateData.wfNodeSet.curNodeViewSet:", stateData.wfNodeSet.curNodeViewSet)
+
+          // 将当前节点的可视化配置信息转换为数组形式，用于渲染界面数据
+          fCurNodeViewObjToArray(stateData.wfNodeSet.curNodeViewSet)
+        })
       }
     }
-  }
-  
-  return syncedNodeViewSet;
-};
-    // 根据当前节点ID加载可视化、只读性配置信息
-const fLoadCurNodeViewSet = (curNodeId, pageCode) => {
-  if (curNodeId !== "" && pageCode !== "") {
-    stateData.wfBaseInfoSet.pageLoad = ((WfApproveDataState.defineApproveFormPages.find(item => item.code === pageCode)))?.loadPage
-    stateData.wfBaseInfoSet.pageLoad().then((module) => {
-      let originFormFieldsConfigForWF = module.default.setup?.()?.formFieldsConfigForWF?.value
-      
-      stateData.wfNodeSet.curNodeViewSet = stateData.wfNodeSet.nodeViewSet.get(curNodeId)
-      
-      if (!stateData.wfNodeSet.curNodeViewSet) {
-        // 如果节点没有保存过配置，直接使用原始配置
-        stateData.wfNodeSet.curNodeViewSet = originFormFieldsConfigForWF
-      } else {
-        // 同步配置：删除不存在的字段，保留存在的字段
-        stateData.wfNodeSet.curNodeViewSet = fSyncNodeViewSet(
-          stateData.wfNodeSet.curNodeViewSet, 
-          originFormFieldsConfigForWF
-        )
-      }
-      
-      console.log("同步后的stateData.wfNodeSet.curNodeViewSet:", stateData.wfNodeSet.curNodeViewSet)
-      
-      // 将当前节点的可视化配置信息转换为数组形式，用于渲染界面数据
-      fCurNodeViewObjToArray(stateData.wfNodeSet.curNodeViewSet)
-    })
-  }
-}
     // 将当前节点的可视化、只读性配置对象信息转为数组形式，用于渲染界面数据
     const fCurNodeViewObjToArray = (curNodeViewSet) => {
       stateData.wfNodeSet.curNodeViewSetArray = [];
@@ -368,21 +318,6 @@ const fLoadCurNodeViewSet = (curNodeId, pageCode) => {
         stateData.wfNodeSet.excludeUsers = []
       }
     }
-    // 设置静态测试值
-    const fSetTestData = () => {
-      // propFormPage.value={id:4,  cn_name: "查询"}    // 属性变量具有单向性，不能直接整个对象赋值
-      testFormData.value = {
-        id: 4,
-        created_at: "2021-01-28 09:45:50",
-        updated_at: "2022-06-03 17:58:54",
-        cn_name: "查询",
-        en_name: "select",
-        allow_method: "GET",
-        color: "#409eff",
-        status: 1,
-        remark: "primary"
-      }
-    }
 
     // 节点事件相关的逻辑保存
     //1. 保存节点事件执行排序
@@ -423,7 +358,7 @@ const fLoadCurNodeViewSet = (curNodeId, pageCode) => {
      * @returns {Object} 处理后的图形数据
      */
     const parseLogicFlowData = (graphData) => {
-      const { nodes = [], edges = [] } = graphData;
+      const {nodes = [], edges = []} = graphData;
 
       // 创建节点映射，方便快速查找
       const nodeMap = new Map();
@@ -444,7 +379,7 @@ const fLoadCurNodeViewSet = (curNodeId, pageCode) => {
 
       // 遍历所有边，填充连接信息
       edges.forEach(edge => {
-        const { id: edgeId, sourceNodeId, targetNodeId, type } = edge;
+        const {id: edgeId, sourceNodeId, targetNodeId, type} = edge;
 
         const sourceNode = nodeMap.get(sourceNodeId);
         const targetNode = nodeMap.get(targetNodeId);
@@ -476,15 +411,8 @@ const fLoadCurNodeViewSet = (curNodeId, pageCode) => {
 
     // 保存工作流
     const fWfDesignSaveCallback = () => {
-      // console.log(stateData)
-      // 添加详细的调试信息
-      // fSetTestData()  // 手动调用赋值
-      // 测试sql替换后的变量
-      // const originalSql = stateData.wfNodeSet.approveUsers.findUserBySqlExpr
-      // const replacedSql = fReplaceSqlVariables(originalSql)
-
       if (wfRef && wfRef.getGraphData()) {
-        let tmpFLogicFlowData = parseLogicFlowData(wfRef.getGraphData())  //
+        let tmpFLogicFlowData = parseLogicFlowData(wfRef.getGraphData())
         console.log("更加完善的logicFlow数据：", tmpFLogicFlowData)
         // 保存工作流-图形设计信息
         window.localStorage.setItem("wf-graph", JSON.stringify(tmpFLogicFlowData));
@@ -508,7 +436,24 @@ const fLoadCurNodeViewSet = (curNodeId, pageCode) => {
       }
     }
 
-    onMounted(() => {
+    // 抽屉拖动事件回调，
+    const fSeekBarCallback = (endWidth) => {
+      stateData.drawerSize = endWidth
+    }
+    // 抽屉界面相关的操作
+    const fClose = (done) => {
+      // 关闭按钮销毁变量
+      commonFunc.objInit(propWfDesign.value.curdFormData)
+      done()
+    }
+
+    let wfInitialized = false
+
+    const initLogicFlow = () => {
+      if (wfInitialized) {
+        return
+      }
+
       // 初始化事件函数
       const wf = new LogicFlow({
         container: wfContainer.value,
@@ -679,13 +624,25 @@ const fLoadCurNodeViewSet = (curNodeId, pageCode) => {
 
       // 最后将wf实例对象赋值给全局变量wfRef
       wfRef = wf
+      wfInitialized = true
+    }
+
+    watch(() => propWfDesign.value.isShow, (newVal) => {
+      if (newVal) {
+        nextTick(() => {
+          initLogicFlow()
+        })
+      }
     })
 
     return {
       ...toRefs(stateData),
       fTabClick,
       fWfDesignSaveCallback,
-      fFormPageChange
+      fFormPageChange,
+      propWfDesign,
+      fSeekBarCallback,
+      fClose
     }
   }
 }
@@ -699,8 +656,8 @@ const fLoadCurNodeViewSet = (curNodeId, pageCode) => {
   align-items: center;
   margin: 10px 5px;
   width: calc(100% - 10px);
-  min-height: 700px;
-  height: calc(100% - 10px);
+  min-height: 600px;
+  height: calc(100% - 20px);
 }
 
 .panel-start-icon .lf-dnd-shape {

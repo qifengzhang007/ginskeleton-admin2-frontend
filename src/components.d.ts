@@ -106,6 +106,7 @@ declare module 'vue' {
     WfWf_design_form_page_set: typeof import('./components/wf/wf_design_form_page_set.vue')['default']
     WfWf_design_form_page_set_children: typeof import('./components/wf/wf_design_form_page_set_children.vue')['default']
     WfWf_design_form_page_set_children_dialog: typeof import('./components/wf/wf_design_form_page_set_children_dialog.vue')['default']
+    WfWf_design_index: typeof import('./components/wf/wf_design_index.vue')['default']
     WfWf_design_join_post_set_detail: typeof import('./components/wf/wf_design_join_post_set_detail.vue')['default']
     WfWf_design_join_user_by_sql_expr: typeof import('./components/wf/wf_design_join_user_by_sql_expr.vue')['default']
     WfWf_design_join_user_by_sql_set_detail: typeof import('./components/wf/wf_design_join_user_by_sql_set_detail.vue')['default']

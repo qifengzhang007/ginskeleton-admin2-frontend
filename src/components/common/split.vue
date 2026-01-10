@@ -37,13 +37,13 @@ export default {
         verticalAlign:'top',
         display: 'inline-block',
         width: `calc(${splitRatio.value}%)`,
-        height: '100vh'
+        height: '94vh'
       },
       splitRightArea: {
         verticalAlign:'top',
         display: 'inline-block',
         width: `calc(${100 - splitRatio.value - 1}%)`,
-        height: '100vh',
+        height: '94vh',
         paddingLeft:'6px',
       }
     })
