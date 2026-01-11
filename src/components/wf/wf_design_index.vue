@@ -29,10 +29,9 @@
         <el-table-column prop="wf_version" label="工作流版本" sortable show-overflow-tooltip />
         <el-table-column prop="page_name" label="页面名称" sortable show-overflow-tooltip />
         <el-table-column prop="page_code" label="页面编码" sortable show-overflow-tooltip />
-        <el-table-column prop="remark" label="备注" sortable show-overflow-tooltip />
-
         <!--     ↑↑↑↑   业务字段  ↑↑↑↑   -->
         <el-table-column prop="status" label="状态" sortable show-overflow-tooltip :formatter="fFormatter" />
+        <el-table-column prop="fk_add_user_name" label="创建人" sortable show-overflow-tooltip />
         <TableHeader2 />
       </el-table>
     </div>
@@ -50,6 +49,7 @@
 </template>
 
 <script>
+import {useUserStore} from "@/store/system-setting/user";
 import commonFunc from '@/libs/common_func'
 import { useRouter } from 'vue-router'
 import { reactive, toRefs } from 'vue'
@@ -58,7 +58,7 @@ import DeleteDataDialog from '@/components/common/delete_data_dialog.vue'
 import Paging from '@/components/common/paging.vue'
 import TableHeader1 from '@/components/common/table_header1.vue'
 import TableHeader2 from '@/components/common/table_header2.vue'
-import { destroy, list } from '@/api/wf/design'
+import { destroy, list ,getOne} from '@/api/wf/design'
 import WfDesign from './wf_design.vue'
 
 
@@ -73,6 +73,8 @@ export default {
   },
   setup() {
     const router = useRouter()
+    let userStore = useUserStore()
+
     const stateData = reactive({
       bodyHeight: commonFunc.BodyHeight(),
       tableRef: {},
@@ -106,14 +108,25 @@ export default {
         drawerTitle: '',
         curdFormData: {
           action: '',
-          id: 0,
-          wf_no: '',
-          wf_name: '',
-          wf_version: '',
-          page_name: '',
-          page_code: '',
-          remark: '',
-          status: 1,
+          // 工作流基本信息
+          wfBaseInfoSet: {
+            id: 0,
+            wfNo: '',
+            wfName: '',
+            wfVersion: '',
+            pageName: '',
+            pageCode: '',
+            wfRemark: '',
+            status: 1,
+            fkAddUserId:userStore.getUserInfo.id,
+            fkAddUserName:userStore.getUserInfo.real_name,
+            wfCreatedTime: commonFunc.DatetimeFormat(),
+            wfUpdatedTime: commonFunc.DatetimeFormat(),
+          },
+          // 工作流节点信息
+          wfNodeSet:{},
+          // 工作流-流程图相关的节点和连线配置信息
+          wfGraph:{}
         },
       },
       // 删除数据时，传递给子组件的属性变量，数据格式如下：
@@ -163,17 +176,42 @@ export default {
         case 'wf_update':
           const selectedArray = stateData.tableRef.getSelectionRows()
           if (commonFunc.Curd.EditCheck(selectedArray.length === 1)) {
-            stateData.propWfDesign.curdFormData = Object.assign({}, selectedArray[0])
-            delete stateData.propWfDesign.curdFormData['created_at']  // 去除更新无关的字段
-            delete stateData.propWfDesign.curdFormData['updated_at']
+            // 根据id请求接口获取单条数据
+            getOne(selectedArray[0].id).then(res => {
+              let tmpItem=res.data.data.data
+              console.log("接口返回单条数据：",tmpItem)
+              stateData.propWfDesign.curdFormData.wfBaseInfoSet.id=tmpItem.id
+              stateData.propWfDesign.curdFormData.wfBaseInfoSet.wfNo=tmpItem.wf_no
+              stateData.propWfDesign.curdFormData.wfBaseInfoSet.wfName=tmpItem.wf_name
+              stateData.propWfDesign.curdFormData.wfBaseInfoSet.wfVersion=tmpItem.wf_version
+              stateData.propWfDesign.curdFormData.wfBaseInfoSet.pageName=tmpItem.page_name
+              stateData.propWfDesign.curdFormData.wfBaseInfoSet.pageCode=tmpItem.page_code
+              stateData.propWfDesign.curdFormData.wfBaseInfoSet.wfRemark=tmpItem.remark
+              stateData.propWfDesign.curdFormData.wfBaseInfoSet.status=tmpItem.status??0
+              stateData.propWfDesign.curdFormData.wfBaseInfoSet.fkAddUserId=tmpItem.fk_add_user_id
+              stateData.propWfDesign.curdFormData.wfBaseInfoSet.fkAddUserName=tmpItem.fk_add_user_name
+              stateData.propWfDesign.curdFormData.wfBaseInfoSet.wfCreatedTime=tmpItem.created_at
+              stateData.propWfDesign.curdFormData.wfBaseInfoSet.wfUpdatedTime=tmpItem.updated_at
+              stateData.propWfDesign.curdFormData.wfGraph=tmpItem.wf_graph
+              stateData.propWfDesign.curdFormData.wfNodeSet=tmpItem.wf_nodeset
+              console.log("赋值后：",stateData.propWfDesign)
+
+              stateData.propWfDesign.curdFormData.action = action
+              stateData.propWfDesign.drawerTitle = commonFunc.CurdActionName[action]
+              stateData.propWfDesign.isShow = true
+
+            }).catch(errResponse => {
+              // stateData.propWfDesign.curdFormData = Object.assign({}, selectedArray[0])
+            })
+
+            // delete stateData.propWfDesign.curdFormData['created_at']  // 去除更新无关的字段
+            // delete stateData.propWfDesign.curdFormData['updated_at']
           } else {
             return
           }
           break;
       }
-      stateData.propWfDesign.curdFormData.action = action
-      stateData.propWfDesign.drawerTitle = commonFunc.CurdActionName[action]
-      stateData.propWfDesign.isShow = true
+
     }
     const fCreateEditCallback = () => {
       fSearch()

@@ -107,7 +107,7 @@ export default {
   width: 6px;
   border-left: 1px solid #e1e1e1;
   border-right: 1px solid #e1e1e1;
-  height: calc(100vh - 140px);
+  height: calc(100vh - 120px);
   cursor: w-resize;
 }
 

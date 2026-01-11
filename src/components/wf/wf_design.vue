@@ -6,23 +6,23 @@
         <SeekbarForDrawer @fSeekBarCallback="fSeekBarCallback"/>
         <Split :splitRatio="70">
           <template #left>
-            <div ref="wf-container" id="wf-container" />
+            <div ref="wf-container" id="wf-container"/>
           </template>
           <template #right>
             <div>
               <el-tabs v-model="activeTabName" @tab-click="fTabClick">
                 <el-tab-pane label="基本信息" name="first">
                   <WfDesignBaseInfoSet :propWfBaseInfoSet="wfBaseInfoSet" @fWfDesignSaveCallback="fWfDesignSaveCallback"
-                                       @fFormPageChange="fFormPageChange" />
+                                       @fFormPageChange="fFormPageChange"/>
                 </el-tab-pane>
                 <el-tab-pane label="页面属性设置" name="second">
-                  <WfDesignFormPageSet :propWfNodeSet="wfNodeSet" />
+                  <WfDesignFormPageSet :propWfNodeSet="wfNodeSet"/>
                 </el-tab-pane>
                 <el-tab-pane label="参与人设置" name="third">
-                  <WfDesignJoinUsersSet :propWfNodeSet="wfNodeSet" />
+                  <WfDesignJoinUsersSet :propWfNodeSet="wfNodeSet"/>
                 </el-tab-pane>
                 <el-tab-pane label="事件设置" name="fourth">
-                  <WfDesignEventSet :propWfNodeSet="wfNodeSet" />
+                  <WfDesignEventSet :propWfNodeSet="wfNodeSet"/>
                 </el-tab-pane>
               </el-tabs>
             </div>
@@ -83,7 +83,7 @@ export default {
     propWfDesign: Object,
   },
   setup(props, context) {
-    const { propWfDesign} = toRefs(props)
+    const {propWfDesign} = toRefs(props)
 
     let wfContainer = useTemplateRef('wf-container')
     // 定义一个全局变量，接收工作流实例对象
@@ -95,12 +95,14 @@ export default {
       activeTabName: 'first',
       // 基本信息配置 -> 所有节点都通用的内容
       wfBaseInfoSet: {
-        wfNo: 'wf-2025-001',
-        wfName: 'wf-测试工作流',
+        id: 0,
+        wfNo: '', // wf-2025-001
+        wfName: '', //wf-测试工作流
         wfVersion: 'v1',
         wfCreatedTime: commonFunc.DatetimeFormat(),
         wfUpdatedTime: commonFunc.DatetimeFormat(),
-        wfRemark: '开发调试中...',
+        fkAddUserName: '',
+        wfRemark: '', //开发调试中...
         // page 为被引用的页面配置参数，方便为组件绑定特定参数
         pageName: '',
         pageCode: '',
@@ -446,6 +448,25 @@ export default {
       commonFunc.objInit(propWfDesign.value.curdFormData)
       done()
     }
+    const fJsonStringClean = (jsonString) => {
+      // 如果解析失败，进行清理处理
+      let cleanedString = jsonString;
+      // 1. 移除 \r\n 换行符
+      cleanedString = cleanedString.replace(/\\r\\n/g, '');
+      // 2. 移除 \n 换行符
+      cleanedString = cleanedString.replace(/\\n/g, '');
+      // 3. 移除 \r 回车符
+      cleanedString = cleanedString.replace(/\\r/g, '');
+      // 4. 移除 \t 制表符
+      cleanedString = cleanedString.replace(/\\t/g, '');
+      // 5. 移除多余的空格（保留必要的空格）
+      cleanedString = cleanedString.replace(/\\s+/g, ' ');
+      // "{  替换为  {
+      cleanedString = cleanedString.replace(/"\{/g, '{');
+      // }"  替换为  }
+      cleanedString = cleanedString.replace(/}"/g, '}');
+      return cleanedString
+    }
 
     let wfInitialized = false
 
@@ -595,16 +616,20 @@ export default {
       wf.register(CustomTimer)
       wf.register(CustomPolyline)
 
-      let wfGraphData = window.localStorage.getItem("wf-graph")
+      // 从本地缓存中恢复数据
+      // let wfGraphData = window.localStorage.getItem("wf-graph")
+
+      // 切换到位属性变量获取
+      let wfGraphData = fJsonStringClean(propWfDesign.value.curdFormData.wfGraph)
+      // console.log("还原wfGraphData:", wfGraphData)
       if (wfGraphData) {
         wf.render(JSON.parse(wfGraphData)) // 数据渲染
+        stateData.wfBaseInfoSet = propWfDesign.value.curdFormData.wfBaseInfoSet
+        // let wfNodeSetData = window.localStorage.getItem("wf-node-set")
 
-        let wfBaseInfoSet = window.localStorage.getItem("wf-baseinfo")
-        if (wfBaseInfoSet) {
-          stateData.wfBaseInfoSet = JSON.parse(wfBaseInfoSet);
-        }
-        let wfNodeSetData = window.localStorage.getItem("wf-node-set")
+        let wfNodeSetData =  fJsonStringClean(propWfDesign.value.curdFormData.wfNodeSet)
         const parsedData = JSON.parse(wfNodeSetData);
+        // console.log("还原wfNodeSetData:", wfNodeSetData)
         if (parsedData) {
           // 恢复Map数据
           stateData.wfNodeSet.nodeViewSet = new Map(parsedData.wfNodeSet.nodeViewSet);

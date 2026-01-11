@@ -44,6 +44,13 @@
       </el-row>
       <el-row justify="space-between">
         <el-col :span="22">
+          <el-form-item label="创建人" prop="fkAddUserName">
+            <el-input readonly type="text" v-model="propWfBaseInfoSet.fkAddUserName" />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row justify="space-between">
+        <el-col :span="22">
           <el-form-item label="创建时间" prop="wfCreatedTime">
             <el-input readonly type="text" v-model="propWfBaseInfoSet.wfCreatedTime" />
           </el-form-item>

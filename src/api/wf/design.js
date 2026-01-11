@@ -1,6 +1,10 @@
 import axios from '@/libs/api_request'
 
 // 查询
+export const getOne = (id) => {
+  return axios.get('wf_design/get_one', {id:id})
+}
+// 查询
 export const list = (params) => {
   return axios.get('wf_design/list', params)
 }
