@@ -171,9 +171,12 @@ export default {
 
     // 新增、修改相关
     const fCreateEdit = (action) => {
+      stateData.propWfDesign.curdFormData.action = action
+      stateData.propWfDesign.drawerTitle = commonFunc.CurdActionName[action]
       switch (action) {
         case 'wf_insert':
           delete stateData.propWfDesign.curdFormData['id']  // 去除新增无关的字段 id
+          stateData.propWfDesign.isShow = true
           break;
         case 'wf_update':
           const selectedArray = stateData.tableRef.getSelectionRows()
@@ -195,11 +198,7 @@ export default {
               stateData.propWfDesign.curdFormData.wfBaseInfoSet.wfUpdatedTime = tmpItem.updated_at
               stateData.propWfDesign.curdFormData.wfGraph = tmpItem.wf_graph
               stateData.propWfDesign.curdFormData.wfNodeSet = tmpItem.wf_nodeset
-
-              stateData.propWfDesign.curdFormData.action = action
-              stateData.propWfDesign.drawerTitle = commonFunc.CurdActionName[action]
               stateData.propWfDesign.isShow = true
-
             }).catch(errResponse => {
               console.log("getOne 函数获取单条数据失败：", errResponse)
             })

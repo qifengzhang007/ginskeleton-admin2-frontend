@@ -61,6 +61,8 @@ import WfDesignBaseInfoSet from './wf_design_base_info_set.vue'
 import WfDesignFormPageSet from './wf_design_form_page_set.vue'
 import WfDesignJoinUsersSet from './wf_design_join_users_set.vue'
 import WfDesignEventSet from './wf_design_event_set.vue'
+// 导入工作流相关后端接口
+import { create, edit } from '@/api/wf/design'
 
 // 导入需要被审批的
 
@@ -101,6 +103,7 @@ export default {
         wfVersion: 'v1',
         wfCreatedTime: commonFunc.DatetimeFormat(),
         wfUpdatedTime: commonFunc.DatetimeFormat(),
+        fkAddUserId: 0,
         fkAddUserName: '',
         wfRemark: '', //开发调试中...
         // page 为被引用的页面配置参数，方便为组件绑定特定参数
@@ -417,9 +420,11 @@ export default {
         let tmpFLogicFlowData = parseLogicFlowData(wfRef.getGraphData())
         console.log("更加完善的logicFlow数据：", tmpFLogicFlowData)
         // 保存工作流-图形设计信息
-        window.localStorage.setItem("wf-graph", JSON.stringify(tmpFLogicFlowData));
+        const wfGraphDataForSave = JSON.stringify(tmpFLogicFlowData)
+        // window.localStorage.setItem("wf-graph", wfGraphDataForSave);
         // 保存工作流-基本信息
-        window.localStorage.setItem("wf-baseinfo", JSON.stringify(stateData.wfBaseInfoSet));
+        const wfBaseInfoForSave = JSON.stringify(stateData.wfBaseInfoSet)
+        // window.localStorage.setItem("wf-baseinfo", wfBaseInfoForSave);
         // 保存工作流-节点设计信息
         let tmpWfNodeSet = {
           wfNodeSet: {
@@ -431,10 +436,34 @@ export default {
           }
         };
         // 保存到localStorage
-        window.localStorage.setItem("wf-node-set", JSON.stringify(tmpWfNodeSet));
-        commonFunc.Curd.SuccessTips("工作流数据成功")
+        const wfNodeSetForSave = JSON.stringify(tmpWfNodeSet)
+        // window.localStorage.setItem("wf-node-set", wfNodeSetForSave);
+
+        const sendWfDesignData = {
+          id: stateData.wfBaseInfoSet.id,
+          wf_no: stateData.wfBaseInfoSet.wfNo,
+          wf_name: stateData.wfBaseInfoSet.wfName,
+          wf_version: stateData.wfBaseInfoSet.wfVersion,
+          page_name: stateData.wfBaseInfoSet.pageName,
+          page_code: stateData.wfBaseInfoSet.pageCode,
+          remark: stateData.wfBaseInfoSet.wfRemark,
+          fk_add_user_id: stateData.wfBaseInfoSet.fkAddUserId,
+          wf_graph: wfGraphDataForSave,
+          wf_nodeset: wfNodeSetForSave,
+        }
+
+        // 调用编辑接口 - 提交至后台的数据：
+        edit(sendWfDesignData).then(res => {
+          console.log("编辑工作流-接口返回数据：", res.data)
+          if (res.data.code === 200) {
+            commonFunc.Curd.SuccessTips("工作流模板 - 保存成功")
+          }
+        }).catch(errResp => {
+          commonFunc.Curd.ErrorTips(errResp)
+        })
+
       } else {
-        console.log("wfRef 为空,请检查全局变量是否被正确赋值")
+        console.error("wfRef 为空,请检查全局变量是否被正确赋值")
       }
     }
 
@@ -445,10 +474,12 @@ export default {
     // 抽屉界面相关的操作
     const fClose = (done) => {
       // 关闭按钮销毁变量
-      commonFunc.objInit(propWfDesign.value.curdFormData)
+      commonFunc.objInit(propWfDesign.value)
       done()
     }
     const fJsonStringClean = (jsonString) => {
+      if (jsonString === '') return ''
+
       // 如果解析失败，进行清理处理
       let cleanedString = jsonString;
       // 1. 移除 \r\n 换行符
@@ -620,7 +651,10 @@ export default {
       // let wfGraphData = window.localStorage.getItem("wf-graph")
 
       // 切换到位属性变量获取
-      let wfGraphData = fJsonStringClean(propWfDesign.value.curdFormData.wfGraph)
+      let wfGraphData = ''
+      if (propWfDesign.value.curdFormData.action === 'wf_update') {
+        wfGraphData = fJsonStringClean(propWfDesign.value.curdFormData.wfGraph)
+      }
       // console.log("还原wfGraphData:", wfGraphData)
       if (wfGraphData) {
         wf.render(JSON.parse(wfGraphData)) // 数据渲染
@@ -655,6 +689,7 @@ export default {
     watch(() => propWfDesign.value.isShow, (newVal) => {
       if (newVal) {
         nextTick(() => {
+          wfInitialized = false // 重置初始化状态，确保每次打开抽屉都会重新初始化
           initLogicFlow()
         })
       }
