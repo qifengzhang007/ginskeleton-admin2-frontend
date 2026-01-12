@@ -38,9 +38,10 @@ import Split from '@/components/common/split.vue'
 import commonFunc from '@/libs/common_func'
 import { reactive, toRefs, onMounted, useTemplateRef, watch, nextTick } from 'vue'
 import SeekbarForDrawer from '@/components/common/seekbar_for_drawer.vue'
+import { useUserStore } from "@/store/system-setting/user";
 // 修改导入方式，使用命名导入
 import LogicFlow from "@logicflow/core";
-import { Control, Menu, DndPanel, ProximityConnect } from '@logicflow/extension'
+import { Control, Menu, DndPanel } from '@logicflow/extension'
 import CustomStart from './custom_start.js'
 import CustomStop from './custom_stop.js'
 import CustomApprove from './custom_approve.js'
@@ -86,6 +87,7 @@ export default {
   },
   setup(props, context) {
     const { propWfDesign } = toRefs(props)
+    let userStore = useUserStore()
 
     let wfContainer = useTemplateRef('wf-container')
     // 定义一个全局变量，接收工作流实例对象
@@ -103,8 +105,9 @@ export default {
         wfVersion: 'v1',
         wfCreatedTime: commonFunc.DatetimeFormat(),
         wfUpdatedTime: commonFunc.DatetimeFormat(),
-        fkAddUserId: 0,
-        fkAddUserName: '',
+        fkAddUserId: userStore.getUserInfo.id,
+        fkAddUserName: userStore.getUserInfo.real_name,
+        status: 1,
         wfRemark: '', //开发调试中...
         // page 为被引用的页面配置参数，方便为组件绑定特定参数
         pageName: '',
@@ -446,6 +449,7 @@ export default {
           wf_version: stateData.wfBaseInfoSet.wfVersion,
           page_name: stateData.wfBaseInfoSet.pageName,
           page_code: stateData.wfBaseInfoSet.pageCode,
+          status: stateData.wfBaseInfoSet.status,
           remark: stateData.wfBaseInfoSet.wfRemark,
           fk_add_user_id: stateData.wfBaseInfoSet.fkAddUserId,
           wf_graph: wfGraphDataForSave,
@@ -453,14 +457,27 @@ export default {
         }
 
         // 调用编辑接口 - 提交至后台的数据：
-        edit(sendWfDesignData).then(res => {
-          console.log("编辑工作流-接口返回数据：", res.data)
-          if (res.data.code === 200) {
-            commonFunc.Curd.SuccessTips("工作流模板 - 保存成功")
-          }
-        }).catch(errResp => {
-          commonFunc.Curd.ErrorTips(errResp)
-        })
+        console.log("保存时参数观察：", propWfDesign.value.curdFormData.action)
+        if (propWfDesign.value.curdFormData.action === 'wf_update') {
+          edit(sendWfDesignData).then(res => {
+            // console.log("编辑工作流-接口返回数据：", res.data)
+            if (res.data.code === 200) {
+              commonFunc.Curd.SuccessTips("修改 - 工作流模板 - 保存成功")
+            }
+          }).catch(errResp => {
+            commonFunc.Curd.ErrorTips(errResp)
+          })
+        } else if (propWfDesign.value.curdFormData.action === 'wf_insert') {
+          create(sendWfDesignData).then(res => {
+            // console.log("编辑工作流-接口返回数据：", res.data)
+            if (res.data.code === 200) {
+              commonFunc.Curd.SuccessTips("新增 - 工作流模板 - 保存成功")
+            }
+          }).catch(errResp => {
+            commonFunc.Curd.ErrorTips(errResp)
+          })
+        }
+
 
       } else {
         console.error("wfRef 为空,请检查全局变量是否被正确赋值")
@@ -474,6 +491,11 @@ export default {
     // 抽屉界面相关的操作
     const fClose = (done) => {
       // 关闭按钮销毁变量
+      stateData.wfNodeSet.nodeType = ''
+      stateData.wfNodeSet.curSelectedNodeId = ''
+      stateData.wfNodeSet.excludeUsers = []
+      stateData.wfNodeSet.curNodeViewSet = {}
+      stateData.wfNodeSet.curNodeViewSetArray = []
       commonFunc.objInit(propWfDesign.value)
       done()
     }

@@ -90,6 +90,7 @@ export default {
   setup(props, context) {
     const { propWfBaseInfoSet } = toRefs(props)
     const stateData = reactive({
+      wfBaseInfoRef: {},
       // 定义的所有页面组件信息
       definedPages: WfApproveDataState.defineApproveFormPages,
 
@@ -117,7 +118,14 @@ export default {
     }
 
     const fSaveWf = () => {
-      context.emit('fWfDesignSaveCallback')
+      //添加表单参数验证
+      stateData.wfBaseInfoRef.validate((valid) => {
+        if (valid) {
+          context.emit('fWfDesignSaveCallback')
+        } else {
+          console.log('校验失败')
+        }
+      })
     }
 
     return {
