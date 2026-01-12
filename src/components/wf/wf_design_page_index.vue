@@ -172,6 +172,7 @@ export default {
     // 新增、修改相关
     const fCreateEdit = (action) => {
       stateData.propWfDesign.curdFormData.action = action
+      console.log(stateData.propWfDesign.curdFormData)
       stateData.propWfDesign.drawerTitle = commonFunc.CurdActionName[action]
       switch (action) {
         case 'wf_insert':

@@ -100,6 +100,7 @@ export default {
       activeTabName: 'first',
       // 基本信息配置 -> 所有节点都通用的内容
       wfBaseInfoSet: {
+        actionTitle: (propWfDesign.value.curdFormData.action === 'wf_insert') ? '新增' : '保存',
         id: 0,
         wfNo: propWfDesign.value.curdFormData.wfBaseInfoSet.wfNo,
         wfName: propWfDesign.value.curdFormData.wfBaseInfoSet.wfName,
@@ -704,11 +705,19 @@ export default {
 
     watch(() => propWfDesign.value.isShow, (newVal) => {
       if (newVal) {
+        //【bug】 调试中 stateData.wfBaseInfoSet.actionTitle = propWfDesign.value.curdFormData.action === 'wf_insert' ? '新增' : '保存'
         nextTick(() => {
           wfInitialized = false // 重置初始化状态，确保每次打开抽屉都会重新初始化
           initLogicFlow()
         })
       }
+    })
+
+    // 监听 action 变化，确保按钮文字及时更新
+    // 【bug】 调试中
+    watch(() => propWfDesign.value.curdFormData.action, (newAction) => {
+
+      stateData.wfBaseInfoSet.actionTitle = newAction === 'wf_insert' ? '新增' : '保存'
     })
 
     return {
