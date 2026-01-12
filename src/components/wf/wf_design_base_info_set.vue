@@ -74,7 +74,7 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, defineAsyncComponent } from 'vue'
+import { reactive, toRefs, watch } from 'vue'
 import WfApproveDataState from './wf_busyness_data.js'
 
 export default {
@@ -111,11 +111,17 @@ export default {
     })
 
     const fSelectFormPage = (pageCode) => {
-      console.log('pageCode:' + pageCode)
       propWfBaseInfoSet.value.pageCode = pageCode
       propWfBaseInfoSet.value.pageLoad = ((WfApproveDataState.defineApproveFormPages.find(item => item.code === pageCode)))?.loadPage
       context.emit('fFormPageChange', pageCode)
     }
+
+    watch(propWfBaseInfoSet, (newVal) => {
+      console.log("监听：",newVal)
+      if (newVal.actionTitle) {
+        stateData.wfBaseInfoRef.actionTitle = newVal.actionTitle
+      }
+    },{deep:true,immediate:true})
 
     const fSaveWf = () => {
       //添加表单参数验证
