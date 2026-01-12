@@ -1,28 +1,28 @@
 <template>
   <div>
     <el-drawer v-model="propWfDesign.isShow" :before-close="fClose" :close-on-click-modal="false" direction="rtl"
-               :title="propWfDesign.drawerTitle" :size="drawerSize">
+      :title="propWfDesign.drawerTitle" :size="drawerSize">
       <template #default>
-        <SeekbarForDrawer @fSeekBarCallback="fSeekBarCallback"/>
+        <SeekbarForDrawer @fSeekBarCallback="fSeekBarCallback" />
         <Split :splitRatio="70">
           <template #left>
-            <div ref="wf-container" id="wf-container"/>
+            <div ref="wf-container" id="wf-container" />
           </template>
           <template #right>
             <div>
               <el-tabs v-model="activeTabName" @tab-click="fTabClick">
                 <el-tab-pane label="基本信息" name="first">
                   <WfDesignBaseInfoSet :propWfBaseInfoSet="wfBaseInfoSet" @fWfDesignSaveCallback="fWfDesignSaveCallback"
-                                       @fFormPageChange="fFormPageChange"/>
+                    @fFormPageChange="fFormPageChange" />
                 </el-tab-pane>
                 <el-tab-pane label="页面属性设置" name="second">
-                  <WfDesignFormPageSet :propWfNodeSet="wfNodeSet"/>
+                  <WfDesignFormPageSet :propWfNodeSet="wfNodeSet" />
                 </el-tab-pane>
                 <el-tab-pane label="参与人设置" name="third">
-                  <WfDesignJoinUsersSet :propWfNodeSet="wfNodeSet"/>
+                  <WfDesignJoinUsersSet :propWfNodeSet="wfNodeSet" />
                 </el-tab-pane>
                 <el-tab-pane label="事件设置" name="fourth">
-                  <WfDesignEventSet :propWfNodeSet="wfNodeSet"/>
+                  <WfDesignEventSet :propWfNodeSet="wfNodeSet" />
                 </el-tab-pane>
               </el-tabs>
             </div>
@@ -36,11 +36,11 @@
 <script>
 import Split from '@/components/common/split.vue'
 import commonFunc from '@/libs/common_func'
-import {reactive, toRefs, onMounted, useTemplateRef, watch, nextTick} from 'vue'
+import { reactive, toRefs, onMounted, useTemplateRef, watch, nextTick } from 'vue'
 import SeekbarForDrawer from '@/components/common/seekbar_for_drawer.vue'
 // 修改导入方式，使用命名导入
 import LogicFlow from "@logicflow/core";
-import {Control, Menu, DndPanel, ProximityConnect} from '@logicflow/extension'
+import { Control, Menu, DndPanel, ProximityConnect } from '@logicflow/extension'
 import CustomStart from './custom_start.js'
 import CustomStop from './custom_stop.js'
 import CustomApprove from './custom_approve.js'
@@ -68,7 +68,7 @@ import WfDesignEventSet from './wf_design_event_set.vue'
 import WfApproveDataState from './wf_busyness_data.js'
 
 export default {
-  name: "WfDesign",
+  name: "WfDesignPageCreatedEdit",
   components: {
     Split,
     WfDesignBaseInfoSet,
@@ -83,7 +83,7 @@ export default {
     propWfDesign: Object,
   },
   setup(props, context) {
-    const {propWfDesign} = toRefs(props)
+    const { propWfDesign } = toRefs(props)
 
     let wfContainer = useTemplateRef('wf-container')
     // 定义一个全局变量，接收工作流实例对象
@@ -195,7 +195,7 @@ export default {
           // 如果当前配置中存在该字段
           if (currentField) {
             // 创建字段副本
-            syncedNodeViewSet[fieldKey] = {...currentField};
+            syncedNodeViewSet[fieldKey] = { ...currentField };
 
             // 如果字段有children属性，需要同步children
             if (originField.children && Array.isArray(originField.children)) {
@@ -226,7 +226,7 @@ export default {
             }
           } else {
             // 如果当前配置中不存在该字段，使用原始配置
-            syncedNodeViewSet[fieldKey] = {...originField};
+            syncedNodeViewSet[fieldKey] = { ...originField };
           }
         }
       }
@@ -248,8 +248,8 @@ export default {
           } else {
             // 同步配置：删除不存在的字段，保留存在的字段
             stateData.wfNodeSet.curNodeViewSet = fSyncNodeViewSet(
-                stateData.wfNodeSet.curNodeViewSet,
-                originFormFieldsConfigForWF
+              stateData.wfNodeSet.curNodeViewSet,
+              originFormFieldsConfigForWF
             )
           }
 
@@ -360,7 +360,7 @@ export default {
      * @returns {Object} 处理后的图形数据
      */
     const parseLogicFlowData = (graphData) => {
-      const {nodes = [], edges = []} = graphData;
+      const { nodes = [], edges = [] } = graphData;
 
       // 创建节点映射，方便快速查找
       const nodeMap = new Map();
@@ -381,7 +381,7 @@ export default {
 
       // 遍历所有边，填充连接信息
       edges.forEach(edge => {
-        const {id: edgeId, sourceNodeId, targetNodeId, type} = edge;
+        const { id: edgeId, sourceNodeId, targetNodeId, type } = edge;
 
         const sourceNode = nodeMap.get(sourceNodeId);
         const targetNode = nodeMap.get(targetNodeId);
@@ -627,7 +627,7 @@ export default {
         stateData.wfBaseInfoSet = propWfDesign.value.curdFormData.wfBaseInfoSet
         // let wfNodeSetData = window.localStorage.getItem("wf-node-set")
 
-        let wfNodeSetData =  fJsonStringClean(propWfDesign.value.curdFormData.wfNodeSet)
+        let wfNodeSetData = fJsonStringClean(propWfDesign.value.curdFormData.wfNodeSet)
         const parsedData = JSON.parse(wfNodeSetData);
         // console.log("还原wfNodeSetData:", wfNodeSetData)
         if (parsedData) {

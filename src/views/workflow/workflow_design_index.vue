@@ -1,11 +1,9 @@
 <template>
-  <WfDesignIndex/>
+  <WfDesignPageIndex />
 </template>
 
 <script setup>
-import WfDesignIndex from '_c/wf/wf_design_index.vue'
+import WfDesignPageIndex from '_c/wf/wf_design_page_index.vue'
 </script>
 
-<style scoped>
-
-</style>
+<style scoped></style>
