@@ -43,7 +43,7 @@
     </div>
 
     <!--    新增、修改组件： 需要两个必传参数：1.属性变量、2.新增或者修改后的回调函数 -->
-    <WfDesignPageCreatedEdit :propWfDesign="propWfDesign" />
+    <WfDesignPageCreatedEdit :propWfDesign="propWfDesign" @fSearchCallBack="fSearchCallBack" />
     <!--    删除组件 : 需要两个必传参数：1.属性变量、2.删除后的回调函数  -->
     <DeleteDataDialog :propDelete="curdDelete" @fDeleteCallback="fDeleteCallback" />
 
@@ -120,10 +120,10 @@ export default {
             pageCode: '',
             wfRemark: '',
             status: 1,
-            fkAddUserId: userStore.getUserInfo.id,
-            fkAddUserName: userStore.getUserInfo.real_name,
-            wfCreatedTime: commonFunc.DatetimeFormat(),
-            wfUpdatedTime: commonFunc.DatetimeFormat(),
+            fkAddUserId: 0,
+            fkAddUserName: '',
+            wfCreatedTime: '',
+            wfUpdatedTime: '',
           },
           // 工作流节点信息
           wfNodeSet: {},
@@ -175,6 +175,12 @@ export default {
       stateData.propWfDesign.drawerTitle = commonFunc.CurdActionName[action]
       switch (action) {
         case 'wf_insert':
+          stateData.propWfDesign.curdFormData.wfBaseInfoSet.status = 1
+          stateData.propWfDesign.curdFormData.wfBaseInfoSet.wfVersion = 'v1'
+          stateData.propWfDesign.curdFormData.wfBaseInfoSet.fkAddUserId = userStore.getUserInfo.id
+          stateData.propWfDesign.curdFormData.wfBaseInfoSet.fkAddUserName = userStore.getUserInfo.real_name
+          stateData.propWfDesign.curdFormData.wfBaseInfoSet.wfCreatedTime = commonFunc.DatetimeFormat()
+          stateData.propWfDesign.curdFormData.wfBaseInfoSet.wfUpdatedTime = commonFunc.DatetimeFormat()
           delete stateData.propWfDesign.curdFormData['id']  // 去除新增无关的字段 id
           stateData.propWfDesign.isShow = true
           break;
@@ -248,6 +254,11 @@ export default {
       stateData.tableRef.toggleRowSelection(row, undefined)
     }
 
+    //自组件查询回调
+    const fSearchCallBack = () => {
+      fSearch()
+    }
+
     // 导出变量、函数
     return {
       ...toRefs(stateData),
@@ -260,6 +271,7 @@ export default {
       fDeleteCallback,
       fFormatter,
       fTableRowClick,
+      fSearchCallBack
     }
   }
 }

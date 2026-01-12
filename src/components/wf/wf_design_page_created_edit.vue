@@ -85,6 +85,7 @@ export default {
     // propFormPage: Object,
     propWfDesign: Object,
   },
+  emits: ['fSearchCallBack'],
   setup(props, context) {
     const { propWfDesign } = toRefs(props)
     let userStore = useUserStore()
@@ -100,18 +101,18 @@ export default {
       // 基本信息配置 -> 所有节点都通用的内容
       wfBaseInfoSet: {
         id: 0,
-        wfNo: '', // wf-2025-001
-        wfName: '', //wf-测试工作流
-        wfVersion: 'v1',
-        wfCreatedTime: commonFunc.DatetimeFormat(),
-        wfUpdatedTime: commonFunc.DatetimeFormat(),
-        fkAddUserId: userStore.getUserInfo.id,
-        fkAddUserName: userStore.getUserInfo.real_name,
-        status: 1,
-        wfRemark: '', //开发调试中...
+        wfNo: propWfDesign.value.curdFormData.wfBaseInfoSet.wfNo,
+        wfName: propWfDesign.value.curdFormData.wfBaseInfoSet.wfName,
+        wfVersion: propWfDesign.value.curdFormData.wfBaseInfoSet.wfVersion,
+        wfCreatedTime: propWfDesign.value.curdFormData.wfBaseInfoSet.wfCreatedTime,
+        wfUpdatedTime: propWfDesign.value.curdFormData.wfBaseInfoSet.wfUpdatedTime,
+        fkAddUserId: propWfDesign.value.curdFormData.wfBaseInfoSet.fkAddUserId,
+        fkAddUserName: propWfDesign.value.curdFormData.wfBaseInfoSet.fkAddUserName,
+        status: propWfDesign.value.curdFormData.wfBaseInfoSet.status,
+        wfRemark: propWfDesign.value.curdFormData.wfBaseInfoSet.wfRemark, //开发调试中...
         // page 为被引用的页面配置参数，方便为组件绑定特定参数
-        pageName: '',
-        pageCode: '',
+        pageName: propWfDesign.value.curdFormData.wfBaseInfoSet.pageName,
+        pageCode: propWfDesign.value.curdFormData.wfBaseInfoSet.pageCode,
         pageLoad: {},
         // propCreateEdit: {},  // 每个表单界面展示的表单对象
       },
@@ -457,11 +458,12 @@ export default {
         }
 
         // 调用编辑接口 - 提交至后台的数据：
-        console.log("保存时参数观察：", propWfDesign.value.curdFormData.action)
+
         if (propWfDesign.value.curdFormData.action === 'wf_update') {
           edit(sendWfDesignData).then(res => {
             // console.log("编辑工作流-接口返回数据：", res.data)
             if (res.data.code === 200) {
+              context.emit('fSearchCallBack')
               commonFunc.Curd.SuccessTips("修改 - 工作流模板 - 保存成功")
             }
           }).catch(errResp => {
@@ -471,6 +473,7 @@ export default {
           create(sendWfDesignData).then(res => {
             // console.log("编辑工作流-接口返回数据：", res.data)
             if (res.data.code === 200) {
+              context.emit('fSearchCallBack')
               commonFunc.Curd.SuccessTips("新增 - 工作流模板 - 保存成功")
             }
           }).catch(errResp => {
@@ -501,24 +504,15 @@ export default {
     }
     const fJsonStringClean = (jsonString) => {
       if (jsonString === '') return ''
-
-      // 如果解析失败，进行清理处理
-      let cleanedString = jsonString;
-      // 1. 移除 \r\n 换行符
-      cleanedString = cleanedString.replace(/\\r\\n/g, '');
-      // 2. 移除 \n 换行符
-      cleanedString = cleanedString.replace(/\\n/g, '');
-      // 3. 移除 \r 回车符
-      cleanedString = cleanedString.replace(/\\r/g, '');
       // 4. 移除 \t 制表符
-      cleanedString = cleanedString.replace(/\\t/g, '');
+      jsonString = jsonString.replace(/\\t/g, ' ');
       // 5. 移除多余的空格（保留必要的空格）
-      cleanedString = cleanedString.replace(/\\s+/g, ' ');
+      jsonString = jsonString.replace(/\\s+/g, ' ');
       // "{  替换为  {
-      cleanedString = cleanedString.replace(/"\{/g, '{');
+      jsonString = jsonString.replace(/"\{/g, '{');
       // }"  替换为  }
-      cleanedString = cleanedString.replace(/}"/g, '}');
-      return cleanedString
+      jsonString = jsonString.replace(/}"/g, '}');
+      return jsonString
     }
 
     let wfInitialized = false
