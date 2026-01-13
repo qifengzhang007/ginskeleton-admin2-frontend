@@ -108,6 +108,10 @@ export default {
         isShowForWf: false,  // 表单审批时控制相关的工作流界面是否显示
         drawerTitle: '',
         curdFormData: {
+          // 工作流需要的字段
+          approve_no: '',
+          form_page_code: 'buttonCreateEdit', // 需要和工作流载入的组件code保持一致
+          // 表单基本字段
           action: '',
           id: 0,
           cn_name: '',
@@ -186,7 +190,7 @@ export default {
     const fStartApprove = () => {
       const selectedArray = stateData.tableRef.getSelectionRows()
       if (commonFunc.Curd.EditCheck(selectedArray.length === 1)) {
-        stateData.curdCreateEdit.curdFormData = Object.assign({}, selectedArray[0])
+        stateData.curdCreateEdit.curdFormData = Object.assign({}, stateData.curdCreateEdit.curdFormData, selectedArray[0])
         delete stateData.curdCreateEdit.curdFormData['created_at']  // 去除更新无关的字段
         delete stateData.curdCreateEdit.curdFormData['updated_at']
       } else {

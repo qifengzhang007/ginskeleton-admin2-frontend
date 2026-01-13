@@ -40,7 +40,7 @@ export default {
   },
   props: {
     // 流程设计器绑定的表单对象，被每个页面引用以后，相关值是动态的
-    propFormPage: Object,
+    propFormPage: Object
   },
   setup(props, context) {
     const { propFormPage } = toRefs(props)
@@ -141,8 +141,8 @@ export default {
     }
 
     // 在tab切换时，渲染工作流图
-    const fRenderWfGraph = () => {
-      WfDriverBusinessGraph.renderWfGraph();
+    const fRenderWfGraph = (wfRenderData) => {
+      WfDriverBusinessGraph.renderWfGraph(wfRenderData);
     }
 
     // 流程动作处理

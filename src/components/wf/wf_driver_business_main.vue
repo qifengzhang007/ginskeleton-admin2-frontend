@@ -59,7 +59,7 @@ import WfDriverBusinessGraph from './wf_driver_business_graph.vue'
 import WfLoopSelectNode from './wf_loop_select_node.vue'
 import GroupPanel from '@/components/common/group_panel.vue'
 import CreateEditForm from '@/components/system-setting/button/create_edit_form.vue'
-
+import { getCurStepInfo } from '@/api/wf/approve_action'
 
 export default {
   name: "WfDriverBusinessMain",
@@ -75,12 +75,12 @@ export default {
   },
   setup(props, context) {
     const { propFormPage } = toRefs(props)
-    // propFormPage.value.isShow = propFormPage.value.isShowForWf
 
     const createEditFormRef = ref(null)
     const wfDriverBusinessGraphRef = ref(null)
 
     const stateData = reactive({
+      wfRenderNeedData: {},
       tabsActiveName: 'formPage',
       wfApproveIdeas: '',
       propSelect: {
@@ -106,13 +106,47 @@ export default {
       if (newVal) {
         // 等待 DOM 更新后渲染流程图
         await nextTick()
-        if (wfDriverBusinessGraphRef.value && wfDriverBusinessGraphRef.value.fRenderWfGraph) {
-          wfDriverBusinessGraphRef.value.fRenderWfGraph()
-          // 标记流程图已渲染
-          stateData.isGraphRendered = true
-          // 每一次渲染流程图后，都需要控制节点元素的动态显示、编辑性
-          fControlNodeEleDynamicShow()
+        console.log("工作流界面展示，渲染流程图")
+        console.log("表单组件获取流程需要的基本信息(curdFormData)：", propFormPage.value)
+        let wfParams = {
+          approve_no: propFormPage.value.curdFormData.approve_no,
+          form_page_code: propFormPage.value.curdFormData.form_page_code,
         }
+        getCurStepInfo(wfParams).then(res => {
+          console.log("获取当前审批节点信息：", res.data.data)
+          let ItemData = res.data.data.data
+          // 组装流程审批需要的数据
+          // 1.      //  wf-baseinfo、wf-graph 、wf-node-set
+          // 渲染工作流需要的数据
+          stateData.wfRenderNeedData = {
+            wfBaseInfoSet: {
+              wf_no: ItemData.wf_no,
+              wf_name: ItemData.wf_name,
+              wf_approve_no: ItemData.wf_approve_no,
+              fk_add_user_id: ItemData.fk_add_user_id,
+              fk_add_user_name: ItemData.fk_add_user_name,
+              page_code: ItemData.page_code,
+              page_name: ItemData.page_name,
+              status: ItemData.status,
+              remark: ItemData.remark,
+              created_at: ItemData.created_at,
+              updated_at: ItemData.updated_at,
+            },
+            wfGraphData: ItemData.wf_graph,
+            wfNodeSetData: ItemData.wf_nodeset,
+          }
+          if (wfDriverBusinessGraphRef.value && wfDriverBusinessGraphRef.value.fRenderWfGraph) {
+            wfDriverBusinessGraphRef.value.fRenderWfGraph(stateData.wfRenderNeedData)
+            // 标记流程图已渲染
+            stateData.isGraphRendered = true
+            // 每一次渲染流程图后，都需要控制节点元素的动态显示、编辑性
+            fControlNodeEleDynamicShow()
+          }
+
+        }).catch(errResp => {
+          console.log("获取当前审批节点信息失败：", errResp)
+        })
+
       } else {
         stateData.isGraphRendered = false
       }

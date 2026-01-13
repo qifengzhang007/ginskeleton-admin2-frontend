@@ -424,17 +424,34 @@ export default class WfBusinesRenderOperate {
             })
         }
     }
+    // 文本json字符串清理
+    jsonStringClean(jsonString) {
+        if (jsonString === '') return ''
+        // 4. 移除 \t 制表符
+        jsonString = jsonString.replace(/\\t/g, ' ');
+        // 5. 移除多余的空格（保留必要的空格）
+        jsonString = jsonString.replace(/\\s+/g, ' ');
+        // "{  替换为  {
+        jsonString = jsonString.replace(/"\{/g, '{');
+        // }"  替换为  }
+        jsonString = jsonString.replace(/}"/g, '}');
+        return jsonString
+    }
 
-    renderWfGraph() {
-        let wfGraphData = window.localStorage.getItem("wf-graph")
+    renderWfGraph(wfRenderNeedData) {
+        // let wfGraphData = window.localStorage.getItem("wf-graph")
+        let wfGraphData = this.jsonStringClean(wfRenderNeedData.wfGraphData)
         if (wfGraphData) {
             let parseWfGraphData = JSON.parse(wfGraphData)
             this.wfRef.render(parseWfGraphData)
-            let wfBaseInfoSet = window.localStorage.getItem("wf-baseinfo")
+            // let wfBaseInfoSet = window.localStorage.getItem("wf-baseinfo")
+            let wfBaseInfoSet = wfRenderNeedData.wfBaseInfoSet
             if (wfBaseInfoSet) {
-                this.stateData.wfBaseInfoSet = JSON.parse(wfBaseInfoSet)
+                // this.stateData.wfBaseInfoSet = JSON.parse(wfBaseInfoSet)
+                this.stateData.wfBaseInfoSet = wfBaseInfoSet
             }
-            let wfNodeSetData = window.localStorage.getItem("wf-node-set")
+            // let wfNodeSetData = window.localStorage.getItem("wf-node-set")
+            let wfNodeSetData = this.jsonStringClean(wfRenderNeedData.wfNodeSetData)
             const parsedData = JSON.parse(wfNodeSetData)
             if (parsedData) {
                 this.stateData.wfNodeSet.nodeViewSet = new Map(parsedData.wfNodeSet.nodeViewSet)
