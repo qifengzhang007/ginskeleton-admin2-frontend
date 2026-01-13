@@ -66,7 +66,8 @@
       <el-row justify="space-between">
         <el-col :span="22">
           <el-form-item>
-            <el-button type="primary" @click="fSaveWf">{{ propWfBaseInfoSet.actionTitle }}</el-button>
+            <el-button type="primary" @click="fSaveWf">{{ propWfBaseInfoSet.action === 'wf_update' ? '保存流程' : '新建流程'
+            }}</el-button>
           </el-form-item>
         </el-col>
       </el-row>
@@ -115,13 +116,6 @@ export default {
       propWfBaseInfoSet.value.pageLoad = ((WfApproveDataState.defineApproveFormPages.find(item => item.code === pageCode)))?.loadPage
       context.emit('fFormPageChange', pageCode)
     }
-
-    watch(propWfBaseInfoSet, (newVal) => {
-      console.log("监听：",newVal)
-      if (newVal.actionTitle) {
-        stateData.wfBaseInfoRef.actionTitle = newVal.actionTitle
-      }
-    },{deep:true,immediate:true})
 
     const fSaveWf = () => {
       //添加表单参数验证

@@ -100,7 +100,7 @@ export default {
       activeTabName: 'first',
       // 基本信息配置 -> 所有节点都通用的内容
       wfBaseInfoSet: {
-        actionTitle: (propWfDesign.value.curdFormData.action  === 'wf_update' )? '保存' : '新增',
+        actionTitle: (propWfDesign.value.curdFormData.action === 'wf_update') ? '保存' : '新增',
         id: 0,
         wfNo: propWfDesign.value.curdFormData.wfBaseInfoSet.wfNo,
         wfName: propWfDesign.value.curdFormData.wfBaseInfoSet.wfName,
