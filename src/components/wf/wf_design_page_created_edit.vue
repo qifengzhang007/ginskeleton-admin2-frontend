@@ -133,8 +133,10 @@ export default {
           setUserList: [],
           //指定岗位(角色)
           setPostList: [],
-          //通过sql表达式查询用户
+          //通过sql表达式查询用户(模板sql)
           findUserBySqlExpr: '',
+          // 根据模板替换后的sql
+          findUserBySqlExprReplaced: '',
         },
         // 审批节点排除人员
         // {"user_name": "1001", "real_name": "test001"},
@@ -260,9 +262,6 @@ export default {
               originFormFieldsConfigForWF
             )
           }
-
-          console.log("同步后的stateData.wfNodeSet.curNodeViewSet:", stateData.wfNodeSet.curNodeViewSet)
-
           // 将当前节点的可视化配置信息转换为数组形式，用于渲染界面数据
           fCurNodeViewObjToArray(stateData.wfNodeSet.curNodeViewSet)
         })
@@ -327,6 +326,7 @@ export default {
         stateData.wfNodeSet.approveUsers.findUserBySqlExpr = ''
         stateData.wfNodeSet.excludeUsers = []
       }
+      console.log("当前节点加载的审批人信息：", nodeJoinUsersSet)
     }
 
     // 节点事件相关的逻辑保存

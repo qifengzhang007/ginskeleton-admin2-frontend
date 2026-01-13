@@ -32,7 +32,13 @@
         <el-table-column prop="page_name" label="页面名称" sortable show-overflow-tooltip />
         <el-table-column prop="page_code" label="页面编码" sortable show-overflow-tooltip />
         <!--     ↑↑↑↑   业务字段  ↑↑↑↑   -->
-        <el-table-column prop="status" label="状态" sortable show-overflow-tooltip :formatter="fFormatter" />
+        <el-table-column prop="status" label="状态" sortable show-overflow-tooltip>
+          <template #default="scope">
+            <el-tag :type="scope.row.status == 1 ? 'primary' : 'danger'">
+              {{ scope.row.status == 1 ? '已发布' : '未发布' }}
+            </el-tag>
+          </template>
+        </el-table-column>
         <el-table-column prop="fk_add_user_name" label="创建人" sortable show-overflow-tooltip />
         <TableHeader2 />
       </el-table>
@@ -119,7 +125,7 @@ export default {
             pageName: '',
             pageCode: '',
             wfRemark: '',
-            status: 1,
+            status: 0,
             fkAddUserId: 0,
             fkAddUserName: '',
             wfCreatedTime: '',
@@ -176,7 +182,7 @@ export default {
       stateData.propWfDesign.drawerTitle = commonFunc.CurdActionName[action]
       switch (action) {
         case 'wf_insert':
-          stateData.propWfDesign.curdFormData.wfBaseInfoSet.status = 1
+          stateData.propWfDesign.curdFormData.wfBaseInfoSet.status = 0
           stateData.propWfDesign.curdFormData.wfBaseInfoSet.wfVersion = 'v1'
           stateData.propWfDesign.curdFormData.wfBaseInfoSet.fkAddUserId = userStore.getUserInfo.id
           stateData.propWfDesign.curdFormData.wfBaseInfoSet.fkAddUserName = userStore.getUserInfo.real_name
@@ -198,7 +204,7 @@ export default {
               stateData.propWfDesign.curdFormData.wfBaseInfoSet.pageName = tmpItem.page_name
               stateData.propWfDesign.curdFormData.wfBaseInfoSet.pageCode = tmpItem.page_code
               stateData.propWfDesign.curdFormData.wfBaseInfoSet.wfRemark = tmpItem.remark
-              stateData.propWfDesign.curdFormData.wfBaseInfoSet.status = tmpItem.status ?? 0
+              stateData.propWfDesign.curdFormData.wfBaseInfoSet.status = tmpItem.status
               stateData.propWfDesign.curdFormData.wfBaseInfoSet.fkAddUserId = tmpItem.fk_add_user_id
               stateData.propWfDesign.curdFormData.wfBaseInfoSet.fkAddUserName = tmpItem.fk_add_user_name
               stateData.propWfDesign.curdFormData.wfBaseInfoSet.wfCreatedTime = tmpItem.created_at

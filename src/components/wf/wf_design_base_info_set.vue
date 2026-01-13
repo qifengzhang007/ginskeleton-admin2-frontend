@@ -19,7 +19,7 @@
       <el-row justify="space-between">
         <el-col :span="22">
           <el-form-item label="绑定表单" prop="pageName">
-            <el-select v-model="propWfBaseInfoSet.pageName" placeholder="请绑定表单页面" style="width: 304px"
+            <el-select v-model="propWfBaseInfoSet.pageName" placeholder="请绑定表单页面" style="width: calc(100% - 2px)"
               @change="fSelectFormPage">
               <el-option v-for="item in definedPages" :key="item.code" :label="item.name" :value="item.code" />
             </el-select>
@@ -40,6 +40,17 @@
           <el-form-item label="备注">
             <el-input clearable type="textarea" :rows="5" v-model="propWfBaseInfoSet.wfRemark" />
           </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row justify="space-between">
+        <el-col :span="22">
+          <el-form-item label="是否发布" prop="status">
+            <el-select v-model="propWfBaseInfoSet.status" style="width: calc(100% - 2px)">
+              <el-option v-for="item in [{ label: '是', value: 1 }, { label: '否', value: 0 }]" :key="item.value"
+                :label="item.label" :value="item.value" />
+            </el-select>
+          </el-form-item>
+
         </el-col>
       </el-row>
       <el-row justify="space-between">

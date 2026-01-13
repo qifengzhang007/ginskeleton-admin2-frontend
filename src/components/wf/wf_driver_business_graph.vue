@@ -86,8 +86,10 @@ export default {
           setUserList: [],
           //指定岗位(角色)
           setPostList: [],
-          //通过sql表达式查询用户
+          //通过sql表达式查询用户(模板sql)
           findUserBySqlExpr: '',
+          // 根据模板替换后的sql
+          findUserBySqlExprReplaced: ''
         },
         // 审批节点排除人员
         // {"user_name": "1001", "real_name": "test001"},
