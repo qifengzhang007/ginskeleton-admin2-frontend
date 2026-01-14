@@ -3,6 +3,7 @@
  * 负责处理工作流相关的所有业务逻辑
  */
 import WfNodeLineStatus from './wf_node_line_status.js'
+import { WfHandlerAction } from '@/api/wf/approve_action'
 
 // 工作流 - 业务渲染以及操作处理类
 export default class WfBusinesRenderOperate {
@@ -74,7 +75,7 @@ export default class WfBusinesRenderOperate {
     // ${propFormPage.value.curdFormData.id}  表示js变量 ，需要从当前类 this.propFormPage 中解析出实际值
     // 最终返回解析后的实际sql语句
     replaceSqlExprVar(sqlExpr = '') {
-        console.log("替换前的sql:", sqlExpr)
+        // console.log("替换前的sql:", sqlExpr)
         if (sqlExpr === '') return ''
 
         let finalSqlExpr = sqlExpr
@@ -119,7 +120,7 @@ export default class WfBusinesRenderOperate {
                 return String(currentValue)
             }
         })
-        console.log("实际替换后的sql语句：", finalSqlExpr)
+        // console.log("实际替换后的sql语句：", finalSqlExpr)
         return finalSqlExpr
     }
 
@@ -201,7 +202,7 @@ export default class WfBusinesRenderOperate {
         }
     }
 
-    async wfAction(action = '', nodeId = '', allowBackNodes = []) {
+    async wfAction(action = '', nodeId = '', allowBackNodes = [], wf_approve_no = '', wf_approve_ideas = '') {
         console.log("当前节点记录的参数：", nodeId ? nodeId : this.stateData.wfNodeSet.curSelectedNodeId)
         let curNodeItem = this.getCurNodeInfo(nodeId ? nodeId : this.stateData.wfNodeSet.curSelectedNodeId)
         console.log("当前节点信息：", curNodeItem)
@@ -211,7 +212,7 @@ export default class WfBusinesRenderOperate {
         }
 
         let curNodeBindEleIds = []
-        let eleItem = { 'type': '', 'id': '', actionEvent: [] }
+        let eleItem = { 'type': '', 'id': '', actionEvent: [], actionEventForSql: [] }
 
         eleItem.type = curNodeItem.type
         eleItem.id = curNodeItem.type + curNodeItem.id
@@ -301,18 +302,69 @@ export default class WfBusinesRenderOperate {
                     curNodeBindEleIds.push(tmpItem)
                 }
                 curNodeBindEleIds = this.getCurNodeBindEvents(action, curNodeBindEleIds)
+                let filterSqlExprItems = []
                 for (let item of curNodeBindEleIds) {
                     eventRes = this.execJsExpr(action, item.actionEvent)
+                    // actionEventForSql
+                    filterSqlExprItems.push(...item.actionEventForSql)
                     if (item.type === 'nextLine' && eventRes) {
-
                         // 【当前节点即将跳转到的下一个节点时，需要判断下一个节点的审批人是否存在】
                         let tmpNextNode = this.getNextNodeInfoByLineId(this.getEleOriginId(item.id))
-                        console.log("当前节点即将跳转到的下一个节点：", tmpNextNode)
-                        let tmpApproverInfo = this.getNodeApproverInfo(tmpNextNode.type + tmpNextNode.id)
-                        console.log("下一个节点的审批人信息：", tmpApproverInfo)
-                        this.replaceSqlExprVar(tmpApproverInfo.approveUsers.findUserBySqlExpr)
+                        let tmpNextApproverInfo = this.getNodeApproverInfo(tmpNextNode.type + tmpNextNode.id)
+
                         // 在继续之前前端代码时，需要请求后端，判断下一个节点相关的执行人是否存在
                         // 【后续编写后端代码】
+                        // console.log("【节点 -> 线】执行相关事件:", item, "执行结果：", eventRes)
+                        // 开始构建后端需要记录的参数
+                        //1.记录审批操作明细
+                        let approveAction = {
+                            wf_approve_no: this.propFormPage.value.curdFormData.approve_no,
+                            wf_node_id: curNodeItem.id,
+                            wf_node_type: curNodeItem.type,
+                            wf_node_title: curNodeItem.text.value || '',
+                            is_view: 1,
+                            wf_action: action,
+                            approve_ideas: this.propFormPage.value.curdFormData.approve_ideas,
+                            page_code: this.propFormPage.value.curdFormData.form_page_code,
+                        }
+                        // console.log("记录步骤需要的参数：", approveAction)
+                        // 2.过滤出后台需要执行的sql语句表达式
+                        for (let index in filterSqlExprItems) {
+                            filterSqlExprItems[index].sqlCodeReplaced = this.replaceSqlExprVar(filterSqlExprItems[index].sqlCode)
+                        }
+
+                        // console.log("当前节点即将跳转到的下一个节点：", tmpNextNode)
+                        // console.log("后台需要执行的sql表达式：", filterSqlExprItems)
+                        // 下一个节点的审批人信息(当前节点提交成功后，现在的下一个节点就是最新的当前节点信息)
+                        // 3.提交下一个审批节点的sql表达式 - 判断下一个节点的审批人是否存在
+                        // console.log("下一个节点的审批人信息：", tmpNextApproverInfo)
+                        let filterNextNodeParams = {
+                            wf_approve_no: this.propFormPage.value.curdFormData.approve_no,
+                            wf_node_type: tmpNextNode.type,
+                            wf_node_id: tmpNextNode.id,
+                            wf_node_title: tmpNextNode.text.value || '',
+                            fk_wf_design_info_id: 0,
+                            approve_method: tmpNextApproverInfo.approveMethod || '',
+                            approve_set_user_list: tmpNextApproverInfo.approveUsers.setUserList,
+                            approve_set_post_list: tmpNextApproverInfo.approveUsers.setPostList,
+                            approve_find_user_by_sql_expr: tmpNextApproverInfo.approveUsers.findUserBySqlExpr,
+                            approve_find_user_by_sql_expr_replaced: this.replaceSqlExprVar(tmpNextApproverInfo.approveUsers.findUserBySqlExpr),
+                            exclude_users: tmpNextApproverInfo.excludeUsers
+                        }
+                        // console.log("下一个节点(未来的当前节点审批信息：", filterNextNodeParams)
+                        let finalSendParams = {
+                            approve_action: approveAction,
+                            sql_expr: filterSqlExprItems,
+                            next_node_approve_params: filterNextNodeParams
+                        }
+                        console.log("向后台提交参数：\n", finalSendParams)
+                        WfHandlerAction(finalSendParams).then(res => {
+                            if (res.data.data.code === 200) {
+                                console.log("后台处理流程操作步骤成功：", res.data.data)
+                            }
+                        }).catch(errResp => {
+                            console.log("处理流程操作步骤失败：", errResp)
+                        })
 
                         let tmpNextNodeStatusCode = tmpNextNode.type === 'custom-stop' ? 'passed' : 'passing'
                         this.stateData.wfNodeSet.nodeType = tmpNextNode.type
@@ -365,13 +417,30 @@ export default class WfBusinesRenderOperate {
         }
 
         console.log("提交前端界面数据到后端、后台保存")
+        // 开始组装数据- 组装一个大对象 - 提交给后台
+        // 1.当前流程图的所有信息
+        // 2.当前审批节点+连线相关的后台sql等事件
+        // 3.整个表单的基本信息
+        // let approveActionParams = {
+        //     wfNodeId: curNodeItem.id,
+        //     wfNodeType: curNodeItem.type,
+        //     wfLineId: this.getEleOriginId(item.id),
+        //     wfLineType: 'polyline',
+        // }
     }
 
     getCurNodeBindEvents(paramsWfAction = '', curNodeBindEleIds = []) {
         for (let index in curNodeBindEleIds) {
             curNodeBindEleIds[index].actionEvent = this.stateData.wfNodeSet.nodeEventSet.get(curNodeBindEleIds[index].id)?.filter(
                 (item, key) => {
-                    if (item.isActive && item.type === paramsWfAction && (item.jsCode !== '' || item.sqlCode !== '')) {
+                    if (item.isActive && item.type === paramsWfAction && item.jsCode !== '') {
+                        return true
+                    }
+                }
+            ) || []
+            curNodeBindEleIds[index].actionEventForSql = this.stateData.wfNodeSet.nodeEventSet.get(curNodeBindEleIds[index].id)?.filter(
+                (item, key) => {
+                    if (item.isActive && item.type === paramsWfAction && item.sqlCode !== '') {
                         return true
                     }
                 }
@@ -459,6 +528,7 @@ export default class WfBusinesRenderOperate {
                 this.stateData.wfNodeSet.nodeEventExecSort = new Map(parsedData.wfNodeSet.nodeEventExecSort)
                 this.stateData.wfNodeSet.nodeEventSet = new Map(parsedData.wfNodeSet.nodeEventSet)
             }
+            // 流程图渲染结束 、数据初始化后，判断当前节点是否选中，没有选中则默认选中第一个开始节点
             if (!this.stateData.wfNodeSet.curSelectedNodeId) {
                 let startNode = parseWfGraphData.nodes.find(item => {
                     if (item.type === 'custom-start') {

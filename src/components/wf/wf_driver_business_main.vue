@@ -16,10 +16,10 @@
                 <div>
                   <el-row justify="space-between">
                     <el-col :span="24">
-                      <el-form-item label="签字意见">
+                      <el-form-item label="审批意见">
                         <span style="color: red">*</span>
-                        <el-input clearable type="textarea" v-model="wfApproveIdeas" :rows="5" maxlength="512"
-                          show-word-limit />
+                        <el-input clearable type="textarea" v-model="propFormPage.curdFormData.approve_ideas" :rows="5"
+                          maxlength="512" show-word-limit />
                       </el-form-item>
                     </el-col>
                   </el-row>
@@ -46,6 +46,7 @@
           <el-button type="primary" @click="fCallEditFunction"> 下一步(wfNext)</el-button>
           <el-button type="primary" @click="fGetWfNodes"> 获取Nodes(wfNodes)</el-button>
           <el-button type="primary" @click="fControlNodeEleDynamicShow"> node元素控制</el-button>
+          <el-button type="primary" @click="fDebug"> 调试</el-button>
         </div>
       </template>
     </el-drawer>
@@ -106,14 +107,14 @@ export default {
       if (newVal) {
         // 等待 DOM 更新后渲染流程图
         await nextTick()
-        console.log("工作流界面展示，渲染流程图")
-        console.log("表单组件获取流程需要的基本信息(curdFormData)：", propFormPage.value)
+        // console.log("工作流界面展示，渲染流程图")
+        // console.log("表单组件获取流程需要的基本信息(curdFormData)：", propFormPage.value)
         let wfParams = {
           approve_no: propFormPage.value.curdFormData.approve_no,
           form_page_code: propFormPage.value.curdFormData.form_page_code,
         }
         getCurStepInfo(wfParams).then(res => {
-          console.log("获取当前审批节点信息：", res.data.data)
+          // console.log("获取当前审批节点信息：", res.data.data)
           let ItemData = res.data.data.data
           // 组装流程审批需要的数据
           // 1.      //  wf-baseinfo、wf-graph 、wf-node-set
@@ -249,6 +250,11 @@ export default {
       }
     }
 
+    // 调试函数
+    const fDebug = () => {
+      console.log("流程图组件变量-wfNodeSet：", wfDriverBusinessGraphRef.value.wfNodeSet)
+    }
+
     return {
       ...stateData,
       createEditFormRef,  // 返回ref引用
@@ -260,7 +266,8 @@ export default {
       fWfApproveHandler,
       fGetWfNodes,
       fWfNodeSelectedCallback,
-      fControlNodeEleDynamicShow
+      fControlNodeEleDynamicShow,
+      fDebug,
     }
   }
 }
