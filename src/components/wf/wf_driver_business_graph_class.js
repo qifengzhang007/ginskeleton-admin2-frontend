@@ -355,16 +355,9 @@ export default class WfBusinesRenderOperate {
                         let finalSendParams = {
                             approve_action: approveAction,
                             sql_expr: filterSqlExprItems,
-                            next_node_approve_params: filterNextNodeParams
+                            next_node_approve_params: filterNextNodeParams,
+                            current_wf_graph_data: this.fWfGetCurrentGraphData(),
                         }
-                        console.log("向后台提交参数：\n", finalSendParams)
-                        WfHandlerAction(finalSendParams).then(res => {
-                            if (res.data.data.code === 200) {
-                                console.log("后台处理流程操作步骤成功：", res.data.data)
-                            }
-                        }).catch(errResp => {
-                            console.log("处理流程操作步骤失败：", errResp)
-                        })
 
                         let tmpNextNodeStatusCode = tmpNextNode.type === 'custom-stop' ? 'passed' : 'passing'
                         this.stateData.wfNodeSet.nodeType = tmpNextNode.type
@@ -372,7 +365,6 @@ export default class WfBusinesRenderOperate {
 
                         this.changeNodeStatus(curNodeItem.type, curNodeItem.id, 'passed')
                         this.changeNodeStatus('polyline', this.getEleOriginId(item.id), 'passed')
-
 
                         if (tmpNextNode.type === 'custom-diverge') {
                             await this.wfAction(action, tmpNextNode.id)
@@ -393,6 +385,15 @@ export default class WfBusinesRenderOperate {
                             }
                         } else {
                             this.changeNodeStatus(tmpNextNode.type, tmpNextNode.id, tmpNextNodeStatusCode)
+                            WfHandlerAction(finalSendParams).then(res => {
+                                console.log("处理流程操作步骤返回结果：", res.data)
+                                if (res.data.code === 200) {
+                                    console.log("后台处理流程操作步骤成功：", res.data.msg)
+                                }
+                            }).catch(errResp => {
+                                console.log("处理流程操作步骤失败：", errResp)
+                            })
+
                             if (!(curNodeItem.type === 'custom-diverge')) {
                                 break
                             }
@@ -514,33 +515,33 @@ export default class WfBusinesRenderOperate {
             let parseWfGraphData = JSON.parse(wfGraphData)
             this.wfRef.render(parseWfGraphData)
             // let wfBaseInfoSet = window.localStorage.getItem("wf-baseinfo")
-            let wfBaseInfoSet = wfRenderNeedData.wfBaseInfoSet
-            if (wfBaseInfoSet) {
-                // this.stateData.wfBaseInfoSet = JSON.parse(wfBaseInfoSet)
-                this.stateData.wfBaseInfoSet = wfBaseInfoSet
-            }
-            // let wfNodeSetData = window.localStorage.getItem("wf-node-set")
-            let wfNodeSetData = this.jsonStringClean(wfRenderNeedData.wfNodeSetData)
-            const parsedData = JSON.parse(wfNodeSetData)
-            if (parsedData) {
-                this.stateData.wfNodeSet.nodeViewSet = new Map(parsedData.wfNodeSet.nodeViewSet)
-                this.stateData.wfNodeSet.nodeJoinUsersSet = new Map(parsedData.wfNodeSet.nodeJoinUsersSet)
-                this.stateData.wfNodeSet.nodeEventExecSort = new Map(parsedData.wfNodeSet.nodeEventExecSort)
-                this.stateData.wfNodeSet.nodeEventSet = new Map(parsedData.wfNodeSet.nodeEventSet)
-            }
-            // 流程图渲染结束 、数据初始化后，判断当前节点是否选中，没有选中则默认选中第一个开始节点
-            if (!this.stateData.wfNodeSet.curSelectedNodeId) {
-                let startNode = parseWfGraphData.nodes.find(item => {
-                    if (item.type === 'custom-start') {
-                        return true
-                    }
-                })
-                this.stateData.wfNodeSet.nodeType = startNode?.type
-                this.stateData.wfNodeSet.curSelectedNodeId = startNode?.id
-                if (this.stateData.wfNodeSet.curSelectedNodeId && this.stateData.wfNodeSet.nodeType) {
-                    this.changeNodeStatus(startNode?.type, startNode?.id, 'passing')
-                }
-            }
+            // let wfBaseInfoSet = wfRenderNeedData.wfBaseInfoSet
+            // if (wfBaseInfoSet) {
+            //     // this.stateData.wfBaseInfoSet = JSON.parse(wfBaseInfoSet)
+            //     this.stateData.wfBaseInfoSet = wfBaseInfoSet
+            // }
+            // // let wfNodeSetData = window.localStorage.getItem("wf-node-set")
+            // let wfNodeSetData = this.jsonStringClean(wfRenderNeedData.wfNodeSetData)
+            // const parsedData = JSON.parse(wfNodeSetData)
+            // if (parsedData) {
+            //     this.stateData.wfNodeSet.nodeViewSet = new Map(parsedData.wfNodeSet.nodeViewSet)
+            //     this.stateData.wfNodeSet.nodeJoinUsersSet = new Map(parsedData.wfNodeSet.nodeJoinUsersSet)
+            //     this.stateData.wfNodeSet.nodeEventExecSort = new Map(parsedData.wfNodeSet.nodeEventExecSort)
+            //     this.stateData.wfNodeSet.nodeEventSet = new Map(parsedData.wfNodeSet.nodeEventSet)
+            // }
+            // // 流程图渲染结束 、数据初始化后，判断当前节点是否选中，没有选中则默认选中第一个开始节点
+            // if (!this.stateData.wfNodeSet.curSelectedNodeId) {
+            //     let startNode = parseWfGraphData.nodes.find(item => {
+            //         if (item.type === 'custom-start') {
+            //             return true
+            //         }
+            //     })
+            //     this.stateData.wfNodeSet.nodeType = startNode?.type
+            //     this.stateData.wfNodeSet.curSelectedNodeId = startNode?.id
+            //     if (this.stateData.wfNodeSet.curSelectedNodeId && this.stateData.wfNodeSet.nodeType) {
+            //         this.changeNodeStatus(startNode?.type, startNode?.id, 'passing')
+            //     }
+            // }
         } else {
             this.wfRef.render(this.stateData.renderData)
         }
@@ -553,4 +554,75 @@ export default class WfBusinesRenderOperate {
         }
         return this.wfRef.getGraphData().nodes
     }
+
+    /**
+ * 解析LogicFlow图形数据，填充节点的前后连接线和节点信息
+ * @param {Object} graphData - LogicFlow图形数据，包含nodes和edges
+ * @returns {Object} 处理后的图形数据
+ */
+    parseLogicFlowData(graphData) {
+        const { nodes = [], edges = [] } = graphData;
+
+        // 创建节点映射，方便快速查找
+        const nodeMap = new Map();
+        nodes.forEach(node => {
+            nodeMap.set(node.id, node);
+        });
+
+        // 初始化每个节点的连接信息
+        nodes.forEach(node => {
+            if (!node.properties) {
+                node.properties = {};
+            }
+            node.properties.linesPre = [];
+            node.properties.linesNext = [];
+            node.properties.nodesPre = [];
+            node.properties.nodesNext = [];
+        });
+
+        // 遍历所有边，填充连接信息
+        edges.forEach(edge => {
+            const { id: edgeId, sourceNodeId, targetNodeId, type } = edge;
+
+            const sourceNode = nodeMap.get(sourceNodeId);
+            const targetNode = nodeMap.get(targetNodeId);
+
+            if (!sourceNode || !targetNode) {
+                console.warn(`边 ${edgeId} 引用了不存在的节点`);
+                return;
+            }
+
+            // 填充源节点的后续信息
+            sourceNode.properties.linesNext.push(type + edgeId);
+            sourceNode.properties.nodesNext.push({
+                nodeId: targetNodeId,
+                nodeType: targetNode.type,
+                nodeName: targetNode.text ? (targetNode.text.value || '') : '',
+            });
+
+            // 填充目标节点的前置信息
+            targetNode.properties.linesPre.push(type + edgeId);
+            targetNode.properties.nodesPre.push({
+                nodeId: sourceNodeId,
+                nodeType: sourceNode.type
+            });
+        });
+
+        return graphData;
+    }
+
+    // 获取流程图最新的数据 - 用于保存工作流
+    fWfGetCurrentGraphData() {
+        let sendWfDesignData = {}
+        if (this.wfRef && this.wfRef.getGraphData()) {
+            let tmpFLogicFlowData = this.parseLogicFlowData(this.wfRef.getGraphData())
+            // 保存工作流-图形设计信息
+            sendWfDesignData = {
+                wf_approve_no: this.stateData.wfBaseInfoSet.wf_approve_no,
+                wf_graph: JSON.stringify(tmpFLogicFlowData)
+            }
+        }
+        return sendWfDesignData
+    }
+
 }
