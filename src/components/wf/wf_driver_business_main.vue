@@ -123,6 +123,11 @@ export default {
             wfBaseInfoSet: {
               wf_no: ItemData.wf_no,
               wf_name: ItemData.wf_name,
+              wf_version: ItemData.wf_version,
+              wf_node_type: ItemData.wf_node_type,
+              wf_cur_node_id: ItemData.wf_cur_node_id,
+              wf_cur_node_title: ItemData.wf_cur_node_title,
+              approve_method_name: ItemData.approve_method_name,
               wf_approve_no: ItemData.wf_approve_no,
               fk_add_user_id: ItemData.fk_add_user_id,
               fk_add_user_name: ItemData.fk_add_user_name,
@@ -131,7 +136,7 @@ export default {
               status: ItemData.status,
               remark: ItemData.remark,
               created_at: ItemData.created_at,
-              updated_at: ItemData.updated_at,
+              updated_at: ItemData.updated_at
             },
             wfGraphData: ItemData.wf_graph,
             wfNodeSetData: ItemData.wf_nodeset,

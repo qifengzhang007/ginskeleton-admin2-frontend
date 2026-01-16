@@ -11,6 +11,7 @@ export default class WfBusinesRenderOperate {
         this.stateData = options.stateData
         this.wfRef = options.wfRef
         this.propFormPage = options.propFormPage
+        this.wfNodeSetJsonStr = ''
     }
 
     getCurNodeInfo(nodeId = '') {
@@ -318,6 +319,9 @@ export default class WfBusinesRenderOperate {
                         // 开始构建后端需要记录的参数
                         //1.记录审批操作明细
                         let approveAction = {
+                            wf_no: this.stateData.wfBaseInfoSet.wfNo,
+                            wf_name: this.stateData.wfBaseInfoSet.wfName,
+                            wf_version: this.stateData.wfBaseInfoSet.wfVersion,
                             wf_approve_no: this.propFormPage.value.curdFormData.approve_no,
                             wf_node_id: curNodeItem.id,
                             wf_node_type: curNodeItem.type,
@@ -391,7 +395,7 @@ export default class WfBusinesRenderOperate {
                                     console.log("后台处理流程操作步骤成功：", res.data.msg)
                                 }
                             }).catch(errResp => {
-                                console.log("处理流程操作步骤失败：", errResp)
+                                console.log("处理流程操作步骤失败：", errResp.response.data)
                             })
 
                             if (!(curNodeItem.type === 'custom-diverge')) {
@@ -509,39 +513,43 @@ export default class WfBusinesRenderOperate {
     }
 
     renderWfGraph(wfRenderNeedData) {
-        // let wfGraphData = window.localStorage.getItem("wf-graph")
         let wfGraphData = this.jsonStringClean(wfRenderNeedData.wfGraphData)
         if (wfGraphData) {
             let parseWfGraphData = JSON.parse(wfGraphData)
             this.wfRef.render(parseWfGraphData)
-            // let wfBaseInfoSet = window.localStorage.getItem("wf-baseinfo")
-            // let wfBaseInfoSet = wfRenderNeedData.wfBaseInfoSet
-            // if (wfBaseInfoSet) {
-            //     // this.stateData.wfBaseInfoSet = JSON.parse(wfBaseInfoSet)
-            //     this.stateData.wfBaseInfoSet = wfBaseInfoSet
-            // }
-            // // let wfNodeSetData = window.localStorage.getItem("wf-node-set")
-            // let wfNodeSetData = this.jsonStringClean(wfRenderNeedData.wfNodeSetData)
-            // const parsedData = JSON.parse(wfNodeSetData)
-            // if (parsedData) {
-            //     this.stateData.wfNodeSet.nodeViewSet = new Map(parsedData.wfNodeSet.nodeViewSet)
-            //     this.stateData.wfNodeSet.nodeJoinUsersSet = new Map(parsedData.wfNodeSet.nodeJoinUsersSet)
-            //     this.stateData.wfNodeSet.nodeEventExecSort = new Map(parsedData.wfNodeSet.nodeEventExecSort)
-            //     this.stateData.wfNodeSet.nodeEventSet = new Map(parsedData.wfNodeSet.nodeEventSet)
-            // }
-            // // 流程图渲染结束 、数据初始化后，判断当前节点是否选中，没有选中则默认选中第一个开始节点
-            // if (!this.stateData.wfNodeSet.curSelectedNodeId) {
-            //     let startNode = parseWfGraphData.nodes.find(item => {
-            //         if (item.type === 'custom-start') {
-            //             return true
-            //         }
-            //     })
-            //     this.stateData.wfNodeSet.nodeType = startNode?.type
-            //     this.stateData.wfNodeSet.curSelectedNodeId = startNode?.id
-            //     if (this.stateData.wfNodeSet.curSelectedNodeId && this.stateData.wfNodeSet.nodeType) {
-            //         this.changeNodeStatus(startNode?.type, startNode?.id, 'passing')
-            //     }
-            // }
+            let wfBaseInfoSet = wfRenderNeedData.wfBaseInfoSet
+            if (wfBaseInfoSet) {
+                this.stateData.wfBaseInfoSet.wfNo = wfBaseInfoSet.wf_no
+                this.stateData.wfBaseInfoSet.wfName = wfBaseInfoSet.wf_name
+                this.stateData.wfBaseInfoSet.wfVersion = wfBaseInfoSet.wf_version
+                this.stateData.wfBaseInfoSet.pageCode = wfBaseInfoSet.page_code
+                // 设置当前审批节点信息
+                this.stateData.wfNodeSet.nodeType = wfBaseInfoSet.wf_node_type
+                this.stateData.wfNodeSet.curSelectedNodeId = wfBaseInfoSet.wf_cur_node_id
+                this.wfNodeSetJsonStr = wfRenderNeedData.wfNodeSetData
+                let wfNodeSetData = this.jsonStringClean(wfRenderNeedData.wfNodeSetData)
+                const parsedData = JSON.parse(wfNodeSetData);
+                if (parsedData) {
+                    // 恢复Map数据
+                    this.stateData.wfNodeSet.nodeViewSet = new Map(parsedData.wfNodeSet.nodeViewSet);
+                    this.stateData.wfNodeSet.nodeJoinUsersSet = new Map(parsedData.wfNodeSet.nodeJoinUsersSet);
+                    this.stateData.wfNodeSet.nodeEventExecSort = new Map(parsedData.wfNodeSet.nodeEventExecSort);
+                    this.stateData.wfNodeSet.nodeEventSet = new Map(parsedData.wfNodeSet.nodeEventSet);
+                }
+            }
+            // 流程图渲染结束 、数据初始化后，判断当前节点是否选中，没有选中则默认选中第一个开始节点
+            if (!this.stateData.wfNodeSet.curSelectedNodeId) {
+                let startNode = parseWfGraphData.nodes.find(item => {
+                    if (item.type === 'custom-start') {
+                        return true
+                    }
+                })
+                this.stateData.wfNodeSet.nodeType = startNode?.type
+                this.stateData.wfNodeSet.curSelectedNodeId = startNode?.id
+                if (this.stateData.wfNodeSet.curSelectedNodeId && this.stateData.wfNodeSet.nodeType) {
+                    this.changeNodeStatus(startNode?.type, startNode?.id, 'passing')
+                }
+            }
         } else {
             this.wfRef.render(this.stateData.renderData)
         }
@@ -619,7 +627,8 @@ export default class WfBusinesRenderOperate {
             // 保存工作流-图形设计信息
             sendWfDesignData = {
                 wf_approve_no: this.stateData.wfBaseInfoSet.wf_approve_no,
-                wf_graph: JSON.stringify(tmpFLogicFlowData)
+                wf_graph: JSON.stringify(tmpFLogicFlowData),
+                wf_node_set: this.wfNodeSetJsonStr
             }
         }
         return sendWfDesignData

@@ -109,7 +109,7 @@ export default {
         drawerTitle: '',
         curdFormData: {
           // 工作流需要的字段
-          approve_no: '',
+          approve_no: 'wf-buttonCreateEdit-000001',
           form_page_code: 'buttonCreateEdit', // 需要和工作流载入的组件code保持一致
           approve_ideas: '',
           // 表单基本字段

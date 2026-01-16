@@ -58,12 +58,12 @@ export default {
       },
       // 基本信息配置 -> 所有节点都通用的内容
       wfBaseInfoSet: {
-        wfNo: 'wf-2025-001',
-        wfName: 'wf-测试工作流',
+        wfNo: '',
+        wfName: '',
         wfVersion: 'v1',
         wfCreatedTime: commonFunc.DatetimeFormat(),
         wfUpdatedTime: commonFunc.DatetimeFormat(),
-        wfRemark: '开发调试中...',
+        wfRemark: '',
         // page 为被引用的页面配置参数，方便为组件绑定特定参数
         pageName: '',
         pageCode: '',
@@ -142,6 +142,7 @@ export default {
 
     // 在tab切换时，渲染工作流图
     const fRenderWfGraph = (wfRenderData) => {
+      // 基本信息赋值给变量
       WfDriverBusinessGraph.renderWfGraph(wfRenderData);
     }
 
