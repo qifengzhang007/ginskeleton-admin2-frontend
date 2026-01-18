@@ -513,6 +513,7 @@ export default {
       jsonString = jsonString.replace(/"\{/g, '{');
       // }"  替换为  }
       jsonString = jsonString.replace(/}"/g, '}');
+      console.log("json解析后：",JSON.parse(jsonString))
       return jsonString
     }
 
@@ -642,7 +643,8 @@ export default {
           // 以下情况需要保存节点相关的全量信息：
           //1.审批节点： custom-approve
           //2.开始节点： custom-start
-          if ((data.data.type === 'custom-approve' || data.data.type === 'custom-start')) {
+          //3.结束节点： custom-stop
+          if ((data.data.type === 'custom-approve' || data.data.type === 'custom-start'  || data.data.type === 'custom-stop')) {
             //1.保存节点审批人配置参数
             fSaveCurNodeViewSet(stateData.wfNodeSet.nodeType + data.data.id)
             //2.保存节点审批人配置参数

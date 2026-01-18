@@ -32,9 +32,23 @@
             <WfDriverBusinessGraph ref="wfDriverBusinessGraphRef" :propFormPage="propFormPage" />
           </el-tab-pane>
           <el-tab-pane label="审批详情" class="tabs-style" name="wfStepDetail">
-            1.起草
-            2.审批
-            3.完成
+            <div style="display: block;height: 2px"></div>
+            <el-table :data="approveStepHisData" style="width: 100%" size="small">
+              <el-table-column prop="node_title" label="节点名称" width="150" />
+              <el-table-column prop="approve_action" label="审核动作" width="150" >
+                <template #default="scope">
+                  <template v-if="scope.row.approve_action==='wfBack'">
+                    <el-tag type="danger" size="small">{{scope.row.approve_action_name}}</el-tag>
+                  </template>
+                  <template v-else>
+                  <el-tag type="primary" size="small">{{scope.row.approve_action_name}}</el-tag>
+                  </template>
+               </template>
+              </el-table-column>
+              <el-table-column prop="real_name" label="审核人" width="200" />
+              <el-table-column prop="approve_ideas" label="审核意见" />
+              <el-table-column prop="created_at" label="审核时间" width="150" />
+            </el-table>
           </el-tab-pane>
         </el-tabs>
       </template>
@@ -61,6 +75,7 @@ import WfLoopSelectNode from './wf_loop_select_node.vue'
 import GroupPanel from '@/components/common/group_panel.vue'
 import CreateEditForm from '@/components/system-setting/button/create_edit_form.vue'
 import { getCurStepInfo } from '@/api/wf/approve_action'
+import commonFunc from "@/libs/common_func.js";
 
 export default {
   name: "WfDriverBusinessMain",
@@ -91,6 +106,7 @@ export default {
         propWfNodes: [],
       },
       isGraphRendered: false, // 流程图是否已渲染标志位
+      approveStepHisData:[],
     })
 
     const fTabsChange = (tabName) => {
@@ -114,12 +130,14 @@ export default {
           form_page_code: propFormPage.value.curdFormData.form_page_code,
         }
         getCurStepInfo(wfParams).then(res => {
-          // console.log("获取当前审批节点信息：", res.data.data)
-          let ItemData = res.data.data.data
+          // console.log("获取当前审批节点信息：", res.data.data.data)
+          let ItemData = res.data.data.data.wf_step_item
           // 组装流程审批需要的数据
           // 1.      //  wf-baseinfo、wf-graph 、wf-node-set
           // 渲染工作流需要的数据
           stateData.wfRenderNeedData = {
+            // 审批节点、连线状态变更参数
+            approveNodeLineChangeStatusParams: res.data.data.data.approve_action_params||[],
             wfBaseInfoSet: {
               wf_no: ItemData.wf_no,
               wf_name: ItemData.wf_name,
@@ -149,8 +167,12 @@ export default {
             fControlNodeEleDynamicShow()
           }
 
+          // 审批历史数据
+          stateData.approveStepHisData = res.data.data.data.history_approve_step_detail || []
+          console.log( stateData.approveStepHisData )
+
         }).catch(errResp => {
-          console.log("获取当前审批节点信息失败：", errResp)
+          console.log("获取当前审批节点信息失败：", errResp.response.data)
         })
 
       } else {
@@ -159,6 +181,11 @@ export default {
     })
     // 1.下一步：调用子组件的fConfirm函数
     const fCallEditFunction = () => {
+      // 首先确保审批意见不允许为空
+      if (!propFormPage.value.curdFormData.approve_ideas) {
+        commonFunc.Curd.FailTips('审批意见不能为空')
+        return
+      }
       if (createEditFormRef.value && createEditFormRef.value.fConfirm) {
         // 测试调用子组件的fConfirm函数
         createEditFormRef.value.fConfirm()
@@ -178,6 +205,10 @@ export default {
     }
     // 3.上一步：调用子组件的fWfAction函数
     const fCallEditFunctionBack = async () => {
+      if (!propFormPage.value.curdFormData.approve_ideas) {
+        commonFunc.Curd.FailTips('审批意见不能为空')
+        return
+      }
       await wfDriverBusinessGraphRef.value.fWfAction('wfBack')
       // 每一次渲染流程图后，都需要控制节点元素的动态显示、编辑性
       fControlNodeEleDynamicShow()
@@ -261,7 +292,7 @@ export default {
     }
 
     return {
-      ...stateData,
+      ...toRefs(stateData),
       createEditFormRef,  // 返回ref引用
       wfDriverBusinessGraphRef,  // 返回ref引用
       propFormPage,

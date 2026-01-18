@@ -57,7 +57,7 @@ export default class WfBusinesRenderOperate {
     // 获取节点相关的审批人信息
     getNodeApproverInfo(nodeId = '') {
         let tmpNodeItem = this.stateData.wfNodeSet.nodeJoinUsersSet.get(nodeId)
-        console.log("节点相关的审批人信息：", tmpNodeItem)
+        console.log("nodeId:", nodeId,"节点相关的审批人信息：", tmpNodeItem)
         return tmpNodeItem
     }
 
@@ -361,6 +361,7 @@ export default class WfBusinesRenderOperate {
                             sql_expr: filterSqlExprItems,
                             next_node_approve_params: filterNextNodeParams,
                             current_wf_graph_data: this.fWfGetCurrentGraphData(),
+                            node_line_change_params:[]
                         }
 
                         let tmpNextNodeStatusCode = tmpNextNode.type === 'custom-stop' ? 'passed' : 'passing'
@@ -389,6 +390,9 @@ export default class WfBusinesRenderOperate {
                             }
                         } else {
                             this.changeNodeStatus(tmpNextNode.type, tmpNextNode.id, tmpNextNodeStatusCode)
+
+                            finalSendParams.node_line_change_params = this.stateData.wfNodeSet.nodeLineChangeParams
+                            console.log("【finalSendParams】：", finalSendParams)
                             WfHandlerAction(finalSendParams).then(res => {
                                 console.log("处理流程操作步骤返回结果：", res.data)
                                 if (res.data.code === 200) {
@@ -480,7 +484,32 @@ export default class WfBusinesRenderOperate {
     }
 
     changeNodeStatus(nodeType, eleId, statusCode) {
-        console.log("nodeType:", nodeType, "eleId:", eleId, "statusCode:", statusCode)
+        // console.log("nodeType:", nodeType, "eleId:", eleId, "statusCode:", statusCode)
+
+        // 创建唯一键：nodeType + eleId
+        const uniqueKey = nodeType + eleId;
+        // 查找是否已存在相同键的记录
+        const existingIndex = this.stateData.wfNodeSet.nodeLineChangeParams.findIndex(
+            item => item.nodeType + item.eleId === uniqueKey
+        );
+
+        if (existingIndex !== -1) {
+            // 如果存在，则覆盖该记录
+            this.stateData.wfNodeSet.nodeLineChangeParams[existingIndex] = {
+                nodeType: nodeType,
+                eleId: eleId,
+                status: statusCode
+            };
+            // console.log("覆盖已存在的记录，索引：", existingIndex);
+        } else {
+            // 如果不存在，则添加新记录
+            this.stateData.wfNodeSet.nodeLineChangeParams.push({
+                nodeType: nodeType,
+                eleId: eleId,
+                status: statusCode
+            });
+            // console.log("添加新记录");
+        }
 
         if ((nodeType ?? this.stateData.wfNodeSet.nodeType) === 'polyline') {
             const edgeModel = this.wfRef.getEdgeModelById(eleId ?? this.stateData.wfNodeSet.curSelectedNodeId)
@@ -550,6 +579,12 @@ export default class WfBusinesRenderOperate {
                     this.changeNodeStatus(startNode?.type, startNode?.id, 'passing')
                 }
             }
+
+            // 最后执行审批节点、连线状态变更参数 approveNodeLineChangeStatusParams
+            wfRenderNeedData.approveNodeLineChangeStatusParams.forEach(item => {
+                this.changeNodeStatus(item.node_type, item.ele_id, item.status)
+            })
+
         } else {
             this.wfRef.render(this.stateData.renderData)
         }
@@ -564,17 +599,42 @@ export default class WfBusinesRenderOperate {
     }
 
     /**
- * 解析LogicFlow图形数据，填充节点的前后连接线和节点信息
- * @param {Object} graphData - LogicFlow图形数据，包含nodes和edges
- * @returns {Object} 处理后的图形数据
- */
+     * 解析LogicFlow图形数据，填充节点的前后连接线和节点信息
+     * @param {Object} graphData - LogicFlow图形数据，包含nodes和edges
+     * @returns {Object} 处理后的图形数据
+     */
     parseLogicFlowData(graphData) {
         const { nodes = [], edges = [] } = graphData;
 
-        // 创建节点映射，方便快速查找
+        // 创建节点和边的映射，方便快速查找
         const nodeMap = new Map();
+        const edgeMap = new Map();
+
+        // 首先获取最新的模型数据，包含通过setProperties设置的自定义属性
         nodes.forEach(node => {
+            // 获取节点模型的最新属性
+            const nodeModel = this.wfRef.getNodeModelById(node.id);
+            if (nodeModel) {
+                // 合并原始数据和模型中的最新属性
+                node.properties = {
+                    ...node.properties,
+                    ...nodeModel.getProperties()
+                };
+            }
             nodeMap.set(node.id, node);
+        });
+
+        edges.forEach(edge => {
+            // 获取边模型的最新属性
+            const edgeModel = this.wfRef.getEdgeModelById(edge.id);
+            if (edgeModel) {
+                // 合并原始数据和模型中的最新属性
+                edge.properties = {
+                    ...edge.properties,
+                    ...edgeModel.getProperties()
+                };
+            }
+            edgeMap.set(edge.id, edge);
         });
 
         // 初始化每个节点的连接信息
@@ -582,10 +642,11 @@ export default class WfBusinesRenderOperate {
             if (!node.properties) {
                 node.properties = {};
             }
-            node.properties.linesPre = [];
-            node.properties.linesNext = [];
-            node.properties.nodesPre = [];
-            node.properties.nodesNext = [];
+            // 保留现有的连接信息，如果不存在则初始化
+            if (!node.properties.linesPre) node.properties.linesPre = [];
+            if (!node.properties.linesNext) node.properties.linesNext = [];
+            if (!node.properties.nodesPre) node.properties.nodesPre = [];
+            if (!node.properties.nodesNext) node.properties.nodesNext = [];
         });
 
         // 遍历所有边，填充连接信息
@@ -600,30 +661,46 @@ export default class WfBusinesRenderOperate {
                 return;
             }
 
-            // 填充源节点的后续信息
-            sourceNode.properties.linesNext.push(type + edgeId);
-            sourceNode.properties.nodesNext.push({
+            // 填充源节点的后续信息（避免重复添加）
+            if (!sourceNode.properties.linesNext.includes(type + edgeId)) {
+                sourceNode.properties.linesNext.push(type + edgeId);
+            }
+
+            const targetNodeInfo = {
                 nodeId: targetNodeId,
                 nodeType: targetNode.type,
                 nodeName: targetNode.text ? (targetNode.text.value || '') : '',
-            });
+            };
 
-            // 填充目标节点的前置信息
-            targetNode.properties.linesPre.push(type + edgeId);
-            targetNode.properties.nodesPre.push({
+            if (!sourceNode.properties.nodesNext.some(n => n.nodeId === targetNodeId)) {
+                sourceNode.properties.nodesNext.push(targetNodeInfo);
+            }
+
+            // 填充目标节点的前置信息（避免重复添加）
+            if (!targetNode.properties.linesPre.includes(type + edgeId)) {
+                targetNode.properties.linesPre.push(type + edgeId);
+            }
+
+            const sourceNodeInfo = {
                 nodeId: sourceNodeId,
                 nodeType: sourceNode.type
-            });
+            };
+
+            if (!targetNode.properties.nodesPre.some(n => n.nodeId === sourceNodeId)) {
+                targetNode.properties.nodesPre.push(sourceNodeInfo);
+            }
         });
 
-        return graphData;
+        return { nodes, edges };
     }
 
     // 获取流程图最新的数据 - 用于保存工作流
     fWfGetCurrentGraphData() {
         let sendWfDesignData = {}
         if (this.wfRef && this.wfRef.getGraphData()) {
+            console.log("logicFlow原始数据：",this.wfRef.getGraphData())
             let tmpFLogicFlowData = this.parseLogicFlowData(this.wfRef.getGraphData())
+            console.log("原始的流程图信息：",tmpFLogicFlowData)
             // 保存工作流-图形设计信息
             sendWfDesignData = {
                 wf_approve_no: this.stateData.wfBaseInfoSet.wf_approve_no,

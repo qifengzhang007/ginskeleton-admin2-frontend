@@ -14,7 +14,7 @@
 import commonFunc from '@/libs/common_func'
 import { onMounted, reactive, toRefs, useTemplateRef } from 'vue'
 // 修改导入方式，使用命名导入
-import { ProximityConnect } from '@logicflow/extension'
+// import { ProximityConnect } from '@logicflow/extension'
 import LogicFlow from "@logicflow/core";
 import CustomStart from './custom_start.js'
 import CustomStop from './custom_stop.js'
@@ -72,6 +72,10 @@ export default {
       },
       // 审批节点配置->每个节点有属于自己的动态配置参数
       wfNodeSet: {
+        //节点、连线设置参数，记录每次操作的参数
+        // 格式: {nodeType:'',eleId:'',status:''}
+        nodeLineChangeParams:[],
+
         nodeType: '', // 节点类型：node=审批节点，line = 节点连接线
         // 配置页面的可视性
         curSelectedNodeId: '',  //记录当前选中的节点ID
@@ -173,7 +177,7 @@ export default {
             thickness: 1,
           },
         },
-        plugins: [ProximityConnect],
+        // plugins: [ProximityConnect],
         themeMode: 'radius', // 设置圆角主题
         isSilentMode: true, // 仅浏览不可编辑
         adjustEdge: false, // 禁止调整边
