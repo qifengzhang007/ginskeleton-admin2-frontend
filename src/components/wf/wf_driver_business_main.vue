@@ -32,7 +32,7 @@
             <WfDriverBusinessGraph ref="wfDriverBusinessGraphRef" :propFormPage="propFormPage" />
           </el-tab-pane>
           <el-tab-pane label="审批详情" class="tabs-style" name="wfStepDetail">
-            <div style="display: block;height: 2px"></div>
+            <div style="display: block;height: 4px"></div>
             <el-table :data="approveStepHisData" style="width: 100%" size="small">
               <el-table-column prop="node_title" label="节点名称" width="150" />
               <el-table-column prop="approve_action" label="审核动作" width="150">
