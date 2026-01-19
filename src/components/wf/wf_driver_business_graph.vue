@@ -58,6 +58,7 @@ export default {
       },
       // 基本信息配置 -> 所有节点都通用的内容
       wfBaseInfoSet: {
+        // wfApproveNo: '',
         wfNo: '',
         wfName: '',
         wfVersion: 'v1',
