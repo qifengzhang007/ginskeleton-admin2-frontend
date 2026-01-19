@@ -209,7 +209,6 @@ export default class WfBusinesRenderOperate {
         let curNodeItem = this.getCurNodeInfo(nodeId ? nodeId : this.stateData.wfNodeSet.curSelectedNodeId)
         console.log("当前节点信息：", curNodeItem)
         if (curNodeItem.type === 'custom-stop') {
-            console.log("当前流程已经结束，不允许下一步、退回等操作")
             commonFunc.Curd.FailTips("当前流程已经结束，不允许进行任何操作")
             return
         }
