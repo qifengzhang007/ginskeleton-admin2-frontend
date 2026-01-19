@@ -19,7 +19,7 @@
                       <el-form-item label="审批意见">
                         <span style="color: red">*</span>
                         <el-input clearable type="textarea" v-model="propFormPage.curdFormData.approve_ideas" :rows="5"
-                          maxlength="512" show-word-limit />
+                          maxlength="512" show-word-limit :disabled="wfApproveIdeasForbin" />
                       </el-form-item>
                     </el-col>
                   </el-row>
@@ -35,15 +35,15 @@
             <div style="display: block;height: 2px"></div>
             <el-table :data="approveStepHisData" style="width: 100%" size="small">
               <el-table-column prop="node_title" label="节点名称" width="150" />
-              <el-table-column prop="approve_action" label="审核动作" width="150" >
+              <el-table-column prop="approve_action" label="审核动作" width="150">
                 <template #default="scope">
-                  <template v-if="scope.row.approve_action==='wfBack'">
-                    <el-tag type="danger" size="small">{{scope.row.approve_action_name}}</el-tag>
+                  <template v-if="scope.row.approve_action === 'wfBack'">
+                    <el-tag type="danger" size="small">{{ scope.row.approve_action_name }}</el-tag>
                   </template>
                   <template v-else>
-                  <el-tag type="primary" size="small">{{scope.row.approve_action_name}}</el-tag>
+                    <el-tag type="primary" size="small">{{ scope.row.approve_action_name }}</el-tag>
                   </template>
-               </template>
+                </template>
               </el-table-column>
               <el-table-column prop="real_name" label="审核人" width="200" />
               <el-table-column prop="approve_ideas" label="审核意见" />
@@ -106,7 +106,9 @@ export default {
         propWfNodes: [],
       },
       isGraphRendered: false, // 流程图是否已渲染标志位
-      approveStepHisData:[],
+      approveStepHisData: [],
+      // 审批意见框是否禁止
+      wfApproveIdeasForbin: false
     })
 
     const fTabsChange = (tabName) => {
@@ -132,12 +134,13 @@ export default {
         getCurStepInfo(wfParams).then(res => {
           // console.log("获取当前审批节点信息：", res.data.data.data)
           let ItemData = res.data.data.data.wf_step_item
+          console.log("接口获取的流程信息：", ItemData)  //  ItemData.wf_node_type === 'custom-stop' 需要禁止意见填报、各种操作按钮
           // 组装流程审批需要的数据
           // 1.      //  wf-baseinfo、wf-graph 、wf-node-set
           // 渲染工作流需要的数据
           stateData.wfRenderNeedData = {
             // 审批节点、连线状态变更参数
-            approveNodeLineChangeStatusParams: res.data.data.data.approve_action_params||[],
+            approveNodeLineChangeStatusParams: res.data.data.data.approve_action_params || [],
             wfBaseInfoSet: {
               wf_no: ItemData.wf_no,
               wf_name: ItemData.wf_name,
@@ -169,7 +172,13 @@ export default {
 
           // 审批历史数据
           stateData.approveStepHisData = res.data.data.data.history_approve_step_detail || []
-          console.log( stateData.approveStepHisData )
+          // 如果当前流程是结束节点 - 则禁止任何操作
+          if (ItemData.wf_node_type === 'custom-stop') {
+            // 审批意见框禁止输入
+            stateData.wfApproveIdeasForbin = true
+            propFormPage.value.curdFormData.approve_ideas = '审批已经结束'
+            return
+          }
 
         }).catch(errResp => {
           console.log("获取当前审批节点信息失败：", errResp.response.data)

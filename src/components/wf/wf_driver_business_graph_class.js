@@ -4,6 +4,7 @@
  */
 import WfNodeLineStatus from './wf_node_line_status.js'
 import { WfHandlerAction } from '@/api/wf/approve_action'
+import commonFunc from '@/libs/common_func'
 
 // 工作流 - 业务渲染以及操作处理类
 export default class WfBusinesRenderOperate {
@@ -57,7 +58,7 @@ export default class WfBusinesRenderOperate {
     // 获取节点相关的审批人信息
     getNodeApproverInfo(nodeId = '') {
         let tmpNodeItem = this.stateData.wfNodeSet.nodeJoinUsersSet.get(nodeId)
-        console.log("nodeId:", nodeId,"节点相关的审批人信息：", tmpNodeItem)
+        console.log("nodeId:", nodeId, "节点相关的审批人信息：", tmpNodeItem)
         return tmpNodeItem
     }
 
@@ -209,6 +210,7 @@ export default class WfBusinesRenderOperate {
         console.log("当前节点信息：", curNodeItem)
         if (curNodeItem.type === 'custom-stop') {
             console.log("当前流程已经结束，不允许下一步、退回等操作")
+            commonFunc.Curd.FailTips("当前流程已经结束，不允许进行任何操作")
             return
         }
 
@@ -361,7 +363,7 @@ export default class WfBusinesRenderOperate {
                             sql_expr: filterSqlExprItems,
                             next_node_approve_params: filterNextNodeParams,
                             current_wf_graph_data: this.fWfGetCurrentGraphData(),
-                            node_line_change_params:[]
+                            node_line_change_params: []
                         }
 
                         let tmpNextNodeStatusCode = tmpNextNode.type === 'custom-stop' ? 'passed' : 'passing'
@@ -698,9 +700,9 @@ export default class WfBusinesRenderOperate {
     fWfGetCurrentGraphData() {
         let sendWfDesignData = {}
         if (this.wfRef && this.wfRef.getGraphData()) {
-            console.log("logicFlow原始数据：",this.wfRef.getGraphData())
+            console.log("logicFlow原始数据：", this.wfRef.getGraphData())
             let tmpFLogicFlowData = this.parseLogicFlowData(this.wfRef.getGraphData())
-            console.log("原始的流程图信息：",tmpFLogicFlowData)
+            console.log("原始的流程图信息：", tmpFLogicFlowData)
             // 保存工作流-图形设计信息
             sendWfDesignData = {
                 wf_approve_no: this.stateData.wfBaseInfoSet.wf_approve_no,
