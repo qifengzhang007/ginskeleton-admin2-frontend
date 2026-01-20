@@ -45,13 +45,13 @@
                    </template>
                 </template>
               </el-table-column>
-              <el-table-column prop="approve_action" label="审核动作" width="150">
+              <el-table-column prop="approve_action" label="审核动作" width="150"  align="center">
                 <template #default="scope">
                   <template v-if="scope.row.approve_action === 'wfBack'">
                     <el-tag  effect="plain" type="danger" size="small">{{ scope.row.approve_action_name }}</el-tag>
                   </template>
                   <template v-else-if="scope.row.approve_action === '-'">
-                     <el-tag    effect="dark" type="primary" size="small">待审批</el-tag>
+                     <el-tag    effect="dark" type="primary" size="small">当前待审批</el-tag>
                    </template>
                    <template v-else>
                     <el-tag  effect="plain" type="primary" size="small">{{ scope.row.approve_action_name }}</el-tag>
