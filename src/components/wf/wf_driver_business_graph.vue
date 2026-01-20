@@ -58,9 +58,9 @@ export default {
       },
       // 基本信息配置 -> 所有节点都通用的内容
       wfBaseInfoSet: {
-        // wfApproveNo: '',
         wfNo: '',
         wfName: '',
+        wfApproveIdeas: '',
         wfVersion: 'v1',
         wfCreatedTime: commonFunc.DatetimeFormat(),
         wfUpdatedTime: commonFunc.DatetimeFormat(),
@@ -75,7 +75,7 @@ export default {
       wfNodeSet: {
         //节点、连线设置参数，记录每次操作的参数
         // 格式: {nodeType:'',eleId:'',status:''}
-        nodeLineChangeParams:[],
+        nodeLineChangeParams: [],
 
         nodeType: '', // 节点类型：node=审批节点，line = 节点连接线
         // 配置页面的可视性

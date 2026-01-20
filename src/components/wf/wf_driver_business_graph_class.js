@@ -3,7 +3,7 @@
  * 负责处理工作流相关的所有业务逻辑
  */
 import WfNodeLineStatus from './wf_node_line_status.js'
-import { WfHandlerAction } from '@/api/wf/approve_action'
+import { WfHandlerAction, WfSave } from '@/api/wf/approve_action'
 import commonFunc from '@/libs/common_func'
 
 // 工作流 - 业务渲染以及操作处理类
@@ -354,8 +354,24 @@ export default class WfBusinesRenderOperate {
                 break
 
             case 'wfSave':
+                // 保存功能：
+                // 1.表单数据  + 当前审批意见
+                // WfSave
+                let saveParams = {
+                    wf_approve_no: this.propFormPage.value.curdFormData.approve_no,
+                    wf_node_id: curNodeItem.id,
+                    wf_approve_ideas: this.propFormPage.value.curdFormData.approve_ideas
+                }
+                // console.log("保存请求参数", saveParams)
+                WfSave(saveParams).then(res => {
+                    // console.log("保存工作流返回结果：", res.data)
+                    if (res.data.code === 200) {
+                        commonFunc.Curd.SuccessTips('后台保存工作流成功')
+                    }
+                }).catch(errResp => {
+                    commonFunc.Curd.FailTips("后台保存工作流失败：" + errResp.response.data.msg)
+                })
                 break
-
             case 'wfBeforeNext':
                 break
 
@@ -455,14 +471,13 @@ export default class WfBusinesRenderOperate {
                             finalSendParams.node_line_change_params = this.stateData.wfNodeSet.nodeLineChangeParams
                             // console.log("【finalSendParams】：", finalSendParams)
                             WfHandlerAction(finalSendParams).then(res => {
-                                // console.log("处理流程操作步骤返回结果：", res.data)
                                 if (res.data.code === 200) {
-                                    console.log("后台处理流程操作步骤成功：", res.data.msg)
+                                    commonFunc.Curd.SuccessTips('后台保存工作流成功')
                                 }
                                 this.stateData.wfNodeSet.nodeLineChangeParams = []
                             }).catch(errResp => {
                                 this.stateData.wfNodeSet.nodeLineChangeParams = []
-                                console.log("处理流程操作步骤失败：", errResp.response.data)
+                                commonFunc.Curd.FailTips("后台处理流程操作步骤失败：" + errResp.response.data.msg)
                             })
 
                             if (!(curNodeItem.type === 'custom-diverge')) {
@@ -612,6 +627,7 @@ export default class WfBusinesRenderOperate {
             let wfBaseInfoSet = wfRenderNeedData.wfBaseInfoSet
             if (wfBaseInfoSet) {
                 this.stateData.wfBaseInfoSet.wfNo = wfBaseInfoSet.wf_no
+                this.stateData.wfBaseInfoSet.wfApproveIdeas = wfBaseInfoSet.approve_ideas
                 this.stateData.wfBaseInfoSet.wfName = wfBaseInfoSet.wf_name
                 this.stateData.wfBaseInfoSet.wfVersion = wfBaseInfoSet.wf_version
                 this.stateData.wfBaseInfoSet.pageCode = wfBaseInfoSet.page_code

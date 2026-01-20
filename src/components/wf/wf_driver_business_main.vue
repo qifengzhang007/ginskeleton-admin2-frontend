@@ -57,6 +57,7 @@
       <template #footer>
         <div class="drawer-footer">
           <el-button type="primary" @click="fCallEditFunctionBack"> 上一步(wfBack)</el-button>
+          <el-button type="primary" @click="fSaveCurStep"> 保存(wfSave)</el-button>
           <el-button type="primary" @click="fCallEditFunction"> 下一步(wfNext)</el-button>
           <el-button type="primary" @click="fGetWfNodes"> 获取Nodes(wfNodes)</el-button>
           <el-button type="primary" @click="fControlNodeEleDynamicShow"> node元素控制</el-button>
@@ -137,6 +138,7 @@ export default {
           console.log("接口获取的流程信息：", ItemData)  //  ItemData.wf_node_type === 'custom-stop' 需要禁止意见填报、各种操作按钮
           // 组装流程审批需要的数据
           // 1.      //  wf-baseinfo、wf-graph 、wf-node-set
+          propFormPage.value.curdFormData.approve_ideas = ItemData.approve_ideas
           // 渲染工作流需要的数据
           stateData.wfRenderNeedData = {
             // 审批节点、连线状态变更参数
@@ -156,6 +158,7 @@ export default {
               page_name: ItemData.page_name,
               status: ItemData.status,
               remark: ItemData.remark,
+              approve_ideas: ItemData.approve_ideas,
               created_at: ItemData.created_at,
               updated_at: ItemData.updated_at
             },
@@ -295,9 +298,18 @@ export default {
       }
     }
 
+    // 保存当前节点
+    const fSaveCurStep = async () => {
+      if (!propFormPage.value.curdFormData.approve_ideas) {
+        commonFunc.Curd.FailTips('审批意见不能为空')
+        return
+      }
+      await wfDriverBusinessGraphRef.value.fWfAction('wfSave')
+    }
     // 调试函数
     const fDebug = () => {
-      console.log("流程图组件变量-wfNodeSet：", wfDriverBusinessGraphRef.value.wfNodeSet)
+      // console.log("流程图组件变量-wfNodeSet：", wfDriverBusinessGraphRef.value.wfNodeSet)
+
     }
 
     return {
@@ -308,6 +320,7 @@ export default {
       fTabsChange,
       fCallEditFunctionBack,
       fCallEditFunction,
+      fSaveCurStep,
       fWfApproveHandler,
       fGetWfNodes,
       fWfNodeSelectedCallback,

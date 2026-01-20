@@ -8,3 +8,7 @@ export const getCurStepInfo = (params) => {
 export const WfHandlerAction = (params) => {
   return axios.post_raw('wf_approve/handler_action', params)
 }
+// 保存工作流 
+export const WfSave = (params) => {
+  return axios.post('wf_approve/save_current_step', params)
+}

@@ -108,9 +108,9 @@ export default {
         isShowForWf: false,  // 表单审批时控制相关的工作流界面是否显示
         drawerTitle: '',
         curdFormData: {
-          // 工作流需要的字段
+          // 工作流需要的字段（必须在表单添加）
           approve_no: 'wf-buttonCreateEdit-000012',  //wf-buttonCreateEdit-000010 (已正常审批完毕)、
-          form_page_code: 'buttonCreateEdit', // 需要和工作流载入的组件code保持一致
+          form_page_code: 'buttonCreateEdit', // 需要和工作流载入的组件code保持一致，页面固定值
           approve_ideas: '',
           // 表单基本字段
           action: '',
