@@ -33,15 +33,28 @@
           </el-tab-pane>
           <el-tab-pane label="审批详情" class="tabs-style" name="wfStepDetail">
             <div style="display: block;height: 4px"></div>
-            <el-table :data="approveStepHisData" style="width: 100%" size="small">
-              <el-table-column prop="node_title" label="节点名称" width="150" />
+            <el-table :data="approveStepHisData" style="width: 100%" size="small" >
+              <el-table-column prop="node_title" label="节点名称" width="150">
+                <template #default="scope">
+                   <template v-if="scope.row.approve_action === '-'">
+                     <span style="color:#0d57eb;">{{ scope.row.node_title }}</span>
+                     <br> <span style="color:#acacacff;height: 12px;">当前节点 /&nbsp;{{ scope.row.approve_method_name }}</span>
+                   </template>
+                   <template v-else>
+                    {{ scope.row.node_title }}<br> <span style="color:#acacacff;height: 12px;">{{ scope.row.approve_method_name }}</span>
+                   </template>
+                </template>
+              </el-table-column>
               <el-table-column prop="approve_action" label="审核动作" width="150">
                 <template #default="scope">
                   <template v-if="scope.row.approve_action === 'wfBack'">
-                    <el-tag type="danger" size="small">{{ scope.row.approve_action_name }}</el-tag>
+                    <el-tag  effect="plain" type="danger" size="small">{{ scope.row.approve_action_name }}</el-tag>
                   </template>
-                  <template v-else>
-                    <el-tag type="primary" size="small">{{ scope.row.approve_action_name }}</el-tag>
+                  <template v-else-if="scope.row.approve_action === '-'">
+                     <el-tag    effect="dark" type="primary" size="small">待审批</el-tag>
+                   </template>
+                   <template v-else>
+                    <el-tag  effect="plain" type="primary" size="small">{{ scope.row.approve_action_name }}</el-tag>
                   </template>
                 </template>
               </el-table-column>
@@ -150,6 +163,7 @@ export default {
               wf_node_type: ItemData.wf_node_type,
               wf_cur_node_id: ItemData.wf_cur_node_id,
               wf_cur_node_title: ItemData.wf_cur_node_title,
+              approve_method: ItemData.approve_method,
               approve_method_name: ItemData.approve_method_name,
               wf_approve_no: ItemData.wf_approve_no,
               fk_add_user_id: ItemData.fk_add_user_id,
@@ -365,5 +379,14 @@ export default {
 div.el-drawer__footer,
 .drawer-footer {
   text-align: center !important;
+}
+.wait-approve{
+  margin-top: 8px;
+  margin-right: 40px;
+}
+:deep(.el-table .cell) {
+  line-height: 16px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
 }
 </style>

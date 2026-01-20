@@ -86,6 +86,7 @@ export default {
 
         //配置审批人参数
         approveMethod: 1,   // 审批方式：1-单人单审，2-多人单审，3-多人并审，4-多人串审
+        approveMethodName: '',
         approveUsers: {
           //指定人员, // {"user_name": "1001", "real_name": "test001"},
           setUserList: [],

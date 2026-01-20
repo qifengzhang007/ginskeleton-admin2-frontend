@@ -400,6 +400,7 @@ export default class WfBusinesRenderOperate {
                             wf_name: this.stateData.wfBaseInfoSet.wfName,
                             wf_version: this.stateData.wfBaseInfoSet.wfVersion,
                             wf_approve_no: this.propFormPage.value.curdFormData.approve_no,
+                            approve_method: this.stateData.wfBaseInfoSet.approveMethod,
                             wf_node_id: curNodeItem.id,
                             wf_node_type: curNodeItem.type,
                             wf_node_title: curNodeItem.text.value || '',
@@ -627,6 +628,8 @@ export default class WfBusinesRenderOperate {
             let wfBaseInfoSet = wfRenderNeedData.wfBaseInfoSet
             if (wfBaseInfoSet) {
                 this.stateData.wfBaseInfoSet.wfNo = wfBaseInfoSet.wf_no
+                this.stateData.wfBaseInfoSet.approveMethod = wfBaseInfoSet.approve_method
+                this.stateData.wfBaseInfoSet.approveMethodName = wfBaseInfoSet.approve_method_name
                 this.stateData.wfBaseInfoSet.wfApproveIdeas = wfBaseInfoSet.approve_ideas
                 this.stateData.wfBaseInfoSet.wfName = wfBaseInfoSet.wf_name
                 this.stateData.wfBaseInfoSet.wfVersion = wfBaseInfoSet.wf_version
