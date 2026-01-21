@@ -80,6 +80,7 @@ export default {
         nodeType: '', // 节点类型：node=审批节点，line = 节点连接线
         // 配置页面的可视性
         curSelectedNodeId: '',  //记录当前选中的节点ID
+        wfApproveStepCurrentId: 0, // 后台存储当前审批步骤表的id
         curNodeViewSet: {},  //记录当前节点关于页面可视化设置数组列表
         curNodeViewSetArray: [],  //用于渲染界面数据(属于临时展示性数据)
         nodeViewSet: new Map(),  // 所有节点关于页面可视化、只读性配置全量信息

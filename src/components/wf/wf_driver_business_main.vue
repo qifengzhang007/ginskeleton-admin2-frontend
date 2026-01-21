@@ -53,7 +53,7 @@
                     <el-tag effect="plain" type="danger" size="small">{{ scope.row.approve_action_name }}</el-tag>
                   </template>
                   <template v-else-if="scope.row.approve_action === '-'">
-                    <el-tag effect="dark" type="primary" size="small">待审批...</el-tag>
+                    <el-tag effect="dark" type="primary" size="small">待审批</el-tag>
                   </template>
                   <template v-else>
                     <el-tag effect="plain" type="primary" size="small">{{ scope.row.approve_action_name }}</el-tag>
@@ -149,7 +149,7 @@ export default {
           // console.log("获取当前审批节点信息：", res.data.data.data)
           let ItemData = res.data.data.data.wf_step_item
           console.log("接口获取的流程信息：", ItemData)  //  ItemData.wf_node_type === 'custom-stop' 需要禁止意见填报、各种操作按钮
-          // 组装流程审批需要的数据
+          // 组装流程审批需要的数据 
           // 1.      //  wf-baseinfo、wf-graph 、wf-node-set
           propFormPage.value.curdFormData.approve_ideas = ItemData.approve_ideas
           // 渲染工作流需要的数据
@@ -162,6 +162,7 @@ export default {
               wf_version: ItemData.wf_version,
               wf_node_type: ItemData.wf_node_type,
               wf_cur_node_id: ItemData.wf_cur_node_id,
+              wf_approve_step_current_id: ItemData.wf_approve_step_current_id, // 当前审批节表的id
               wf_cur_node_title: ItemData.wf_cur_node_title,
               approve_method: ItemData.approve_method,
               approve_method_name: ItemData.approve_method_name,

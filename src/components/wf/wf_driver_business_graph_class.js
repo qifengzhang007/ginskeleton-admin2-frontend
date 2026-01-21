@@ -265,13 +265,15 @@ export default class WfBusinesRenderOperate {
                         this.stateData.wfNodeSet.nodeType = tmpPreNode.type
                         this.stateData.wfNodeSet.curSelectedNodeId = tmpPreNode.id
                         // 开始构建后端需要记录的参数
-                        //1.记录审批操作明细
+                        //1.记录审批操作明细 this.stateData.wfNodeSet.wfApproveStepCurrentId
                         let approveAction = {
                             wf_no: this.stateData.wfBaseInfoSet.wfNo,
                             wf_name: this.stateData.wfBaseInfoSet.wfName,
                             wf_version: this.stateData.wfBaseInfoSet.wfVersion,
                             wf_approve_no: this.propFormPage.value.curdFormData.approve_no,
+                            approve_method: this.stateData.wfBaseInfoSet.approveMethod,
                             wf_node_id: curNodeItem.id,
+                            wf_approve_step_current_id: this.stateData.wfNodeSet.wfApproveStepCurrentId,
                             wf_node_type: curNodeItem.type,
                             wf_node_title: curNodeItem.text.value || '',
                             is_view: 1,
@@ -296,7 +298,7 @@ export default class WfBusinesRenderOperate {
                             wf_node_id: tmpPreNode.id,
                             wf_node_title: tmpPreNode.text.value || '',
                             fk_wf_design_info_id: 0,
-                            approve_method: tmpPreApproverInfo.approveMethod || '',
+                            approve_method: tmpPreApproverInfo.approveMethod || 1,
                             approve_set_user_list: tmpPreApproverInfo.approveUsers.setUserList,
                             approve_set_post_list: tmpPreApproverInfo.approveUsers.setPostList,
                             approve_find_user_by_sql_expr: tmpPreApproverInfo.approveUsers.findUserBySqlExpr,
@@ -335,12 +337,12 @@ export default class WfBusinesRenderOperate {
                             WfHandlerAction(finalSendParams).then(res => {
                                 console.log("处理流程操作步骤返回结果：", res.data)
                                 if (res.data.code === 200) {
-                                    console.log("后台处理流程操作步骤成功：", res.data.msg)
+                                    commonFunc.Curd.SuccessTips('工作流退回成功')
                                 }
                                 this.stateData.wfNodeSet.nodeLineChangeParams = []
                             }).catch(errResp => {
                                 this.stateData.wfNodeSet.nodeLineChangeParams = []
-                                console.log("处理流程操作步骤失败：", errResp.response.data)
+                                commonFunc.Curd.SuccessTips('工作流退回失败：' + errResp.response.data)
                             })
 
                             if (!(curNodeItem.type === 'custom-merge')) {
@@ -366,7 +368,7 @@ export default class WfBusinesRenderOperate {
                 WfSave(saveParams).then(res => {
                     // console.log("保存工作流返回结果：", res.data)
                     if (res.data.code === 200) {
-                        commonFunc.Curd.SuccessTips('后台保存工作流成功')
+                        commonFunc.Curd.SuccessTips('保存工作流成功')
                     }
                 }).catch(errResp => {
                     commonFunc.Curd.FailTips("后台保存工作流失败：" + errResp.response.data.msg)
@@ -402,6 +404,7 @@ export default class WfBusinesRenderOperate {
                             wf_approve_no: this.propFormPage.value.curdFormData.approve_no,
                             approve_method: this.stateData.wfBaseInfoSet.approveMethod,
                             wf_node_id: curNodeItem.id,
+                            wf_approve_step_current_id: this.stateData.wfNodeSet.wfApproveStepCurrentId,
                             wf_node_type: curNodeItem.type,
                             wf_node_title: curNodeItem.text.value || '',
                             is_view: 1,
@@ -426,7 +429,7 @@ export default class WfBusinesRenderOperate {
                             wf_node_id: tmpNextNode.id,
                             wf_node_title: tmpNextNode.text.value || '',
                             fk_wf_design_info_id: 0,
-                            approve_method: tmpNextApproverInfo.approveMethod || '',
+                            approve_method: tmpNextApproverInfo.approveMethod || 1,
                             approve_set_user_list: tmpNextApproverInfo.approveUsers.setUserList,
                             approve_set_post_list: tmpNextApproverInfo.approveUsers.setPostList,
                             approve_find_user_by_sql_expr: tmpNextApproverInfo.approveUsers.findUserBySqlExpr,
@@ -470,10 +473,10 @@ export default class WfBusinesRenderOperate {
                             this.changeNodeStatus(tmpNextNode.type, tmpNextNode.id, tmpNextNodeStatusCode)
 
                             finalSendParams.node_line_change_params = this.stateData.wfNodeSet.nodeLineChangeParams
-                            // console.log("【finalSendParams】：", finalSendParams)
+                            console.log("【finalSendParams】：", finalSendParams)
                             WfHandlerAction(finalSendParams).then(res => {
                                 if (res.data.code === 200) {
-                                    commonFunc.Curd.SuccessTips('后台保存工作流成功')
+                                    commonFunc.Curd.SuccessTips('工作流提交成功')
                                 }
                                 this.stateData.wfNodeSet.nodeLineChangeParams = []
                             }).catch(errResp => {
@@ -505,16 +508,7 @@ export default class WfBusinesRenderOperate {
         }
 
         console.log("提交前端界面数据到后端、后台保存")
-        // 开始组装数据- 组装一个大对象 - 提交给后台
-        // 1.当前流程图的所有信息
-        // 2.当前审批节点+连线相关的后台sql等事件
-        // 3.整个表单的基本信息
-        // let approveActionParams = {
-        //     wfNodeId: curNodeItem.id,
-        //     wfNodeType: curNodeItem.type,
-        //     wfLineId: this.getEleOriginId(item.id),
-        //     wfLineType: 'polyline',
-        // }
+
     }
 
     getCurNodeBindEvents(paramsWfAction = '', curNodeBindEleIds = []) {
@@ -637,6 +631,7 @@ export default class WfBusinesRenderOperate {
                 // 设置当前审批节点信息
                 this.stateData.wfNodeSet.nodeType = wfBaseInfoSet.wf_node_type
                 this.stateData.wfNodeSet.curSelectedNodeId = wfBaseInfoSet.wf_cur_node_id
+                this.stateData.wfNodeSet.wfApproveStepCurrentId = wfBaseInfoSet.wf_approve_step_current_id
                 this.wfNodeSetJsonStr = wfRenderNeedData.wfNodeSetData
                 let wfNodeSetData = this.jsonStringClean(wfRenderNeedData.wfNodeSetData)
                 const parsedData = JSON.parse(wfNodeSetData);
