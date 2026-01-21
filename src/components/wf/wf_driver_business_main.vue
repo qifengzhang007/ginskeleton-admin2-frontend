@@ -7,8 +7,9 @@
         <el-tabs v-model="tabsActiveName" @tab-change="fTabsChange">
           <el-tab-pane label="流程表单" class="tabs-style" name="formPage">
             <div class="approve-formpage">
-              <CreateEditForm ref="createEditFormRef" :propCreateEdit="propFormPage"
-                @fWfApproveHandler="fWfApproveHandler" />
+              <!-- <CreateEditForm ref="createEditFormRef" :propCreateEdit="propFormPage"
+                @fWfApproveHandler="fWfApproveHandler" /> -->
+                  <component   :is="propFormPage.curdFormData.form_page_code"   ref="createEditFormRef"   :propCreateEdit="propFormPage" @fWfApproveHandler="fWfApproveHandler"  />              
             </div>
 
             <GroupPanel title="审批操作" :collapse="true" :groupIsShow="true">
@@ -89,7 +90,7 @@ import { reactive, toRefs, ref, watch, nextTick } from 'vue'
 import WfDriverBusinessGraph from './wf_driver_business_graph.vue'
 import WfLoopSelectNode from './wf_loop_select_node.vue'
 import GroupPanel from '@/components/common/group_panel.vue'
-import CreateEditForm from '@/components/system-setting/button/create_edit_form.vue'
+import buttonCreateEdit from '@/components/system-setting/button/create_edit_form.vue'
 import { getCurStepInfo } from '@/api/wf/approve_action'
 import commonFunc from "@/libs/common_func.js";
 
@@ -98,7 +99,7 @@ export default {
   components: {
     WfDriverBusinessGraph,
     GroupPanel,
-    CreateEditForm,
+    buttonCreateEdit,
     WfLoopSelectNode,
   },
   props: {

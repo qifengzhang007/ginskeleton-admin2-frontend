@@ -60,7 +60,7 @@ import commonFunc from '@/libs/common_func'
 import { create, edit } from '@/api/system-setting/button'
 
 export default {
-  name: "CreateEditForm",
+  name: "buttonCreateEdit",
   components: {
   },
   props: {
