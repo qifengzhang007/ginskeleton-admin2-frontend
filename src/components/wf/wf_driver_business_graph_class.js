@@ -3,7 +3,7 @@
  * 负责处理工作流相关的所有业务逻辑
  */
 import WfNodeLineStatus from './wf_node_line_status.js'
-import { WfHandlerAction, WfSave } from '@/api/wf/approve_action'
+import { WfHandlerAction, WfSave, WfRecall } from '@/api/wf/approve_action'
 import commonFunc from '@/libs/common_func'
 
 // 工作流 - 业务渲染以及操作处理类
@@ -293,6 +293,7 @@ export default class WfBusinesRenderOperate {
                         // 3.提交下一个审批节点的sql表达式 - 判断下一个节点的审批人是否存在
                         // console.log("下一个节点的审批人信息：", tmpPreApproverInfo)
                         let filterNextNodeParams = {
+                            wf_commit_user_id: this.propFormPage.value.curdFormData.wf_commit_user_id,
                             wf_approve_no: this.propFormPage.value.curdFormData.approve_no,
                             wf_node_type: tmpPreNode.type,
                             wf_node_id: tmpPreNode.id,
@@ -398,6 +399,7 @@ export default class WfBusinesRenderOperate {
                         // 开始构建后端需要记录的参数
                         //1.记录审批操作明细
                         let approveAction = {
+                            wf_commit_user_id: this.propFormPage.value.curdFormData.wf_commit_user_id,
                             wf_no: this.stateData.wfBaseInfoSet.wfNo,
                             wf_name: this.stateData.wfBaseInfoSet.wfName,
                             wf_version: this.stateData.wfBaseInfoSet.wfVersion,
@@ -502,7 +504,25 @@ export default class WfBusinesRenderOperate {
             case 'passing':
                 this.changeNodeStatus(curNodeItem.type, curNodeItem.id, 'passing')
                 break
-
+            case 'wfRecall':
+                if (curNodeItem.type === 'custom-start') {
+                    commonFunc.Curd.FailTips("开始节点不允许执行撤回操作")
+                    return
+                }
+                // 撤回流程
+                let recallParams = {
+                    wf_approve_step_current_id: this.stateData.wfNodeSet.wfApproveStepCurrentId,
+                    wf_approve_no: this.propFormPage.value.curdFormData.approve_no,
+                    node_type: curNodeItem.type
+                }
+                WfRecall(recallParams).then(res => {
+                    if (res.data.code === 200) {
+                        commonFunc.Curd.SuccessTips('工作流撤回成功')
+                    }
+                }).catch(errResp => {
+                    commonFunc.Curd.FailTips("撤回操作失败：" + errResp.response.data.msg)
+                })
+                break;
             default:
                 console.log("wf 未知操作 action：", action)
         }

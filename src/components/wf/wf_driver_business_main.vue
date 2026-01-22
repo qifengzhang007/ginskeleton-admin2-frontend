@@ -9,7 +9,8 @@
             <div class="approve-formpage">
               <!-- <CreateEditForm ref="createEditFormRef" :propCreateEdit="propFormPage"
                 @fWfApproveHandler="fWfApproveHandler" /> -->
-                  <component   :is="propFormPage.curdFormData.form_page_code"   ref="createEditFormRef"   :propCreateEdit="propFormPage" @fWfApproveHandler="fWfApproveHandler"  />              
+              <component :is="propFormPage.curdFormData.form_page_code" ref="createEditFormRef"
+                :propCreateEdit="propFormPage" @fWfApproveHandler="fWfApproveHandler" />
             </div>
 
             <GroupPanel title="审批操作" :collapse="true" :groupIsShow="true">
@@ -73,6 +74,7 @@
       <template #footer>
         <div class="drawer-footer">
           <el-button type="primary" @click="fCallEditFunctionBack"> 上一步(wfBack)</el-button>
+          <el-button type="primary" :disabled="!wfIsAllowRecall" @click="fRecall"> 撤回(wfRecall)</el-button>
           <el-button type="primary" @click="fSaveCurStep"> 保存(wfSave)</el-button>
           <el-button type="primary" @click="fCallEditFunction"> 下一步(wfNext)</el-button>
           <el-button type="primary" @click="fGetWfNodes"> 获取Nodes(wfNodes)</el-button>
@@ -93,6 +95,7 @@ import GroupPanel from '@/components/common/group_panel.vue'
 import buttonCreateEdit from '@/components/system-setting/button/create_edit_form.vue'
 import { getCurStepInfo } from '@/api/wf/approve_action'
 import commonFunc from "@/libs/common_func.js";
+import { useUserStore } from "@/store/system-setting/user";
 
 export default {
   name: "WfDriverBusinessMain",
@@ -109,6 +112,7 @@ export default {
   setup(props, context) {
     const { propFormPage } = toRefs(props)
 
+    let userStore = useUserStore()
     const createEditFormRef = ref(null)
     const wfDriverBusinessGraphRef = ref(null)
 
@@ -125,7 +129,9 @@ export default {
       isGraphRendered: false, // 流程图是否已渲染标志位
       approveStepHisData: [],
       // 审批意见框是否禁止
-      wfApproveIdeasForbin: false
+      wfApproveIdeasForbin: false,
+      // 工作流是否允许撤回
+      wfIsAllowRecall: false,
     })
 
     const fTabsChange = (tabName) => {
@@ -147,9 +153,9 @@ export default {
           form_page_code: propFormPage.value.curdFormData.form_page_code,
         }
         getCurStepInfo(wfParams).then(res => {
-          // console.log("获取当前审批节点信息：", res.data.data.data)
+          console.log("接口返回", res.data.data.data)
           let ItemData = res.data.data.data.wf_step_item
-          console.log("接口获取的流程信息：", ItemData)  //  ItemData.wf_node_type === 'custom-stop' 需要禁止意见填报、各种操作按钮
+          //console.log("接口获取的流程信息：", ItemData)  //  ItemData.wf_node_type === 'custom-stop' 需要禁止意见填报、各种操作按钮
           // 组装流程审批需要的数据 
           // 1.      //  wf-baseinfo、wf-graph 、wf-node-set
           propFormPage.value.curdFormData.approve_ideas = ItemData.approve_ideas
@@ -197,6 +203,12 @@ export default {
             stateData.wfApproveIdeasForbin = true
             propFormPage.value.curdFormData.approve_ideas = '审批已经结束'
             return
+          }
+          // 获取历史步骤-倒数第二条记录属于当前人审批——则有条件撤回，倒数第一条为最新的审批人
+          let lastStep = stateData.approveStepHisData[stateData.approveStepHisData.length - 2]
+          if (lastStep) {
+            // 工作流是否允许撤回条件：当前登录用户是最近一次的审批人
+            stateData.wfIsAllowRecall = lastStep.fk_approve_user_id === userStore.getUserInfo.id
           }
 
         }).catch(errResp => {
@@ -314,6 +326,11 @@ export default {
       }
     }
 
+    // 撤回流程
+    const fRecall = async () => {
+      await wfDriverBusinessGraphRef.value.fWfAction('wfRecall')
+    }
+
     // 保存当前节点
     const fSaveCurStep = async () => {
       if (!propFormPage.value.curdFormData.approve_ideas) {
@@ -337,6 +354,7 @@ export default {
       fCallEditFunctionBack,
       fCallEditFunction,
       fSaveCurStep,
+      fRecall,
       fWfApproveHandler,
       fGetWfNodes,
       fWfNodeSelectedCallback,
