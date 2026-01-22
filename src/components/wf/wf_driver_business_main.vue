@@ -73,7 +73,7 @@
 
       <template #footer>
         <div class="drawer-footer">
-          <el-button type="primary" @click="fCallEditFunctionBack"> 上一步(wfBack)</el-button>
+          <el-button type="primary" @click="fCallEditFunctionBack"> 退回(wfBack)</el-button>
           <el-button type="primary" :disabled="!wfIsAllowRecall" @click="fRecall"> 撤回(wfRecall)</el-button>
           <el-button type="primary" @click="fSaveCurStep"> 保存(wfSave)</el-button>
           <el-button type="primary" @click="fCallEditFunction"> 下一步(wfNext)</el-button>
