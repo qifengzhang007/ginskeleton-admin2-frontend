@@ -110,7 +110,7 @@ export default {
         curdFormData: {
           // 工作流需要的字段（必须在表单添加）
           wf_commit_user_id: 1,  // 流程发起人 - 表单中必须存储(可以是当前登录人或者表单中的创建人字段)
-          approve_no: 'wf-buttonCreateEdit-000024',  //wf-buttonCreateEdit-000013
+          approve_no: 'wf-buttonCreateEdit-000028',  //wf-buttonCreateEdit-000013
           form_page_code: 'buttonCreateEdit', // 需要和工作流载入的组件code保持一致，页面固定值
           approve_ideas: '',
           // 表单基本字段

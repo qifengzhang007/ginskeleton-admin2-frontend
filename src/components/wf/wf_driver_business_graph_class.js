@@ -267,6 +267,7 @@ export default class WfBusinesRenderOperate {
                         // 开始构建后端需要记录的参数
                         //1.记录审批操作明细 this.stateData.wfNodeSet.wfApproveStepCurrentId
                         let approveAction = {
+                            wf_commit_user_id: this.propFormPage.value.curdFormData.wf_commit_user_id,
                             wf_no: this.stateData.wfBaseInfoSet.wfNo,
                             wf_name: this.stateData.wfBaseInfoSet.wfName,
                             wf_version: this.stateData.wfBaseInfoSet.wfVersion,
@@ -281,19 +282,18 @@ export default class WfBusinesRenderOperate {
                             approve_ideas: this.propFormPage.value.curdFormData.approve_ideas,
                             page_code: this.propFormPage.value.curdFormData.form_page_code,
                         }
-                        console.log("【退回】记录步骤需要的参数：", approveAction)
+                        // console.log("【退回】记录步骤需要的参数：", approveAction)
                         // 2.过滤出后台需要执行的sql语句表达式
                         for (let index in filterSqlExprItems) {
                             filterSqlExprItems[index].sqlCodeReplaced = this.replaceSqlExprVar(filterSqlExprItems[index].sqlCode)
                         }
 
-                        console.log("【退回】当前节点即将跳转到的前一个节点：", tmpPreNode)
+                        // console.log("【退回】当前节点即将跳转到的前一个节点：", tmpPreNode)
                         // console.log("后台需要执行的sql表达式：", filterSqlExprItems)
                         // 下一个节点的审批人信息(当前节点提交成功后，现在的下一个节点就是最新的当前节点信息)
                         // 3.提交下一个审批节点的sql表达式 - 判断下一个节点的审批人是否存在
                         // console.log("下一个节点的审批人信息：", tmpPreApproverInfo)
                         let filterNextNodeParams = {
-                            wf_commit_user_id: this.propFormPage.value.curdFormData.wf_commit_user_id,
                             wf_approve_no: this.propFormPage.value.curdFormData.approve_no,
                             wf_node_type: tmpPreNode.type,
                             wf_node_id: tmpPreNode.id,
@@ -336,7 +336,6 @@ export default class WfBusinesRenderOperate {
                             finalSendParams.node_line_change_params = this.stateData.wfNodeSet.nodeLineChangeParams
                             // console.log("【后退 - finalSendParams】：", finalSendParams)
                             WfHandlerAction(finalSendParams).then(res => {
-                                console.log("处理流程操作步骤返回结果：", res.data)
                                 if (res.data.code === 200) {
                                     commonFunc.Curd.SuccessTips('工作流退回成功')
                                 }
@@ -475,7 +474,7 @@ export default class WfBusinesRenderOperate {
                             this.changeNodeStatus(tmpNextNode.type, tmpNextNode.id, tmpNextNodeStatusCode)
 
                             finalSendParams.node_line_change_params = this.stateData.wfNodeSet.nodeLineChangeParams
-                            console.log("【finalSendParams】：", finalSendParams)
+                            // console.log("【finalSendParams】：", finalSendParams)
                             WfHandlerAction(finalSendParams).then(res => {
                                 if (res.data.code === 200) {
                                     commonFunc.Curd.SuccessTips('工作流提交成功')
@@ -518,9 +517,11 @@ export default class WfBusinesRenderOperate {
                 WfRecall(recallParams).then(res => {
                     if (res.data.code === 200) {
                         commonFunc.Curd.SuccessTips('工作流撤回成功')
+                        this.stateData.wfNodeSet.nodeLineChangeParams=[]
                     }
                 }).catch(errResp => {
                     commonFunc.Curd.FailTips("撤回操作失败：" + errResp.response.data.msg)
+                     this.stateData.wfNodeSet.nodeLineChangeParams=[]
                 })
                 break;
             default:
