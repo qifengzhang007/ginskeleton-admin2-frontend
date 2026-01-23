@@ -40,12 +40,15 @@
                 <template #default="scope">
                   <template v-if="scope.row.approve_action === '-'">
                     <span style="color:#0d57eb;">{{ scope.row.node_title }}</span>
-                    <br> <span style="color:#acacacff;height: 12px;">当前节点 /&nbsp;{{ scope.row.approve_method_name
-                    }}</span>
+                    <br>
+                    <span style="color:#0d57eb;height: 12px;">当前节点 /&nbsp;
+                      {{ scope.row.approve_method_name }}</span>
                   </template>
                   <template v-else>
-                    {{ scope.row.node_title }}<br> <span style="color:#acacacff;height: 12px;">{{
-                      scope.row.approve_method_name }}</span>
+                    {{ scope.row.node_title }}<br>
+                    <span style="color:#acacacff;height: 12px;">
+                      {{ scope.row.approve_method_name }}
+                    </span>
                   </template>
                 </template>
               </el-table-column>
