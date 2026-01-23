@@ -474,7 +474,7 @@ export default class WfBusinesRenderOperate {
                             this.changeNodeStatus(tmpNextNode.type, tmpNextNode.id, tmpNextNodeStatusCode)
 
                             finalSendParams.node_line_change_params = this.stateData.wfNodeSet.nodeLineChangeParams
-                            // console.log("【finalSendParams】：", finalSendParams)
+                            console.log("【finalSendParams】：", finalSendParams)
                             WfHandlerAction(finalSendParams).then(res => {
                                 if (res.data.code === 200) {
                                     commonFunc.Curd.SuccessTips('工作流提交成功')
@@ -482,7 +482,7 @@ export default class WfBusinesRenderOperate {
                                 this.stateData.wfNodeSet.nodeLineChangeParams = []
                             }).catch(errResp => {
                                 this.stateData.wfNodeSet.nodeLineChangeParams = []
-                                commonFunc.Curd.FailTips("后台处理流程操作步骤失败：" + errResp.response.data.msg)
+                                commonFunc.Curd.FailTips("流程提交异常：" + errResp.response.data.msg)
                             })
 
                             if (!(curNodeItem.type === 'custom-diverge')) {
@@ -517,11 +517,11 @@ export default class WfBusinesRenderOperate {
                 WfRecall(recallParams).then(res => {
                     if (res.data.code === 200) {
                         commonFunc.Curd.SuccessTips('工作流撤回成功')
-                        this.stateData.wfNodeSet.nodeLineChangeParams=[]
+                        this.stateData.wfNodeSet.nodeLineChangeParams = []
                     }
                 }).catch(errResp => {
                     commonFunc.Curd.FailTips("撤回操作失败：" + errResp.response.data.msg)
-                     this.stateData.wfNodeSet.nodeLineChangeParams=[]
+                    this.stateData.wfNodeSet.nodeLineChangeParams = []
                 })
                 break;
             default:
