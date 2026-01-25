@@ -109,8 +109,9 @@ export default {
         drawerTitle: '',
         curdFormData: {
           // 工作流需要的字段（必须在表单添加）
+          form_id_uuid: '',  // 业务表单的id（uuid）, 用于后台统一存储业务表单的唯一id
           wf_commit_user_id: 1,  // 流程发起人 - 表单中必须存储(可以是当前登录人或者表单中的创建人字段)
-          approve_no: 'wf-buttonCreateEdit-000026',  //wf-buttonCreateEdit-000013
+          approve_no: 'wf-buttonCreateEdit-000028',  //wf-buttonCreateEdit-000013
           form_page_code: 'buttonCreateEdit', // 需要和工作流载入的组件code保持一致，页面固定值
           approve_ideas: '',
           // 表单基本字段
@@ -193,6 +194,7 @@ export default {
       const selectedArray = stateData.tableRef.getSelectionRows()
       if (commonFunc.Curd.EditCheck(selectedArray.length === 1)) {
         stateData.curdCreateEdit.curdFormData = Object.assign({}, stateData.curdCreateEdit.curdFormData, selectedArray[0])
+         stateData.curdCreateEdit.curdFormData.form_id_uuid = String(stateData.curdCreateEdit.curdFormData.id)
         delete stateData.curdCreateEdit.curdFormData['created_at']  // 去除更新无关的字段
         delete stateData.curdCreateEdit.curdFormData['updated_at']
       } else {

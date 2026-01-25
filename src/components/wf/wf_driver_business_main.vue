@@ -76,13 +76,13 @@
 
       <template #footer>
         <div class="drawer-footer">
-          <el-button type="primary" @click="fCallEditFunctionBack"> 退回(wfBack)</el-button>
-          <el-button type="primary" :disabled="!wfIsAllowRecall" @click="fRecall"> 撤回(wfRecall)</el-button>
-          <el-button type="primary" @click="fSaveCurStep"> 保存(wfSave)</el-button>
-          <el-button type="primary" @click="fCallEditFunction"> 下一步(wfNext)</el-button>
-          <el-button type="primary" @click="fGetWfNodes"> 获取Nodes(wfNodes)</el-button>
+          <el-button type="primary" :disabled="wfBackIsDisabled" @click="fCallEditFunctionBack"> 退回(wfBack)</el-button>
+          <el-button type="primary" :disabled="wfRecallIsDisabled" @click="fRecall"> 撤回(wfRecall)</el-button>
+          <el-button type="primary" :disabled="wfSaveIsDisabled" @click="fSaveCurStep"> 保存(wfSave)</el-button>
+          <el-button type="primary" :disabled="wfNextIsDisabled" @click="fCallEditFunction"> 下一步(wfNext)</el-button>
+          <!-- <el-button type="primary" @click="fGetWfNodes"> 获取Nodes(wfNodes)</el-button> -->
           <el-button type="primary" @click="fControlNodeEleDynamicShow"> node元素控制</el-button>
-          <el-button type="primary" @click="fDebug"> 调试</el-button>
+          <!-- <el-button type="primary" @click="fDebug"> 调试</el-button> -->
         </div>
       </template>
     </el-drawer>
@@ -134,7 +134,13 @@ export default {
       // 审批意见框是否禁止
       wfApproveIdeasForbin: false,
       // 工作流是否允许撤回
-      wfIsAllowRecall: false,
+      wfRecallIsDisabled: false,
+      // 工作流是否允许下一步(提交)
+      wfNextIsDisabled: false,
+      // 工作流是否允许上一步(退回)
+      wfBackIsDisabled: false,
+      // 工作流保存是否禁用
+      wfSaveIsDisabled: false,
     })
 
     const fTabsChange = (tabName) => {
@@ -200,18 +206,33 @@ export default {
 
           // 审批历史数据
           stateData.approveStepHisData = res.data.data.data.history_approve_step_detail || []
+          // 获取历史步骤-倒数第二条记录属于当前人审批——则有条件撤回，倒数第一条为最新的审批人
+          let lastStep = stateData.approveStepHisData[stateData.approveStepHisData.length - 2]
+          if (lastStep) {
+            // 工作流是否允许撤回条件：当前登录用户是最近一次的审批人
+            stateData.wfRecallIsDisabled = lastStep.fk_approve_user_id === userStore.getUserInfo.id
+          }
+
+          // 当前审批人不是登录人，禁止如下操作
+          if((ItemData.approve_final_users+",").indexOf(userStore.getUserInfo.id+",") === -1 ){
+            stateData.wfSaveIsDisabled=true
+            stateData.wfBackIsDisabled=true
+            stateData.wfNextIsDisabled = true
+          }
+
           // 如果当前流程是结束节点 - 则禁止任何操作
           if (ItemData.wf_node_type === 'custom-stop') {
             // 审批意见框禁止输入
             stateData.wfApproveIdeasForbin = true
             propFormPage.value.curdFormData.approve_ideas = '审批已经结束'
-            return
-          }
-          // 获取历史步骤-倒数第二条记录属于当前人审批——则有条件撤回，倒数第一条为最新的审批人
-          let lastStep = stateData.approveStepHisData[stateData.approveStepHisData.length - 2]
-          if (lastStep) {
-            // 工作流是否允许撤回条件：当前登录用户是最近一次的审批人
-            stateData.wfIsAllowRecall = lastStep.fk_approve_user_id === userStore.getUserInfo.id
+            // 撤回禁止
+            stateData.wfRecallIsDisabled = true
+            // 退回禁止
+            stateData.wfBackIsDisabled = true
+            // 保存禁止
+            stateData.wfSaveIsDisabled = true
+            // 下一步禁止
+            stateData.wfNextIsDisabled = true
           }
 
         }).catch(errResp => {

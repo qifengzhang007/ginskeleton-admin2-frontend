@@ -398,6 +398,7 @@ export default class WfBusinesRenderOperate {
                         // 开始构建后端需要记录的参数
                         //1.记录审批操作明细
                         let approveAction = {
+                            form_id_uuid: this.propFormPage.value.curdFormData.form_id_uuid,
                             wf_commit_user_id: this.propFormPage.value.curdFormData.wf_commit_user_id,
                             wf_no: this.stateData.wfBaseInfoSet.wfNo,
                             wf_name: this.stateData.wfBaseInfoSet.wfName,
