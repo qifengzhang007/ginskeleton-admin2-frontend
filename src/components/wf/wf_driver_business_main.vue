@@ -25,6 +25,19 @@
                       </el-form-item>
                     </el-col>
                   </el-row>
+
+                  <el-row justify="space-between">
+                    <el-col :span="24">
+                       <el-form-item label="@ 抄送/知会 人员">  
+                     	<el-input-tag v-model="wfMentionUsers" placeholder="请选择用户"  tag-type="primary" tag-effect="light" @remove-tag="fRemoveTag">
+                           <template #prefix>  <el-icon><Message /></el-icon>  </template>
+                           <template #suffix> <el-icon @click="fSelectUser"><Search/></el-icon>  </template>
+                      </el-input-tag >
+                       </el-form-item>
+
+                    </el-col>
+                  </el-row>
+
                 </div>
               </template>
             </GroupPanel>
@@ -76,17 +89,40 @@
 
       <template #footer>
         <div class="drawer-footer">
-          <el-button type="primary" :disabled="wfBackIsDisabled" @click="fCallEditFunctionBack"> 退回(wfBack)</el-button>
-          <el-button type="primary" :disabled="wfRecallIsDisabled" @click="fRecall"> 撤回(wfRecall)</el-button>
+          <el-dropdown split-button type="primary"  @click="fCallEditFunctionBack">
+          退回到上一步
+          <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item  @click="fRecall">撤回流程</el-dropdown-item>
+                <el-dropdown-item divided>退回到发起人</el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+                   &nbsp;&nbsp;
           <el-button type="primary" :disabled="wfSaveIsDisabled" @click="fSaveCurStep"> 保存(wfSave)</el-button>
-          <el-button type="primary" :disabled="wfNextIsDisabled" @click="fCallEditFunction"> 下一步(wfNext)</el-button>
+         &nbsp;&nbsp;
+          <el-dropdown split-button type="primary" @click="fCallEditFunction">
+          提交流程
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item>加签(前置)</el-dropdown-item>
+                <el-dropdown-item divided>加签(后置)</el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+         &nbsp;&nbsp;
+                   <!-- <el-button type="primary" :disabled="wfBackIsDisabled" @click="fCallEditFunctionBack"> 退回(wfBack)</el-button>
+          <el-button type="primary" :disabled="wfRecallIsDisabled" @click="fRecall"> 撤回(wfRecall)</el-button> -->
+          <!-- <el-button type="primary" :disabled="wfNextIsDisabled" @click="fCallEditFunction"> 下一步(wfNext)</el-button> -->
           <!-- <el-button type="primary" @click="fGetWfNodes"> 获取Nodes(wfNodes)</el-button> -->
-          <el-button type="primary" @click="fControlNodeEleDynamicShow"> node元素控制</el-button>
+          <!-- <el-button type="primary" @click="fControlNodeEleDynamicShow"> node元素控制</el-button> -->
           <!-- <el-button type="primary" @click="fDebug"> 调试</el-button> -->
         </div>
       </template>
     </el-drawer>
     <WfLoopSelectNode :propSelect="propSelect" @fWfNodeSelectedCallback="fWfNodeSelectedCallback" />
+        <!--   引入用户公共组件  -->
+    <SelectUser :propSelect="propSelectUser" @fSelectedCallback="fSelectedUserCallback"/>
   </div>
 </template>
 
@@ -99,6 +135,7 @@ import buttonCreateEdit from '@/components/system-setting/button/create_edit_for
 import { getCurStepInfo } from '@/api/wf/approve_action'
 import commonFunc from "@/libs/common_func.js";
 import { useUserStore } from "@/store/system-setting/user";
+import SelectUser from '@/components/common/select_user.vue'
 
 export default {
   name: "WfDriverBusinessMain",
@@ -107,6 +144,7 @@ export default {
     GroupPanel,
     buttonCreateEdit,
     WfLoopSelectNode,
+    SelectUser,
   },
   props: {
     // 流程设计器绑定的表单对象，被每个页面引用以后，相关值是动态的
@@ -123,12 +161,20 @@ export default {
       wfRenderNeedData: {},
       tabsActiveName: 'formPage',
       wfApproveIdeas: '',
+      wfMentionUsers: [],
+      wfMentionUserIds: [],
       propSelect: {
         isShow: false,
         title: '请选择流程节点',
         mode: 'more', // more、one
         propWfNodes: [],
       },
+       propSelectUser: {
+        isShow: false,
+        title: "选择用户",
+        mode: 'more'  // 数据选择模式： one=单选（选择后返回的结果只有一条），more(允许选择多条数据)，选择结果是一个数组
+      },
+
       isGraphRendered: false, // 流程图是否已渲染标志位
       approveStepHisData: [],
       // 审批意见框是否禁止
@@ -151,6 +197,59 @@ export default {
         }
       }
     }
+        // 1.选择用户
+    const fSelectUser = () => {
+      stateData.propSelectUser.isShow = true
+    }
+    // 用户模块公共对象选择结果回调
+    // 水平表格：如果是单选模式（one），返回一行对象类型的数据，如果是多选模式（more），返回一个对象数组
+    const fSelectedUserCallback = (rows) => {
+      if (!rows || rows.length === 0) {
+        return
+      }
+
+      const existingUserIds = stateData.wfMentionUserIds || []
+      const existingUsers = stateData.wfMentionUsers || []
+      
+      // 过滤已存在的用户
+      const newUsers = rows.filter(user => !existingUserIds.includes(user.id))
+      if (newUsers.length === 0) {
+        return
+      }
+
+      // 构建包含新用户的完整列表，用于统计重复名称
+      const allRealNames = [
+        ...existingUsers.map(name => name.split('(')[0]),
+        ...newUsers.map(user => user.real_name)
+      ]
+
+      // 统计每个real_name的出现次数
+      const realNameCount = allRealNames.reduce((count, name) => {
+        count[name] = (count[name] || 0) + 1
+        return count
+      }, {})
+
+      // 生成新的用户名称列表
+      const newUserNames = newUsers.map(user => {
+        const realName = user.real_name
+        // 如果real_name在整个列表中重复，则添加user_name后缀
+        return realNameCount[realName] > 1 ? `${realName}(${user.user_name})` : realName
+      })
+
+      // 更新状态 - 追加新用户
+      stateData.wfMentionUserIds = [...existingUserIds, ...newUsers.map(user => user.id)]
+      stateData.wfMentionUsers = [...existingUsers, ...newUserNames]
+    }
+
+    const fRemoveTag = (tag) => {
+      const index = stateData.wfMentionUsers.indexOf(tag)
+      if (index > -1) {
+        stateData.wfMentionUsers.splice(index, 1)
+        stateData.wfMentionUserIds.splice(index, 1)
+      }
+    }
+
+
 
     // 监听主组件显示状态，自动渲染流程图
     watch(() => propFormPage.value.isShowForWf, async (newVal) => {
@@ -366,7 +465,7 @@ export default {
     // 调试函数
     const fDebug = () => {
       // console.log("流程图组件变量-wfNodeSet：", wfDriverBusinessGraphRef.value.wfNodeSet)
-
+      alert('sdssdsd')
     }
 
     return {
@@ -384,6 +483,9 @@ export default {
       fWfNodeSelectedCallback,
       fControlNodeEleDynamicShow,
       fDebug,
+      fSelectedUserCallback,
+      fSelectUser,
+      fRemoveTag,
     }
   }
 }
