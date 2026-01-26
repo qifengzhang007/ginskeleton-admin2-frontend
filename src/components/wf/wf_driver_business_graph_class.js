@@ -267,6 +267,7 @@ export default class WfBusinesRenderOperate {
                         // 开始构建后端需要记录的参数
                         //1.记录审批操作明细 this.stateData.wfNodeSet.wfApproveStepCurrentId
                         let approveAction = {
+                            form_id_uuid: this.propFormPage.value.curdFormData.form_id_uuid,
                             wf_commit_user_id: this.propFormPage.value.curdFormData.wf_commit_user_id,
                             wf_no: this.stateData.wfBaseInfoSet.wfNo,
                             wf_name: this.stateData.wfBaseInfoSet.wfName,
@@ -304,7 +305,8 @@ export default class WfBusinesRenderOperate {
                             approve_set_post_list: tmpPreApproverInfo.approveUsers.setPostList,
                             approve_find_user_by_sql_expr: tmpPreApproverInfo.approveUsers.findUserBySqlExpr,
                             approve_find_user_by_sql_expr_replaced: this.replaceSqlExprVar(tmpPreApproverInfo.approveUsers.findUserBySqlExpr),
-                            exclude_users: tmpPreApproverInfo.excludeUsers
+                            exclude_users: tmpPreApproverInfo.excludeUsers,
+                            mention_user_ids: this.propFormPage.value.curdFormData.mention_user_ids,
                         }
                         // console.log("下一个节点(未来的当前节点审批信息：", filterNextNodeParams)
                         let finalSendParams = {
@@ -436,7 +438,8 @@ export default class WfBusinesRenderOperate {
                             approve_set_post_list: tmpNextApproverInfo.approveUsers.setPostList,
                             approve_find_user_by_sql_expr: tmpNextApproverInfo.approveUsers.findUserBySqlExpr,
                             approve_find_user_by_sql_expr_replaced: this.replaceSqlExprVar(tmpNextApproverInfo.approveUsers.findUserBySqlExpr),
-                            exclude_users: tmpNextApproverInfo.excludeUsers
+                            exclude_users: tmpNextApproverInfo.excludeUsers,
+                            mention_user_ids: this.propFormPage.value.curdFormData.mention_user_ids,
                         }
                         // console.log("下一个节点(未来的当前节点审批信息：", filterNextNodeParams)
                         let finalSendParams = {

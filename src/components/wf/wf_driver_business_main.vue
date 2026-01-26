@@ -34,8 +34,9 @@
                           <template #prefix> <el-icon>
                               <Message />
                             </el-icon> </template>
-                          <template #suffix> <el-icon @click="fSelectUser">
-                              <Search />
+                          <template #suffix>
+                            <el-icon @click="fSelectUser">
+                              <Search size="25" color="#2984fa" />
                             </el-icon> </template>
                         </el-input-tag>
                       </el-form-item>
@@ -99,19 +100,19 @@
             <template #dropdown>
               <el-dropdown-menu>
                 <el-dropdown-item @click="fRecall">撤回流程</el-dropdown-item>
-                <el-dropdown-item divided>退回到发起人</el-dropdown-item>
+                <el-dropdown-item divided disabled>退回到发起人</el-dropdown-item>
               </el-dropdown-menu>
             </template>
           </el-dropdown>
           &nbsp;&nbsp;
-          <el-button type="primary" :disabled="wfSaveIsDisabled" @click="fSaveCurStep"> 保存(wfSave)</el-button>
+          <el-button type="primary" :disabled="wfSaveIsDisabled" @click="fSaveCurStep"> 保存流程</el-button>
           &nbsp;&nbsp;
           <el-dropdown split-button type="primary" @click="fCallEditFunction">
-            提交流程
+            提交到下一步
             <template #dropdown>
               <el-dropdown-menu>
-                <el-dropdown-item>加签(前置)</el-dropdown-item>
-                <el-dropdown-item divided>加签(后置)</el-dropdown-item>
+                <el-dropdown-item disabled>加签(前置)</el-dropdown-item>
+                <el-dropdown-item divided disabled>加签(后置)</el-dropdown-item>
               </el-dropdown-menu>
             </template>
           </el-dropdown>
@@ -224,6 +225,7 @@ export default {
         stateData.wfMentionUsers.push(item[0])
         stateData.wfMentionUserIds.push(item[1])
       }
+      propFormPage.value.curdFormData.mention_user_ids = stateData.wfMentionUserIds.join(',')
     }
 
     const fRemoveTag = (tagKey) => {
@@ -237,6 +239,7 @@ export default {
         stateData.wfMentionUsers.push(item[0])
         stateData.wfMentionUserIds.push(item[1])
       }
+      propFormPage.value.curdFormData.mention_user_ids = stateData.wfMentionUserIds.join(',')
     }
 
 
@@ -330,6 +333,8 @@ export default {
 
       } else {
         stateData.isGraphRendered = false
+        stateData.wfMentionUsers = []
+        stateData.wfMentionUserIds = []
       }
     })
     // 1.下一步：调用子组件的fConfirm函数
