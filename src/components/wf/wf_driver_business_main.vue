@@ -55,6 +55,7 @@
           <el-tab-pane label="审批详情" class="tabs-style" name="wfStepDetail">
             <div style="display: block;height: 4px"></div>
             <el-table :data="approveStepHisData" style="width: 100%" size="small">
+              <el-table-column type="index" label="序号" width="80" align="center" />
               <el-table-column prop="node_title" label="节点名称" width="150">
                 <template #default="scope">
                   <template v-if="scope.row.approve_action === '-'">
@@ -269,12 +270,13 @@ export default {
 
       // 计算时间差（毫秒）
       const diffMs = end.getTime() - start.getTime()
-
-      // 如果时间差为负数或零，返回空字符串
-      if (diffMs <= 0) {
+      if (diffMs < 0) {
         return ''
       }
-
+      // 如果时间差为负数或零，返回空字符串
+      if (diffMs == 0) {
+        return '0 秒'
+      }
       // 计算天数、小时、分钟
       const diffMinutes = Math.floor(diffMs / (1000 * 60))
       const days = Math.floor(diffMinutes / (60 * 24))
@@ -287,7 +289,7 @@ export default {
         result += `${days}天${hours}小时${minutes}分钟`
       } else if (hours > 0) {
         result += `${hours}小时${minutes}分钟`
-      } else {
+      } else if (minutes >= 0) {
         result += `${minutes}分钟`
       }
 
