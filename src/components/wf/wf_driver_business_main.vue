@@ -74,7 +74,7 @@
               </el-table-column>
               <el-table-column prop="approve_action" label="审核动作" width="150" align="center">
                 <template #default="scope">
-                  <template v-if="scope.row.approve_action === 'wfBack'">
+                  <template v-if="scope.row.approve_action === 'wfBack'  || scope.row.approve_action === 'wfBackToStart'">
                     <el-tag effect="plain" type="danger" size="small">{{ scope.row.approve_action_name }}</el-tag>
                   </template>
                   <template v-else-if="scope.row.approve_action === '-'">
@@ -103,19 +103,19 @@
 
       <template #footer>
         <div class="drawer-footer">
-          <el-dropdown split-button type="primary" @click="fCallEditFunctionBack">
+          <el-dropdown split-button type="primary" :disabled="wfBackIsDisabled" @click="fCallEditFunctionBack">
             退回到上一步
             <template #dropdown>
               <el-dropdown-menu>
-                <el-dropdown-item @click="fRecall">撤回流程</el-dropdown-item>
-                <el-dropdown-item divided @click="fBackToStart">退回到发起人</el-dropdown-item>
+                <el-dropdown-item :disabled="wfRecallIsDisabled" @click="fRecall">撤回流程</el-dropdown-item>
+                <el-dropdown-item divided :disabled="wfBackToStartDisabled" @click="fBackToStart">退回到发起人</el-dropdown-item>
               </el-dropdown-menu>
             </template>
           </el-dropdown>
           &nbsp;&nbsp;
           <el-button type="primary" :disabled="wfSaveIsDisabled" @click="fSaveCurStep"> 保存流程</el-button>
           &nbsp;&nbsp;
-          <el-dropdown split-button type="primary" @click="fCallEditFunction">
+          <el-dropdown split-button type="primary" :disabled="wfNextIsDisabled" @click="fCallEditFunction">
             提交到下一步
             <template #dropdown>
               <el-dropdown-menu>
@@ -200,6 +200,8 @@ export default {
       wfNextIsDisabled: false,
       // 工作流是否允许上一步(退回)
       wfBackIsDisabled: false,
+      // 退回到发起人禁止
+      wfBackToStartDisabled: false,
       // 工作流保存是否禁用
       wfSaveIsDisabled: false,
     })
@@ -360,11 +362,20 @@ export default {
           }
 
           // 当前审批人不是登录人，禁止如下操作
-          if ((ItemData.approve_final_users + ",").indexOf(userStore.getUserInfo.id + ",") === -1) {
-            stateData.wfSaveIsDisabled = true
+          if (ItemData.approve_final_users!==''){
+            if ((ItemData.approve_final_users + ",").indexOf(userStore.getUserInfo.id + ",") === -1) {
+              stateData.wfSaveIsDisabled = true
+              stateData.wfBackIsDisabled = true
+              stateData.wfBackToStartDisabled = true
+              stateData.wfNextIsDisabled = true
+            }
+          }else{
+            // approve_final_users 为空表示为开始节点
             stateData.wfBackIsDisabled = true
-            stateData.wfNextIsDisabled = true
+            stateData.wfBackToStartDisabled = true
+                 stateData.wfNextIsDisabled = false
           }
+
 
           // 如果当前流程是结束节点 - 则禁止任何操作
           if (ItemData.wf_node_type === 'custom-stop') {

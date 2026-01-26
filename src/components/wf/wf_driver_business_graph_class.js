@@ -340,11 +340,13 @@ export default class WfBusinesRenderOperate {
                             WfHandlerAction(finalSendParams).then(res => {
                                 if (res.data.code === 200) {
                                     commonFunc.Curd.SuccessTips('工作流退回成功')
+                                    this.propFormPage.value.curdFormData.mention_user_ids = ''
                                 }
                                 this.stateData.wfNodeSet.nodeLineChangeParams = []
                             }).catch(errResp => {
                                 this.stateData.wfNodeSet.nodeLineChangeParams = []
                                 commonFunc.Curd.SuccessTips('工作流退回失败：' + errResp.response.data)
+                                this.propFormPage.value.curdFormData.mention_user_ids = ''
                             })
 
                             if (!(curNodeItem.type === 'custom-merge')) {
@@ -482,11 +484,13 @@ export default class WfBusinesRenderOperate {
                             WfHandlerAction(finalSendParams).then(res => {
                                 if (res.data.code === 200) {
                                     commonFunc.Curd.SuccessTips('工作流提交成功')
+                                    this.propFormPage.value.curdFormData.mention_user_ids = ''
                                 }
                                 this.stateData.wfNodeSet.nodeLineChangeParams = []
                             }).catch(errResp => {
                                 this.stateData.wfNodeSet.nodeLineChangeParams = []
                                 commonFunc.Curd.FailTips("流程提交异常：" + errResp.response.data.msg)
+                                this.propFormPage.value.curdFormData.mention_user_ids = ''
                             })
 
                             if (!(curNodeItem.type === 'custom-diverge')) {
@@ -507,7 +511,7 @@ export default class WfBusinesRenderOperate {
             case 'passing':
                 this.changeNodeStatus(curNodeItem.type, curNodeItem.id, 'passing')
                 break
-            case 'back_to_start':
+            case 'fBackToStart':
                 if (curNodeItem.type === 'custom-start') {
                     commonFunc.Curd.FailTips("开始节点继续退回")
                     return
@@ -516,16 +520,20 @@ export default class WfBusinesRenderOperate {
                     back_to: 0,   //1= 撤回一步；0=退回到发起节点
                     wf_approve_step_current_id: this.stateData.wfNodeSet.wfApproveStepCurrentId,
                     wf_approve_no: this.propFormPage.value.curdFormData.approve_no,
-                    node_type: curNodeItem.type
+                    node_type: curNodeItem.type,
+                    approve_ideas: this.propFormPage.value.curdFormData.approve_ideas,
+                    mention_user_ids: this.propFormPage.value.curdFormData.mention_user_ids,
                 }
                 WfRecall(backtostartParams).then(res => {
                     if (res.data.code === 200) {
                         commonFunc.Curd.SuccessTips('退回到发起节点成功')
                         this.stateData.wfNodeSet.nodeLineChangeParams = []
+                        this.propFormPage.value.curdFormData.mention_user_ids = ''
                     }
                 }).catch(errResp => {
                     commonFunc.Curd.FailTips("退回到发起节点失败：" + errResp.response.data.msg)
                     this.stateData.wfNodeSet.nodeLineChangeParams = []
+                    this.propFormPage.value.curdFormData.mention_user_ids = ''
                 })
 
                 break
