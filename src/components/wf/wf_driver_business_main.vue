@@ -108,7 +108,7 @@
             <template #dropdown>
               <el-dropdown-menu>
                 <el-dropdown-item @click="fRecall">撤回流程</el-dropdown-item>
-                <el-dropdown-item divided disabled>退回到发起人</el-dropdown-item>
+                <el-dropdown-item divided @click="fBackToStart">退回到发起人</el-dropdown-item>
               </el-dropdown-menu>
             </template>
           </el-dropdown>
@@ -502,6 +502,10 @@ export default {
     const fRecall = async () => {
       await wfDriverBusinessGraphRef.value.fWfAction('wfRecall')
     }
+    // 退回到发起人
+    const fBackToStart = async () => {
+      await wfDriverBusinessGraphRef.value.fWfAction('fBackToStart')
+    }
 
     // 保存当前节点
     const fSaveCurStep = async () => {
@@ -527,6 +531,7 @@ export default {
       fCallEditFunction,
       fSaveCurStep,
       fRecall,
+      fBackToStart,
       fWfApproveHandler,
       fGetWfNodes,
       fWfNodeSelectedCallback,

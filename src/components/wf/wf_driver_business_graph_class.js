@@ -507,6 +507,28 @@ export default class WfBusinesRenderOperate {
             case 'passing':
                 this.changeNodeStatus(curNodeItem.type, curNodeItem.id, 'passing')
                 break
+            case 'back_to_start':
+                if (curNodeItem.type === 'custom-start') {
+                    commonFunc.Curd.FailTips("开始节点继续退回")
+                    return
+                }
+                let backtostartParams = {
+                    back_to: 0,   //1= 撤回一步；0=退回到发起节点
+                    wf_approve_step_current_id: this.stateData.wfNodeSet.wfApproveStepCurrentId,
+                    wf_approve_no: this.propFormPage.value.curdFormData.approve_no,
+                    node_type: curNodeItem.type
+                }
+                WfRecall(backtostartParams).then(res => {
+                    if (res.data.code === 200) {
+                        commonFunc.Curd.SuccessTips('退回到发起节点成功')
+                        this.stateData.wfNodeSet.nodeLineChangeParams = []
+                    }
+                }).catch(errResp => {
+                    commonFunc.Curd.FailTips("退回到发起节点失败：" + errResp.response.data.msg)
+                    this.stateData.wfNodeSet.nodeLineChangeParams = []
+                })
+
+                break
             case 'wfRecall':
                 if (curNodeItem.type === 'custom-start') {
                     commonFunc.Curd.FailTips("开始节点不允许执行撤回操作")
