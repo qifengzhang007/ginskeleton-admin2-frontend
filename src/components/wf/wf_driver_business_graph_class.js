@@ -514,6 +514,7 @@ export default class WfBusinesRenderOperate {
                 }
                 // 撤回流程
                 let recallParams = {
+                    back_to: 1,   //1= 撤回一步；0=退回到发起节点
                     wf_approve_step_current_id: this.stateData.wfNodeSet.wfApproveStepCurrentId,
                     wf_approve_no: this.propFormPage.value.curdFormData.approve_no,
                     node_type: curNodeItem.type

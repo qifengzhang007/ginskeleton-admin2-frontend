@@ -12,7 +12,7 @@ export const WfHandlerAction = (params) => {
 export const WfSave = (params) => {
   return axios.post('wf_approve/save_current_step', params)
 }
-// 撤回工作流 
+// 撤回工作流 、 退回到发起节点
 export const WfRecall = (params) => {
-  return axios.post('wf_approve/recall_one_step', params)
+  return axios.post('wf_approve/recall_backtostart', params)
 }
