@@ -86,7 +86,14 @@
               </el-table-column>
               <el-table-column prop="real_name" label="审核人" width="200" />
               <el-table-column prop="approve_ideas" label="审核意见" />
-              <el-table-column prop="created_at" label="审核时间" width="150" />
+              <el-table-column prop="created_at" label="开始 / 结束时间">
+                <template #default="scope">
+                  <span>{{ scope.row.start_datetime }}&nbsp;——>&nbsp; {{ scope.row.created_at }} </span>
+                  <br>
+                  <span style="color:#acacacff;height: 12px;">
+                    持续时间:&nbsp;&nbsp;{{ fCoastTimeFormat(scope.row.start_datetime, scope.row.created_at) }}</span>
+                </template>
+              </el-table-column>
             </el-table>
           </el-tab-pane>
         </el-tabs>
@@ -240,6 +247,51 @@ export default {
         stateData.wfMentionUserIds.push(item[1])
       }
       propFormPage.value.curdFormData.mention_user_ids = stateData.wfMentionUserIds.join(',')
+    }
+
+    /*
+    @startTime 开始时间
+    @endTime 结束时间
+    */
+    const fCoastTimeFormat = (startTime, endTime) => {
+      // 如果开始时间或结束时间为空，返回空字符串
+      if (!startTime || !endTime) {
+        return ''
+      }
+
+      const start = new Date(startTime)
+      const end = new Date(endTime)
+
+      // 如果日期无效，返回空字符串
+      if (isNaN(start.getTime()) || isNaN(end.getTime())) {
+        return ''
+      }
+
+      // 计算时间差（毫秒）
+      const diffMs = end.getTime() - start.getTime()
+
+      // 如果时间差为负数或零，返回空字符串
+      if (diffMs <= 0) {
+        return ''
+      }
+
+      // 计算天数、小时、分钟
+      const diffMinutes = Math.floor(diffMs / (1000 * 60))
+      const days = Math.floor(diffMinutes / (60 * 24))
+      const hours = Math.floor((diffMinutes % (60 * 24)) / 60)
+      const minutes = diffMinutes % 60
+
+      // 根据条件格式化输出
+      let result = ''
+      if (days > 0) {
+        result += `${days}天${hours}小时${minutes}分钟`
+      } else if (hours > 0) {
+        result += `${hours}小时${minutes}分钟`
+      } else {
+        result += `${minutes}分钟`
+      }
+
+      return result
     }
 
 
@@ -481,6 +533,7 @@ export default {
       fSelectUser,
       fSelectedUserCallback,
       fRemoveTag,
+      fCoastTimeFormat
     }
   }
 }
