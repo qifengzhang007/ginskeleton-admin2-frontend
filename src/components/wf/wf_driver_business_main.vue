@@ -356,7 +356,7 @@ export default {
         getCurStepInfo(wfParams).then(res => {
           console.log("接口返回", res.data.data.data)
           let ItemData = res.data.data.data.wf_step_item
-          console.log("接口获取的流程信息：", ItemData)  //  ItemData.wf_node_type === 'custom-stop' 需要禁止意见填报、各种操作按钮
+          //console.log("接口获取的流程信息：", ItemData)  //  ItemData.wf_node_type === 'custom-stop' 需要禁止意见填报、各种操作按钮
           // 组装流程审批需要的数据 
           // 1.      //  wf-baseinfo、wf-graph 、wf-node-set
           propFormPage.value.curdFormData.approve_ideas = ItemData.approve_ideas
