@@ -86,9 +86,9 @@
                   </template>
                 </template>
               </el-table-column>
-              <el-table-column prop="real_name" label="审核人" width="200" />
+              <el-table-column prop="real_name" label="审核人" width="400" />
               <el-table-column prop="approve_ideas" label="审核意见" />
-              <el-table-column prop="created_at" label="开始 / 结束时间">
+              <el-table-column prop="created_at" label="开始 / 结束时间" width="360">
                 <template #default="scope">
                   <span>{{ scope.row.start_datetime }}&nbsp;——>&nbsp; {{ scope.row.created_at }} </span>
                   <br>
