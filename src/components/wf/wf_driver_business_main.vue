@@ -86,7 +86,20 @@
                   </template>
                 </template>
               </el-table-column>
-              <el-table-column prop="real_name" label="审核人" width="400" />
+              <el-table-column prop="real_name" label="审核人" width="400" >
+                <template #default="scope">
+                   <template v-if="scope.row.approve_action === '-'">
+                      <el-badge is-dot style="margin-top:10px;">
+                        <span>{{ scope.row.real_name }}</span>
+                      </el-badge>
+                  </template>
+                  <template v-else>
+                     <span>{{ scope.row.real_name }}</span>
+                  </template>
+
+                
+                </template>
+              </el-table-column>
               <el-table-column prop="approve_ideas" label="审核意见" />
               <el-table-column prop="created_at" label="开始 / 结束时间" width="360">
                 <template #default="scope">
