@@ -546,6 +546,10 @@ export default {
     }
     // 退回到发起人
     const fBackToStart = async () => {
+          if (!propFormPage.value.curdFormData.approve_ideas) {
+        commonFunc.Curd.FailTips('审批意见不能为空')
+        return
+      }
       await wfDriverBusinessGraphRef.value.fWfAction('fBackToStart')
     }
 
