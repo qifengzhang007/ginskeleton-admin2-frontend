@@ -3,7 +3,7 @@
     <div style="margin:5px 0;">
       未审批:<span class="approve-color-block" style=" background: #3c3c3c"></span>
       已审批:<span class="approve-color-block" style=" background: #2984fa"></span>
-      待审批:<span class="approve-color-block" style=" background: #fa3402ff"></span>
+      待审批(当前):<span class="approve-color-block" style=" background: #fa3402ff"></span>
       被退回:<span class="approve-color-block" style=" background: #e3a993"></span>
     </div>
     <div ref="wf-container" id="wf-container" :style="wfContainerStyle" />

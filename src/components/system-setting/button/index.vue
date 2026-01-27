@@ -111,7 +111,7 @@ export default {
           // 工作流需要的字段（必须在表单添加）
           form_id_uuid: '',  // 业务表单的id（uuid）, 用于后台统一存储业务表单的唯一id
           wf_commit_user_id: 1,  // 流程发起人 - 表单中必须存储(可以是当前登录人或者表单中的创建人字段)
-          approve_no: 'wf-buttonCreateEdit-000036',  //wf-buttonCreateEdit-000013
+          approve_no: 'wf-buttonCreateEdit-000038',  //wf-buttonCreateEdit-000013
           form_page_code: 'buttonCreateEdit', // 需要和工作流载入的组件code保持一致，页面固定值
           approve_ideas: '',  //审核意见， 默认值为空字符串即可
           mention_user_ids: '',  // 抄送、知会人员，默认值为空字符串即可
