@@ -1,4 +1,5 @@
 import axios from '@/libs/api_request'
+// 工作流审批 - 相关的操作
 
 // 查询
 export const getCurStepInfo = (params) => {
@@ -15,4 +16,8 @@ export const WfSave = (params) => {
 // 撤回工作流 、 退回到发起节点
 export const WfRecall = (params) => {
   return axios.post('wf_approve/recall_backtostart', params)
+}
+// 流程加签(前置)
+export const WfAddApproveUser = (params) => {
+  return axios.post('wf_approve/cur_step_add_approve_user', params)
 }

@@ -3,7 +3,7 @@
  * 负责处理工作流相关的所有业务逻辑
  */
 import WfNodeLineStatus from './wf_node_line_status.js'
-import { WfHandlerAction, WfSave, WfRecall } from '@/api/wf/approve_action'
+import { WfHandlerAction, WfSave, WfRecall, WfAddApproveUser } from '@/api/wf/approve_action'
 import commonFunc from '@/libs/common_func'
 
 // 工作流 - 业务渲染以及操作处理类
@@ -379,6 +379,21 @@ export default class WfBusinesRenderOperate {
                 })
                 break
             case 'wfBeforeNext':
+                // 流程加签(前置)
+                let addApproveUserParams = {
+                    wf_approve_step_current_id: this.stateData.wfNodeSet.wfApproveStepCurrentId,
+                    wf_approve_no: this.propFormPage.value.curdFormData.approve_no,
+                    approve_user_ids: this.propFormPage.value.curdFormData.addition_user_ids,
+                    wf_approve_ideas: this.propFormPage.value.curdFormData.approve_ideas
+                }
+                WfAddApproveUser(addApproveUserParams).then(res => {
+                    if (res.data.code === 200) {
+                        commonFunc.Curd.SuccessTips('流程加签(前置) 成功，已经自动调整流程审批顺序')
+                    }
+                }).catch(errResp => {
+                    commonFunc.Curd.FailTips("流程加签(前置) 失败：" + errResp.response.data.msg)
+                })
+
                 break
 
             case 'wfNext':

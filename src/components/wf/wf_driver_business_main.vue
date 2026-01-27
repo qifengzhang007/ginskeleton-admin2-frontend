@@ -35,7 +35,7 @@
                               <Message />
                             </el-icon> </template>
                           <template #suffix>
-                            <el-icon @click="fSelectUser">
+                            <el-icon @click="fSelectUser(1)">
                               <Search size="25" color="#2984fa" />
                             </el-icon> </template>
                         </el-input-tag>
@@ -74,7 +74,8 @@
               </el-table-column>
               <el-table-column prop="approve_action" label="审核动作" width="150" align="center">
                 <template #default="scope">
-                  <template v-if="scope.row.approve_action === 'wfBack'  || scope.row.approve_action === 'wfBackToStart'">
+                  <template
+                    v-if="scope.row.approve_action === 'wfBack' || scope.row.approve_action === 'wfBackToStart'">
                     <el-tag effect="plain" type="danger" size="small">{{ scope.row.approve_action_name }}</el-tag>
                   </template>
                   <template v-else-if="scope.row.approve_action === '-'">
@@ -99,8 +100,6 @@
           </el-tab-pane>
         </el-tabs>
       </template>
-
-
       <template #footer>
         <div class="drawer-footer">
           <el-dropdown split-button type="primary" :disabled="wfBackIsDisabled" @click="fCallEditFunctionBack">
@@ -108,7 +107,8 @@
             <template #dropdown>
               <el-dropdown-menu>
                 <el-dropdown-item :disabled="wfRecallIsDisabled" @click="fRecall">撤回流程</el-dropdown-item>
-                <el-dropdown-item divided :disabled="wfBackToStartDisabled" @click="fBackToStart">退回到发起人</el-dropdown-item>
+                <el-dropdown-item divided :disabled="wfBackToStartDisabled"
+                  @click="fBackToStart">退回到发起人</el-dropdown-item>
               </el-dropdown-menu>
             </template>
           </el-dropdown>
@@ -119,8 +119,8 @@
             提交到下一步
             <template #dropdown>
               <el-dropdown-menu>
-                <el-dropdown-item disabled>加签(前置)</el-dropdown-item>
-                <el-dropdown-item divided disabled>加签(后置)</el-dropdown-item>
+                <el-dropdown-item @click="fSelectUser(2)">加签审批(前置)</el-dropdown-item>
+                <el-dropdown-item divided disabled>加签审批(后置)</el-dropdown-item>
               </el-dropdown-menu>
             </template>
           </el-dropdown>
@@ -184,6 +184,8 @@ export default {
         mode: 'more', // more、one
         propWfNodes: [],
       },
+
+      selectUserForScene: 1, //1=抄送/知会 ; 2 = 加签(前置) ;3 = 加签(后置)
       propSelectUser: {
         isShow: false,
         title: "选择用户",
@@ -215,7 +217,17 @@ export default {
       }
     }
     // 1.选择用户
-    const fSelectUser = () => {
+    const fSelectUser = (scene) => {
+      propFormPage.value.curdFormData.mention_user_ids = ''
+      propFormPage.value.curdFormData.addition_user_ids = ''
+      stateData.selectUserForScene = scene
+      if (scene === 2) {
+        // 首先确保审批意见不允许为空
+        if (!propFormPage.value.curdFormData.approve_ideas) {
+          commonFunc.Curd.FailTips('流程加签(前置) 意见不能为空')
+          return
+        }
+      }
       stateData.propSelectUser.isShow = true
     }
     // 用户模块公共对象选择结果回调
@@ -224,18 +236,32 @@ export default {
       if (!rows || rows.length === 0) {
         return
       }
-      rows.forEach(item => {
-        stateData.wfMentionUsersMap.set(item.real_name + '(' + item.user_name + ')', item.id)
-      })
+      // 1=抄送/知会 场景处理业务
+      if (stateData.selectUserForScene === 1) {
+        rows.forEach(item => {
+          stateData.wfMentionUsersMap.set(item.real_name + '(' + item.user_name + ')', item.id)
+        })
 
-      for (let item of stateData.wfMentionUsersMap) {
-        if (stateData.wfMentionUsers.includes(item[0])) {
-          continue
+        for (let item of stateData.wfMentionUsersMap) {
+          if (stateData.wfMentionUsers.includes(item[0])) {
+            continue
+          }
+          stateData.wfMentionUsers.push(item[0])
+          stateData.wfMentionUserIds.push(item[1])
         }
-        stateData.wfMentionUsers.push(item[0])
-        stateData.wfMentionUserIds.push(item[1])
+        propFormPage.value.curdFormData.mention_user_ids = stateData.wfMentionUserIds.join(',')
+      } else if (stateData.selectUserForScene === 2) {
+        // 2=加签(前置) 场景处理业务
+        rows.forEach(item => {
+          propFormPage.value.curdFormData.addition_user_ids += item.id + ','
+        })
+        wfDriverBusinessGraphRef.value.fWfAction('wfBeforeNext')
+        // console.log("输出：", propFormPage.value.curdFormData.addition_user_ids)
+
+      } else if (stateData.selectUserForScene === 3) {
+        // 3=加签(后置) 场景处理业务
+        // 后续实现... ....
       }
-      propFormPage.value.curdFormData.mention_user_ids = stateData.wfMentionUserIds.join(',')
     }
 
     const fRemoveTag = (tagKey) => {
@@ -279,20 +305,25 @@ export default {
       if (diffMs == 0) {
         return '0 秒'
       }
-      // 计算天数、小时、分钟
-      const diffMinutes = Math.floor(diffMs / (1000 * 60))
-      const days = Math.floor(diffMinutes / (60 * 24))
-      const hours = Math.floor((diffMinutes % (60 * 24)) / 60)
-      const minutes = diffMinutes % 60
+      // 计算天数、小时、分钟、秒
+      const diffSeconds = Math.floor(diffMs / 1000)
+      const days = Math.floor(diffSeconds / (60 * 60 * 24))
+      let remainingSeconds = diffSeconds % (60 * 60 * 24)
+      const hours = Math.floor(remainingSeconds / (60 * 60))
+      remainingSeconds %= 60 * 60
+      const minutes = Math.floor(remainingSeconds / 60)
+      const seconds = remainingSeconds % 60
 
       // 根据条件格式化输出
       let result = ''
       if (days > 0) {
-        result += `${days}天${hours}小时${minutes}分钟`
+        result += `${days}天${hours}小时${minutes}分钟${seconds}秒`
       } else if (hours > 0) {
-        result += `${hours}小时${minutes}分钟`
-      } else if (minutes >= 0) {
-        result += `${minutes}分钟`
+        result += `${hours}小时${minutes}分钟${seconds}秒`
+      } else if (minutes > 0) {
+        result += `${minutes}分钟${seconds}秒`
+      } else {
+        result += `${seconds}秒`
       }
 
       return result
@@ -362,18 +393,18 @@ export default {
           }
 
           // 当前审批人不是登录人，禁止如下操作
-          if (ItemData.approve_final_users!==''){
+          if (ItemData.approve_final_users !== '') {
             if ((ItemData.approve_final_users + ",").indexOf(userStore.getUserInfo.id + ",") === -1) {
               stateData.wfSaveIsDisabled = true
               stateData.wfBackIsDisabled = true
               stateData.wfBackToStartDisabled = true
               stateData.wfNextIsDisabled = true
             }
-          }else{
+          } else {
             // approve_final_users 为空表示为开始节点
             stateData.wfBackIsDisabled = true
             stateData.wfBackToStartDisabled = true
-                 stateData.wfNextIsDisabled = false
+            stateData.wfNextIsDisabled = false
           }
 
 
@@ -526,6 +557,7 @@ export default {
       }
       await wfDriverBusinessGraphRef.value.fWfAction('wfSave')
     }
+
     // 调试函数
     const fDebug = () => {
       // console.log("流程图组件变量-wfNodeSet：", wfDriverBusinessGraphRef.value.wfNodeSet)
@@ -551,7 +583,7 @@ export default {
       fSelectUser,
       fSelectedUserCallback,
       fRemoveTag,
-      fCoastTimeFormat
+      fCoastTimeFormat,
     }
   }
 }
