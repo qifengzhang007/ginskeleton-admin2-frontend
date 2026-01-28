@@ -438,7 +438,7 @@ export default {
           }
 
         }).catch(errResp => {
-          console.log("获取当前审批节点信息失败：", errResp.response.data)
+          console.log("获取当前审批节点信息失败：", errResp)
         })
 
       } else {

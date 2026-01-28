@@ -679,10 +679,6 @@ export default class WfBusinesRenderOperate {
         jsonString = jsonString.replace(/\\t/g, ' ');
         // 5. 移除多余的空格（保留必要的空格）
         jsonString = jsonString.replace(/\\s+/g, ' ');
-        // "{  替换为  {
-        jsonString = jsonString.replace(/"\{/g, '{');
-        // }"  替换为  }
-        jsonString = jsonString.replace(/}"/g, '}');
         return jsonString
     }
 
