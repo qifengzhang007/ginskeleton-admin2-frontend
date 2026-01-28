@@ -431,6 +431,7 @@ export default class WfBusinesRenderOperate {
                             is_view: 1,
                             wf_action: action,
                             approve_ideas: this.propFormPage.value.curdFormData.approve_ideas,
+                            addition_user_ids: this.propFormPage.value.curdFormData.addition_user_ids,
                             page_code: this.propFormPage.value.curdFormData.form_page_code,
                         }
                         // console.log("记录步骤需要的参数：", approveAction)

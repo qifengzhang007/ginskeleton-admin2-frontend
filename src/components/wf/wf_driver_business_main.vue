@@ -75,7 +75,7 @@
               <el-table-column prop="approve_action" label="审核动作" width="150" align="center">
                 <template #default="scope">
                   <template
-                    v-if="scope.row.approve_action === 'wfBack' || scope.row.approve_action === 'wfBackToStart'">
+                    v-if="(['wfBack', 'wfBackToStart', 'wfNextAfter', 'wfBeforeNext']).includes(scope.row.approve_action)">
                     <el-tag effect="plain" type="danger" size="small">{{ scope.row.approve_action_name }}</el-tag>
                   </template>
                   <template v-else-if="scope.row.approve_action === '-'">
@@ -86,18 +86,16 @@
                   </template>
                 </template>
               </el-table-column>
-              <el-table-column prop="real_name" label="审核人" width="400" >
+              <el-table-column prop="real_name" label="审核人" width="400">
                 <template #default="scope">
-                   <template v-if="scope.row.approve_action === '-'">
-                      <el-badge is-dot style="margin-top:10px;">
-                        <span>{{ scope.row.real_name }}</span>
-                      </el-badge>
+                  <template v-if="scope.row.approve_action === '-'">
+                    <el-badge is-dot style="margin-top:10px;">
+                      <span>{{ scope.row.real_name }}</span>
+                    </el-badge>
                   </template>
                   <template v-else>
-                     <span>{{ scope.row.real_name }}</span>
+                    <span>{{ scope.row.real_name }}</span>
                   </template>
-
-                
                 </template>
               </el-table-column>
               <el-table-column prop="approve_ideas" label="审核意见" />
@@ -126,14 +124,14 @@
             </template>
           </el-dropdown>
           &nbsp;&nbsp;
-          <el-button type="primary" :disabled="wfSaveIsDisabled" @click="fSaveCurStep"> 保存流程</el-button>
+          <el-button type="primary" :disabled="wfSaveIsDisabled" @click="fSaveCurStep"> 保 存</el-button>
           &nbsp;&nbsp;
           <el-dropdown split-button type="primary" :disabled="wfNextIsDisabled" @click="fCallEditFunction">
-            提交到下一步
+            提 交
             <template #dropdown>
               <el-dropdown-menu>
                 <el-dropdown-item @click="fSelectUser(2)">加签审批(前置)</el-dropdown-item>
-                <el-dropdown-item divided disabled>加签审批(后置)</el-dropdown-item>
+                <el-dropdown-item divided @click="fSelectUser(3)">提交+加签审批(后置)</el-dropdown-item>
               </el-dropdown-menu>
             </template>
           </el-dropdown>
@@ -234,10 +232,10 @@ export default {
       propFormPage.value.curdFormData.mention_user_ids = ''
       propFormPage.value.curdFormData.addition_user_ids = ''
       stateData.selectUserForScene = scene
-      if (scene === 2) {
+      if (scene === 2 || scene === 3) {
         // 首先确保审批意见不允许为空
         if (!propFormPage.value.curdFormData.approve_ideas) {
-          commonFunc.Curd.FailTips('流程加签(前置) 意见不能为空')
+          commonFunc.Curd.FailTips('流程加签时,审批意见不能为空')
           return
         }
       }
@@ -272,6 +270,10 @@ export default {
         // console.log("输出：", propFormPage.value.curdFormData.addition_user_ids)
 
       } else if (stateData.selectUserForScene === 3) {
+        rows.forEach(item => {
+          propFormPage.value.curdFormData.addition_user_ids += item.id + ','
+        })
+        wfDriverBusinessGraphRef.value.fWfAction('wfNext')
         // 3=加签(后置) 场景处理业务
         // 后续实现... ....
       }
@@ -354,7 +356,6 @@ export default {
           form_page_code: propFormPage.value.curdFormData.form_page_code,
         }
         getCurStepInfo(wfParams).then(res => {
-          console.log("接口返回", res.data.data.data)
           let ItemData = res.data.data.data.wf_step_item
           //console.log("接口获取的流程信息：", ItemData)  //  ItemData.wf_node_type === 'custom-stop' 需要禁止意见填报、各种操作按钮
           // 组装流程审批需要的数据 
@@ -407,7 +408,7 @@ export default {
 
           // 当前审批人不是登录人，禁止如下操作
           if (ItemData.approve_final_users !== '') {
-            if ((","+ItemData.approve_final_users + ",").indexOf(","+userStore.getUserInfo.id + ",") === -1) {
+            if (("," + ItemData.approve_final_users + ",").indexOf("," + userStore.getUserInfo.id + ",") === -1) {
               stateData.wfSaveIsDisabled = true
               stateData.wfBackIsDisabled = true
               stateData.wfBackToStartDisabled = true
@@ -559,7 +560,7 @@ export default {
     }
     // 退回到发起人
     const fBackToStart = async () => {
-          if (!propFormPage.value.curdFormData.approve_ideas) {
+      if (!propFormPage.value.curdFormData.approve_ideas) {
         commonFunc.Curd.FailTips('审批意见不能为空')
         return
       }
