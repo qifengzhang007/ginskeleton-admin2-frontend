@@ -505,17 +505,14 @@ export default {
     }
     const fJsonStringClean = (jsonString) => {
       if (jsonString === '') return ''
-      // 4. 移除 \t 制表符
       jsonString = jsonString.replace(/\\t/g, ' ');
-      // 5. 移除多余的空格（保留必要的空格）
+      // // 5. 移除多余的空格（保留必要的空格）
       jsonString = jsonString.replace(/\\s+/g, ' ');
-      // "{  替换为  {
-      jsonString = jsonString.replace(/"\{/g, '{');
-      // }"  替换为  }
-      jsonString = jsonString.replace(/}"/g, '}');
-      console.log("json解析后：",JSON.parse(jsonString))
+      // console.log("json解析后：",JSON.parse(jsonString))
       return jsonString
     }
+
+
 
     let wfInitialized = false
 
@@ -681,8 +678,7 @@ export default {
         // let wfNodeSetData = window.localStorage.getItem("wf-node-set")
 
         let wfNodeSetData = fJsonStringClean(propWfDesign.value.curdFormData.wfNodeSet)
-        const parsedData = JSON.parse(wfNodeSetData);
-        // console.log("还原wfNodeSetData:", wfNodeSetData)
+        const parsedData = JSON.parse(wfNodeSetData)
         if (parsedData) {
           // 恢复Map数据
           stateData.wfNodeSet.nodeViewSet = new Map(parsedData.wfNodeSet.nodeViewSet);
