@@ -420,7 +420,7 @@ export default {
 
 
     // 保存工作流
-    const fWfDesignSaveCallback = () => {
+    const fWfDesignSaveCallback = (isUpdateExecutingWfTpl = false) => {
       if (wfRef && wfRef.getGraphData()) {
         let tmpFLogicFlowData = parseLogicFlowData(wfRef.getGraphData())
         console.log("更加完善的logicFlow数据：", tmpFLogicFlowData)
@@ -454,6 +454,7 @@ export default {
           status: stateData.wfBaseInfoSet.status,
           remark: stateData.wfBaseInfoSet.wfRemark,
           fk_add_user_id: stateData.wfBaseInfoSet.fkAddUserId,
+          is_update_executing_wf_tpl: isUpdateExecutingWfTpl ? 1 : 0,
           wf_graph: wfGraphDataForSave,
           wf_nodeset: wfNodeSetForSave,
         }
@@ -641,7 +642,7 @@ export default {
           //1.审批节点： custom-approve
           //2.开始节点： custom-start
           //3.结束节点： custom-stop
-          if ((data.data.type === 'custom-approve' || data.data.type === 'custom-start'  || data.data.type === 'custom-stop')) {
+          if ((data.data.type === 'custom-approve' || data.data.type === 'custom-start' || data.data.type === 'custom-stop')) {
             //1.保存节点审批人配置参数
             fSaveCurNodeViewSet(stateData.wfNodeSet.nodeType + data.data.id)
             //2.保存节点审批人配置参数
