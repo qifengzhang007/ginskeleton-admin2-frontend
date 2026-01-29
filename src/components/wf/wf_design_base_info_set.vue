@@ -81,8 +81,8 @@
               {{ propWfBaseInfoSet.action === 'wf_update' ? '保存流程' : '新建流程' }}
             </el-button>
             <span style="display: inline-block;height:20px;width:50px" </span>
-              <el-checkbox v-model="isUpdateExecutingWfTpl" v-if="propWfBaseInfoSet.action === 'wf_update'"
-                label="同时更新在途流程" size="large" />
+              <el-checkbox v-model="propWfBaseInfoSet.isUpdateExecutingWfTpl" v-if="propWfBaseInfoSet.action === 'wf_update'"
+                label="同时更新在途流程模板" size="large" />
           </el-form-item>
         </el-col>
       </el-row>
@@ -109,7 +109,6 @@ export default {
       wfBaseInfoRef: {},
       // 定义的所有页面组件信息
       definedPages: WfApproveDataState.defineApproveFormPages,
-      isUpdateExecutingWfTpl: false,// 是否更新执行中的流程模板
       wfBaseInfoRules: {
         pageName: [
           { required: true, message: '请选择绑定页面', trigger: 'change' },
@@ -136,7 +135,7 @@ export default {
       //添加表单参数验证
       stateData.wfBaseInfoRef.validate((valid) => {
         if (valid) {
-          context.emit('fWfDesignSaveCallback', stateData.isUpdateExecutingWfTpl)
+          context.emit('fWfDesignSaveCallback')
         } else {
           console.log('校验失败')
         }

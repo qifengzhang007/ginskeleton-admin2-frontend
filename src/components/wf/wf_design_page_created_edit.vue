@@ -110,6 +110,7 @@ export default {
         fkAddUserId: propWfDesign.value.curdFormData.wfBaseInfoSet.fkAddUserId,
         fkAddUserName: propWfDesign.value.curdFormData.wfBaseInfoSet.fkAddUserName,
         status: propWfDesign.value.curdFormData.wfBaseInfoSet.status,
+        isUpdateExecutingWfTpl: propWfDesign.value.curdFormData.wfBaseInfoSet.isUpdateExecutingWfTpl,
         wfRemark: propWfDesign.value.curdFormData.wfBaseInfoSet.wfRemark, //开发调试中...
         // page 为被引用的页面配置参数，方便为组件绑定特定参数
         pageName: propWfDesign.value.curdFormData.wfBaseInfoSet.pageName,
@@ -420,7 +421,7 @@ export default {
 
 
     // 保存工作流
-    const fWfDesignSaveCallback = (isUpdateExecutingWfTpl = false) => {
+    const fWfDesignSaveCallback = () => {
       if (wfRef && wfRef.getGraphData()) {
         let tmpFLogicFlowData = parseLogicFlowData(wfRef.getGraphData())
         console.log("更加完善的logicFlow数据：", tmpFLogicFlowData)
@@ -454,7 +455,7 @@ export default {
           status: stateData.wfBaseInfoSet.status,
           remark: stateData.wfBaseInfoSet.wfRemark,
           fk_add_user_id: stateData.wfBaseInfoSet.fkAddUserId,
-          is_update_executing_wf_tpl: isUpdateExecutingWfTpl ? 1 : 0,
+          is_update_executing_wf_tpl: stateData.wfBaseInfoSet.isUpdateExecutingWfTpl ? 1 : 0,
           wf_graph: wfGraphDataForSave,
           wf_nodeset: wfNodeSetForSave,
         }

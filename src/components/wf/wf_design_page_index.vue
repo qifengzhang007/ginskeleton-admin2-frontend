@@ -130,6 +130,7 @@ export default {
             fkAddUserName: '',
             wfCreatedTime: '',
             wfUpdatedTime: '',
+            isUpdateExecutingWfTpl: 0,// 是否在保存流程时同时更新在途流程模板
           },
           // 工作流节点信息
           wfNodeSet: {},
@@ -183,6 +184,7 @@ export default {
       switch (action) {
         case 'wf_insert':
           stateData.propWfDesign.curdFormData.wfBaseInfoSet.status = 0
+          stateData.propWfDesign.curdFormData.wfBaseInfoSet.isUpdateExecutingWfTpl = 0
           stateData.propWfDesign.curdFormData.wfBaseInfoSet.wfVersion = 'v1'
           stateData.propWfDesign.curdFormData.wfBaseInfoSet.fkAddUserId = userStore.getUserInfo.id
           stateData.propWfDesign.curdFormData.wfBaseInfoSet.fkAddUserName = userStore.getUserInfo.real_name
@@ -197,6 +199,7 @@ export default {
             // 根据id请求接口获取单条数据
             getOne(selectedArray[0].id).then(res => {
               let tmpItem = res.data.data.data // 接口返回的单条完整数据
+              stateData.propWfDesign.curdFormData.wfBaseInfoSet.isUpdateExecutingWfTpl = 0
               stateData.propWfDesign.curdFormData.wfBaseInfoSet.id = tmpItem.id
               stateData.propWfDesign.curdFormData.wfBaseInfoSet.wfNo = tmpItem.wf_no
               stateData.propWfDesign.curdFormData.wfBaseInfoSet.wfName = tmpItem.wf_name
