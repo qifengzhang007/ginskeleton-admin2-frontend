@@ -37,6 +37,7 @@
 <script>
 import { reactive, toRefs } from 'vue'
 import WfDesignEventExpr from '@/components/wf/wf_design_event_expr.vue'
+import commonFunc from '@/libs/common_func'
 
 export default {
   name: "WfDesignEventSet",
@@ -63,10 +64,15 @@ export default {
 console.log("执行保存操作");
 propFormPage.value.curdFormData.remark = '设置示例值';
 // 设置状态为已保存
-propFormPage.value.status = 1;`,
+propFormPage.value.curdFormData.status = 1;`,
     })
 
     const fSetApproveEvent = (index, row) => {
+      if(propWfNodeSet.value.nodeType === 'custom-stop'){
+       commonFunc.Curd.FailTips("结束节点, 不支持设置事件")
+       return 
+      }
+
       stateData.propSetEventExpr.isShow = true
       stateData.propSetEventExpr.title = "请设置事件表达式"
       stateData.setEventRelaCurRowIndex = index
