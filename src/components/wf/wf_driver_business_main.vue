@@ -21,7 +21,7 @@
                       <el-form-item label="审批意见">
                         <span style="color: red">*</span>
                         <el-input clearable type="textarea" v-model="propFormPage.curdFormData.approve_ideas" :rows="5"
-                          maxlength="512" show-word-limit :disabled="wfApproveIdeasForbin" />
+                          maxlength="1024" show-word-limit :disabled="wfApproveIdeasForbin" />
                       </el-form-item>
                     </el-col>
                   </el-row>
