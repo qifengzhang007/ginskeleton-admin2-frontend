@@ -51,9 +51,9 @@ export default {
       tabActiveName: 'jsCode',
       eventJsExprExample: `//EXAMPLE 为当前表单页面设置js事件表达式
 console.log("js事件表达式");
-propFormPage.value.updated_at = new Date().toLocaleString();
+propFormPage.value.curdFormData.updated_at = new Date().toLocaleString();
 // 设置状态为已保存
-propFormPage.value.status = 1;
+propFormPage.value.curdFormData.status = 1;
 //EXAMPLE`,
       eventSqlExprExample: `//Example 为当前元素设置后台执行的sql表达式
 UPDATE  tb_demo SET  col1='test001' where  id={propFormPage.value.id};
