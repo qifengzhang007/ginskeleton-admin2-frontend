@@ -124,10 +124,11 @@
             </template>
           </el-dropdown>
           &nbsp;&nbsp;
-          <el-button type="primary" :disabled="wfSaveIsDisabled" @click="fSaveCurStep"> 保 存</el-button>
+          <el-button type="primary" :disabled="wfSaveIsDisabled" @click="fSaveCurStep">
+            保&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;存</el-button>
           &nbsp;&nbsp;
           <el-dropdown split-button type="primary" :disabled="wfNextIsDisabled" @click="fCallEditFunction">
-            提 交
+            提&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;交
             <template #dropdown>
               <el-dropdown-menu>
                 <el-dropdown-item @click="fSelectUser(2)">加签审批(前置)</el-dropdown-item>

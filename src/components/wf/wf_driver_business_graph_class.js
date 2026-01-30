@@ -383,7 +383,7 @@ export default class WfBusinesRenderOperate {
                 let addApproveUserParams = {
                     wf_approve_step_current_id: this.stateData.wfNodeSet.wfApproveStepCurrentId,
                     wf_approve_no: this.propFormPage.value.curdFormData.approve_no,
-                    approve_user_ids: this.propFormPage.value.curdFormData.addition_user_ids,
+                    addition_user_ids: this.propFormPage.value.curdFormData.addition_user_ids,
                     wf_approve_ideas: this.propFormPage.value.curdFormData.approve_ideas
                 }
                 WfAddApproveUser(addApproveUserParams).then(res => {
@@ -843,9 +843,7 @@ export default class WfBusinesRenderOperate {
     fWfGetCurrentGraphData() {
         let sendWfDesignData = {}
         if (this.wfRef && this.wfRef.getGraphData()) {
-            console.log("logicFlow原始数据：", this.wfRef.getGraphData())
             let tmpFLogicFlowData = this.parseLogicFlowData(this.wfRef.getGraphData())
-            console.log("原始的流程图信息：", tmpFLogicFlowData)
             // 保存工作流-图形设计信息
             sendWfDesignData = {
                 wf_graph: JSON.stringify(tmpFLogicFlowData),
