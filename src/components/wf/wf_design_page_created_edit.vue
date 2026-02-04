@@ -103,7 +103,9 @@ export default {
        // 设计器图标是否被点击，没被点击时，相关的watch监听保存事件不能触发，避免初次初始化时出发保存事件
       wfGraphIconIsClick:false,
       // 是否正在从对象加载数据，加载期间不触发watch的保存逻辑
-      isLoadingNodeData: false, 
+      isLoadingNodeData: false,
+      // 是否正在保存节点数据，保存期间不触发watch的保存逻辑
+      isSavingNodeData: false, 
       // 基本信息配置 -> 所有节点都通用的内容
       wfBaseInfoSet: {
         actionTitle: (propWfDesign.value.curdFormData.action === 'wf_update') ? '保存' : '新增',
@@ -728,8 +730,8 @@ export default {
 
     // 监听页面元素改变、事件设置的改变
     watch(() => stateData.wfNodeSet, (newWfNodeSet) => {
-          // 如果正在加载节点数据，不触发保存
-          if (stateData.isLoadingNodeData) {
+          // 如果正在加载或保存节点数据，不触发保存
+          if (stateData.isLoadingNodeData || stateData.isSavingNodeData) {
             return
           }
           if(newWfNodeSet.nodeType!==''  && newWfNodeSet.curSelectedNodeId!==''){
@@ -739,18 +741,25 @@ export default {
 
     // 使用防抖函数处理对象的数据状态变化 - 减少频繁触发的次数
     const fDebounceSaveNodeEvent = debounce((newVal)=>{
-      //  if ((newVal.nodeType === 'custom-approve' || newVal.nodeType === 'custom-start' || newVal.nodeType === 'custom-stop')) {
-      //   console.log("审批节点type：", newVal.nodeType )
-      //   console.log("审批节点Id：",  newVal.curSelectedNodeId)
-      //   //1.保存节点审批人配置参数
-      //       fSaveCurNodeViewSet(newVal.nodeType + newVal.curSelectedNodeId)
-      //       //2.保存节点审批人配置参数
-      //       fSaveNodeApproveUsers(newVal.nodeType + newVal.curSelectedNodeId)
-      // }
-      //     // 3. 其他类型的节点保存相关事件即可(主要是js等事件表达式)
-      //     // 例如：polyline（连线）  、custom-timer（定时节点）、custom-diverge（分支）、custom-merge(合并)
-      //     fSaveNodeEvent(newVal.nodeType+ newVal.curSelectedNodeId)
-
+       // 标记开始保存，避免保存操作触发watch形成循环
+       stateData.isSavingNodeData = true
+       
+      //  try {
+      //    if ((newVal.nodeType === 'custom-approve' || newVal.nodeType === 'custom-start' || newVal.nodeType === 'custom-stop')) {
+      //     console.log("审批节点type：", newVal.nodeType )
+      //     console.log("审批节点Id：",  newVal.curSelectedNodeId)
+      //     //1.保存节点页面可视化配置参数
+      //     fSaveCurNodeViewSet(newVal.nodeType + newVal.curSelectedNodeId)
+      //     //2.保存节点审批人配置参数
+      //     fSaveNodeApproveUsers(newVal.nodeType + newVal.curSelectedNodeId)
+      //    }
+      //    // 3. 其他类型的节点保存相关事件即可(主要是js等事件表达式)
+      //    // 例如：polyline（连线）  、custom-timer（定时节点）、custom-diverge（分支）、custom-merge(合并)
+      //    fSaveNodeEvent(newVal.nodeType + newVal.curSelectedNodeId)
+      //  } finally {
+      //    // 保存完成后重置标志位
+      //    stateData.isSavingNodeData = false
+      //  }
     }, 1000)
 
     return {
