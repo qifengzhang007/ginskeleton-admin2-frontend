@@ -17,7 +17,7 @@
           </template>
         </el-table-column>
 
-        <el-table-column label="子表控制">
+        <el-table-column label="子表控制" align="center">
           <template #default="scope">
             <el-button type="primary" size="small" v-if="scope.row?.children"
               @click="fControlChilrenTableEle(scope.$index, scope.row)">设置</el-button>

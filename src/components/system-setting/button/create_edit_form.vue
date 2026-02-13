@@ -111,7 +111,15 @@ export default {
               label: 'AA接口地址2',
               field: 'request_url',
               isShow: true,
-              readonly: false
+              readonly: false,
+              children: [
+                {
+                  label: '三层嵌套 - AA接口地址2-1',
+                  field: 'request_url_003',
+                  isShow: true,
+                  readonly: false
+                }
+              ]
             },
             {
               label: 'AA备注0022',

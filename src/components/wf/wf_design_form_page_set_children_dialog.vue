@@ -1,8 +1,8 @@
 <template>
   <div>
     <el-dialog v-model="propCtrlChilrenCol.isShow"
-      :title="propCtrlChilrenCol.title.length > 1 ? propCtrlChilrenCol.title : '设置子表字段可视性、只读性'" width="30%" draggable
-      top="10vh" @close="fClose">
+      :title="propCtrlChilrenCol.title.length > 1 ? propCtrlChilrenCol.title : '设置子表字段可视性、只读性'"
+      :width="propCtrlChilrenCol.width || '40%'" draggable top="10vh" @close="fClose">
       <template #header>
         <div>
           <el-icon>
@@ -17,15 +17,22 @@
         <!-- 底层表单组件设置数据状态 - 顶层值负责获取结果即可 -->
         <el-table ref="singleTableRef2" size="small" style="width: 100%;height: 500px"
           :data="propCtrlChilrenCol.children ?? []">
-          <el-table-column property="label" label="表单元素" width="120" />
-          <el-table-column property="isShow" label="可视性" wibdth="120">
+          <el-table-column property="label" label="表单元素" width="180" />
+          <el-table-column property="isShow" label="可视性" width="100">
             <template #default="scope">
               <el-checkbox v-model="scope.row.isShow" :label="scope.row.isShow ? '可视 √' : '不可见'" />
             </template>
           </el-table-column>
-          <el-table-column property="readonly" label="字段属性(只读/可编辑)">
+          <el-table-column property="readonly" label="字段属性(只读/可编辑)" width="160">
             <template #default="scope">
               <el-checkbox v-model="scope.row.readonly" :label="scope.row.readonly ? '只读(不可编辑) √' : '可编辑'" />
+            </template>
+
+          </el-table-column>
+          <el-table-column label="子表控制" align="center">
+            <template #default="scope">
+              <el-button type="primary" size="small" v-if="scope.row?.children"
+                @click="fControlChilrenTableEle(scope.$index, scope.row)">设置</el-button>
             </template>
           </el-table-column>
 
@@ -35,6 +42,10 @@
       <div style="margin-top: 10px;align-items: center;display: flex;justify-content: flex-end;">
         <el-button type="primary" size="default" icon="Check" @click="fClose">确认</el-button>
       </div>
+      <!-- 递归调用自己 -->
+      <WfDesignFormPageSetChildrenDialog v-if="childPropCtrlChilrenCol.isShow"
+        :propCtrlChilrenCol="childPropCtrlChilrenCol"
+        @fControlChilrenTableEleCallBack="fControlChilrenTableEleCallBack" />
     </el-dialog>
 
   </div>
@@ -56,8 +67,24 @@ export default {
     const { propCtrlChilrenCol } = toRefs(props)
 
     const stateData = reactive({
-
+      childPropCtrlChilrenCol: {
+        isShow: false,
+        title: '',
+        children: [],
+        mainIndex: -1,
+        width: '30%',
+      },
     })
+
+    const fControlChilrenTableEle = (index, row) => {
+      stateData.childPropCtrlChilrenCol.isShow = true
+      stateData.childPropCtrlChilrenCol.mainIndex = index
+      stateData.childPropCtrlChilrenCol.children = row.children
+    }
+
+    const fControlChilrenTableEleCallBack = (data) => {
+      // 嵌套子组件修改后，数据已自动同步
+    }
 
     const fClose = () => {
       // console.log("fClose函数被调用")
@@ -67,6 +94,8 @@ export default {
     return {
       ...toRefs(stateData),
       fClose,
+      fControlChilrenTableEle,
+      fControlChilrenTableEleCallBack,
       propCtrlChilrenCol
     }
   }
