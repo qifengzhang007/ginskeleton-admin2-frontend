@@ -26,7 +26,7 @@
         <TableHeader1 />
         <!--    ↓↓↓↓   业务字段  ↓↓↓↓   -->
 
-        <el-table-column prop="wf_no" label="工作流编号" sortable show-overflow-tooltip />
+        <el-table-column prop="wf_no" label="工作流编码" sortable show-overflow-tooltip />
         <el-table-column prop="wf_name" label="工作流名称" sortable show-overflow-tooltip />
         <el-table-column prop="wf_version" label="工作流版本" sortable show-overflow-tooltip />
         <el-table-column prop="page_name" label="页面名称" sortable show-overflow-tooltip />
