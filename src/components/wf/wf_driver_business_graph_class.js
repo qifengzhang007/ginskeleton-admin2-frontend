@@ -487,28 +487,19 @@ export default class WfBusinesRenderOperate {
                                     break
                                 }
                             }
+                            console.log("所有连接点是否都通过了：", allMergeNodePreLinesPassed)
                             if (allMergeNodePreLinesPassed) {
                                 await this.wfAction(action, tmpNextNode.id)
                             } else {
                                 this.changeNodeStatus(tmpNextNode.type, tmpNextNode.id, 'passing')
+                                console.log("合并节点在不满足条件时，漏了对接后台接口，存储数据功能")
+                                finalSendParams.node_line_change_params = this.stateData.wfNodeSet.nodeLineChangeParams
+                                this.commitWf(finalSendParams)
                             }
                         } else {
                             this.changeNodeStatus(tmpNextNode.type, tmpNextNode.id, tmpNextNodeStatusCode)
-
                             finalSendParams.node_line_change_params = this.stateData.wfNodeSet.nodeLineChangeParams
-                            console.log("【finalSendParams】：", finalSendParams)
-                            WfHandlerAction(finalSendParams).then(res => {
-                                if (res.data.code === 200) {
-                                    commonFunc.Curd.SuccessTips('工作流提交成功')
-                                    this.propFormPage.value.curdFormData.mention_user_ids = ''
-                                }
-                                this.stateData.wfNodeSet.nodeLineChangeParams = []
-                            }).catch(errResp => {
-                                this.stateData.wfNodeSet.nodeLineChangeParams = []
-                                commonFunc.Curd.FailTips("流程提交异常：" + errResp.response.data.msg)
-                                this.propFormPage.value.curdFormData.mention_user_ids = ''
-                            })
-
+                            this.commitWf(finalSendParams)
                             if (!(curNodeItem.type === 'custom-diverge')) {
                                 break
                             }
@@ -581,6 +572,21 @@ export default class WfBusinesRenderOperate {
 
         console.log("提交前端界面数据到后端、后台保存")
 
+    }
+    // 提交工作流
+    commitWf(finalSendParams) {
+        console.log("【流程同意提交给后台commitWf参数 - finalSendParams】：", finalSendParams)
+        WfHandlerAction(finalSendParams).then(res => {
+            if (res.data.code === 200) {
+                commonFunc.Curd.SuccessTips('工作流提交成功')
+                this.propFormPage.value.curdFormData.mention_user_ids = ''
+            }
+            this.stateData.wfNodeSet.nodeLineChangeParams = []
+        }).catch(errResp => {
+            this.stateData.wfNodeSet.nodeLineChangeParams = []
+            commonFunc.Curd.FailTips("流程提交异常：" + errResp.response.data.msg)
+            this.propFormPage.value.curdFormData.mention_user_ids = ''
+        })
     }
 
     getCurNodeBindEvents(paramsWfAction = '', curNodeBindEleIds = []) {

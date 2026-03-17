@@ -39,7 +39,7 @@ import commonFunc from '@/libs/common_func'
 import { reactive, toRefs, onMounted, useTemplateRef, watch, nextTick, ref } from 'vue'
 import SeekbarForDrawer from '@/components/common/seekbar_for_drawer.vue'
 import { useUserStore } from "@/store/system-setting/user";
-import {debounce} from 'lodash-es'; // 对象变化监听防抖
+import { debounce } from 'lodash-es'; // 对象变化监听防抖
 
 // 修改导入方式，使用命名导入
 import LogicFlow from "@logicflow/core";
@@ -100,10 +100,10 @@ export default {
     const stateData = reactive({
       drawerSize: '100%',
       activeTabName: 'first',
-       // 设计器图标是否被点击，没被点击时，相关的watch监听保存事件不能触发，避免初次初始化时出发保存事件
-      wfGraphIconIsClick:false,
+      // 设计器图标是否被点击，没被点击时，相关的watch监听保存事件不能触发，避免初次初始化时出发保存事件
+      wfGraphIconIsClick: false,
       // 是否正在从对象加载数据，加载期间不触发watch的保存逻辑
-      isLoadingNodeData: false, 
+      isLoadingNodeData: false,
       // 基本信息配置 -> 所有节点都通用的内容
       wfBaseInfoSet: {
         actionTitle: (propWfDesign.value.curdFormData.action === 'wf_update') ? '保存' : '新增',
@@ -305,6 +305,7 @@ export default {
 
     // 保存节点审批人配置参数
     const fSaveNodeApproveUsers = (curNodeId) => {
+      console.log("参与人配置：", stateData.wfNodeSet.approveUsers)
       // 使用深拷贝来保存审批人配置，避免引用共享问题
       const deepCopyApproveUsers = JSON.parse(JSON.stringify(stateData.wfNodeSet.approveUsers));
       const deepCopyExcludeUsers = JSON.parse(JSON.stringify(stateData.wfNodeSet.excludeUsers));
@@ -616,11 +617,11 @@ export default {
         // 根据节点类型，可以自定设置属性
         // data.data.properties.startAtTime = '2025-07-08 00:00:00'
         // data.data.properties.startAfterSecond = '3600'
-        // console.log("节点ID：", data.data.id, "节点是否选中：", data.isSelected)
-        
+        console.log("当前节点ID：", data.data.id, "节点是否选中：", data.isSelected)
+
         // 标记开始加载数据，避免watch触发保存
         stateData.isLoadingNodeData = true
-        
+
         stateData.wfNodeSet.nodeType = data.data.type
         stateData.wfNodeSet.curSelectedNodeId = data.data.id
         //console.log("节点nodeType：", stateData.wfNodeSet.nodeType, " 节点ID：", stateData.wfNodeSet.curSelectedNodeId, "wfBaseInfoSet.pageCode:", stateData.wfBaseInfoSet.pageCode)
@@ -639,7 +640,7 @@ export default {
           // 3. 加载节点事件配置参数
           fLoadNodeEvent(stateData.wfNodeSet.nodeType + data.data.id)
         }
-        
+
         // 数据加载完成后，重置标志位
         nextTick(() => {
           stateData.isLoadingNodeData = false
@@ -731,22 +732,23 @@ export default {
 
     // 监听页面元素改变、事件设置的改变
     watch(() => stateData.wfNodeSet, (newWfNodeSet) => {
-          // 如果正在加载节点数据，不触发保存
-          if (stateData.isLoadingNodeData) {
-            return
-          }
-          // 保存期间暂停 watch 响应
-          if (pauseWatch.value) {
-            return
-          }
-          if(newWfNodeSet.nodeType!==''  && newWfNodeSet.curSelectedNodeId!==''){
-            fDebounceSaveNodeEvent(newWfNodeSet)
-          }
-      }, { deep: true, immediate: false })
+      // 如果正在加载节点数据，不触发保存
+      if (stateData.isLoadingNodeData) {
+        return
+      }
+      // 保存期间暂停 watch 响应
+      if (pauseWatch.value) {
+        return
+      }
+      if (newWfNodeSet.nodeType !== '' && newWfNodeSet.curSelectedNodeId !== '') {
+        fDebounceSaveNodeEvent(newWfNodeSet)
+      }
+    }, { deep: true, immediate: false })
 
     // 使用防抖函数处理对象的数据状态变化 - 减少频繁触发的次数
-    const fDebounceSaveNodeEvent = debounce((newVal)=>{
-       if ((newVal.nodeType === 'custom-approve' || newVal.nodeType === 'custom-start' || newVal.nodeType === 'custom-stop')) {
+    const fDebounceSaveNodeEvent = debounce((newVal) => {
+      const waitSaveNodeArray = ['custom-approve', 'custom-start', 'custom-stop', 'custom-diverge', 'custom-merge']
+      if (waitSaveNodeArray.includes(newVal.nodeType)) {
         // console.log("审批节点type：", newVal.nodeType )
         // console.log("审批节点Id：",  newVal.curSelectedNodeId)
         // 暂停 watch 监听，避免保存操作触发循环
@@ -760,12 +762,12 @@ export default {
           pauseWatch.value = false
         })
       }
-      
+
       // 3. 其他类型的节点保存相关事件即可(主要是js等事件表达式)
       // 例如：polyline（连线）  、custom-timer（定时节点）、custom-diverge（分支）、custom-merge(合并)
       // 同样需要在保存事件时暂停 watch
       pauseWatch.value = true
-      fSaveNodeEvent(newVal.nodeType+ newVal.curSelectedNodeId)
+      fSaveNodeEvent(newVal.nodeType + newVal.curSelectedNodeId)
       nextTick(() => {
         pauseWatch.value = false
       })

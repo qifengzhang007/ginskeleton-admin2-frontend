@@ -31,7 +31,7 @@
       <el-row justify="space-between">
         <el-col :span="22">
           <el-form-item label="流程版本" prop="wfVersion">
-            <el-input clearable v-model="propWfBaseInfoSet.wfVersion" />
+            <el-input clearable v-model="propWfBaseInfoSet.wfVersion" placeholder="相同的表单编码对应的版本号，建议使用V1、V2...依次递增" />
           </el-form-item>
         </el-col>
       </el-row>
@@ -81,8 +81,8 @@
               {{ propWfBaseInfoSet.action === 'wf_update' ? '保存流程' : '新建流程' }}
             </el-button>
             <span style="display: inline-block;height:20px;width:50px" </span>
-              <el-checkbox v-model="propWfBaseInfoSet.isUpdateExecutingWfTpl" v-if="propWfBaseInfoSet.action === 'wf_update'"
-                label="同时更新在途流程模板" size="large" />
+              <el-checkbox v-model="propWfBaseInfoSet.isUpdateExecutingWfTpl"
+                v-if="propWfBaseInfoSet.action === 'wf_update'" label="同时更新在途流程模板" size="large" />
           </el-form-item>
         </el-col>
       </el-row>

@@ -317,10 +317,7 @@ export default {
       if (diffMs < 0) {
         return ''
       }
-      // 如果时间差为负数或零，返回空字符串
-      if (diffMs == 0) {
-        return '0 秒'
-      }
+
       // 计算天数、小时、分钟、秒
       const diffSeconds = Math.floor(diffMs / 1000)
       const days = Math.floor(diffSeconds / (60 * 60 * 24))
@@ -333,13 +330,11 @@ export default {
       // 根据条件格式化输出
       let result = ''
       if (days > 0) {
-        result += `${days}天${hours}小时${minutes}分钟${seconds}秒`
+        result += `${days}天${hours}小时${minutes}分钟`
       } else if (hours > 0) {
-        result += `${hours}小时${minutes}分钟${seconds}秒`
-      } else if (minutes > 0) {
-        result += `${minutes}分钟${seconds}秒`
+        result += `${hours}小时${minutes}分钟`
       } else {
-        result += `${seconds}秒`
+        result += `${minutes}分钟`
       }
 
       return result
