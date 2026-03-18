@@ -228,22 +228,28 @@ export default class WfBusinesRenderOperate {
                     commonFunc.Curd.FailTips("当前流程已经到达开始节点，不允许继续退回")
                     return
                 }
-                for (let preLine of curNodeItem.properties.linesPre) {
-                    eleItem.type = 'preLine'
-                    eleItem.id = preLine
-                    tmpItem = Object.assign({}, eleItem)
-                    if (curNodeItem.type === 'custom-merge') {
-                        let originLineIds = curNodeItem.properties.linesPre
-                        let findIntersectLine = originLineIds.filter((line) => {
-                            return allowBackNodes.some((node) => {
-                                let tmpAllowBackNode = this.getCurNodeInfo(node.id)
-                                return tmpAllowBackNode.properties.linesNext.includes(line)
-                            })
+                if (curNodeItem.type === 'custom-merge') {
+                    // 合并节点：只添加与allowBackNodes中节点相关的连线
+                    let originLineIds = curNodeItem.properties.linesPre
+                    console.log("合并节点所有前置连线：", originLineIds)
+                    let findIntersectLine = originLineIds.filter((line) => {
+                        return allowBackNodes.some((node) => {
+                            let tmpAllowBackNode = this.getCurNodeInfo(node.id)
+                            return tmpAllowBackNode.properties.linesNext.includes(line)
                         })
-                        for (let line of findIntersectLine) {
-                            curNodeBindEleIds.push({ 'type': 'preLine', 'id': line })
-                        }
-                    } else {
+                    })
+                    console.log("合并节点与用户选择允许退回节点的交集：", findIntersectLine)
+                    for (let line of findIntersectLine) {
+                        curNodeBindEleIds.push({ 'type': 'preLine', 'id': line })
+                    }
+                    console.log("求交集的结果：", curNodeBindEleIds)
+
+                } else {
+                    // 非合并节点：添加所有前置连线
+                    for (let preLine of curNodeItem.properties.linesPre) {
+                        eleItem.type = 'preLine'
+                        eleItem.id = preLine
+                        tmpItem = Object.assign({}, eleItem)
                         curNodeBindEleIds.push(tmpItem)
                     }
                 }
@@ -331,24 +337,12 @@ export default class WfBusinesRenderOperate {
                                 })
                             }
                             let selectedNodes = await this.showSelectNodeDialog(preNodes)
+                            console.log("【合并节点】用户选择的前面节点信息：", selectedNodes)
                             await this.wfAction(action, tmpPreNode.id, selectedNodes)
                         } else {
                             this.changeNodeStatus(tmpPreNode.type, tmpPreNode.id, 'passing')
-
                             finalSendParams.node_line_change_params = this.stateData.wfNodeSet.nodeLineChangeParams
-                            // console.log("【后退 - finalSendParams】：", finalSendParams)
-                            WfHandlerAction(finalSendParams).then(res => {
-                                if (res.data.code === 200) {
-                                    commonFunc.Curd.SuccessTips('工作流退回成功')
-                                    this.propFormPage.value.curdFormData.mention_user_ids = ''
-                                }
-                                this.stateData.wfNodeSet.nodeLineChangeParams = []
-                            }).catch(errResp => {
-                                this.stateData.wfNodeSet.nodeLineChangeParams = []
-                                commonFunc.Curd.SuccessTips('工作流退回失败：' + errResp.response.data)
-                                this.propFormPage.value.curdFormData.mention_user_ids = ''
-                            })
-
+                            await this.commitWf(finalSendParams)
                             if (!(curNodeItem.type === 'custom-merge')) {
                                 break
                             }
@@ -487,19 +481,17 @@ export default class WfBusinesRenderOperate {
                                     break
                                 }
                             }
-                            console.log("所有连接点是否都通过了：", allMergeNodePreLinesPassed)
                             if (allMergeNodePreLinesPassed) {
                                 await this.wfAction(action, tmpNextNode.id)
                             } else {
                                 this.changeNodeStatus(tmpNextNode.type, tmpNextNode.id, 'passing')
-                                console.log("合并节点在不满足条件时，漏了对接后台接口，存储数据功能")
                                 finalSendParams.node_line_change_params = this.stateData.wfNodeSet.nodeLineChangeParams
-                                this.commitWf(finalSendParams)
+                                await this.commitWf(finalSendParams)
                             }
                         } else {
                             this.changeNodeStatus(tmpNextNode.type, tmpNextNode.id, tmpNextNodeStatusCode)
                             finalSendParams.node_line_change_params = this.stateData.wfNodeSet.nodeLineChangeParams
-                            this.commitWf(finalSendParams)
+                            await this.commitWf(finalSendParams)
                             if (!(curNodeItem.type === 'custom-diverge')) {
                                 break
                             }
@@ -576,16 +568,18 @@ export default class WfBusinesRenderOperate {
     // 提交工作流
     commitWf(finalSendParams) {
         console.log("【流程同意提交给后台commitWf参数 - finalSendParams】：", finalSendParams)
-        WfHandlerAction(finalSendParams).then(res => {
+        return WfHandlerAction(finalSendParams).then(res => {
             if (res.data.code === 200) {
                 commonFunc.Curd.SuccessTips('工作流提交成功')
                 this.propFormPage.value.curdFormData.mention_user_ids = ''
             }
             this.stateData.wfNodeSet.nodeLineChangeParams = []
+            return res
         }).catch(errResp => {
             this.stateData.wfNodeSet.nodeLineChangeParams = []
             commonFunc.Curd.FailTips("流程提交异常：" + errResp.response.data.msg)
             this.propFormPage.value.curdFormData.mention_user_ids = ''
+            throw errResp
         })
     }
 

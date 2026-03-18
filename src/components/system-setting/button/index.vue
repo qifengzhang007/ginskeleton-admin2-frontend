@@ -113,7 +113,7 @@ export default {
           wf_commit_user_id: 14,  // 流程发起人 - 表单中必须存储(可以是当前登录人或者表单中的创建人字段)
           // wf_commit_user_name: 'boshi002',  // 流程发起人-账号（省略即可，后台会根据id解析）
           // wf_commit_user_real_name: '博士002', //  流程发起人-姓名（省略即可，后台会根据id解析）
-          approve_no: '',  //wf-buttonCreateEdit-2026-0000007
+          approve_no: 'wf-buttonCreateEdit-2026-0000015',  //wf-buttonCreateEdit-2026-0000007
           form_page_code: 'buttonCreateEdit', // 需要和工作流载入的组件code保持一致，页面固定值
           approve_ideas: '',  //审核意见， 默认值为空字符串即可
           mention_user_ids: '',  // 抄送、知会人员，默认值为空字符串即可
