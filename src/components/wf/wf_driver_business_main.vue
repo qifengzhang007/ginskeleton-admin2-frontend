@@ -353,7 +353,7 @@ export default {
         }
         getCurStepInfo(wfParams).then(res => {
           let ItemData = res.data.data.data.wf_step_item
-          //console.log("接口获取的流程信息：", ItemData)  //  ItemData.wf_node_type === 'custom-stop' 需要禁止意见填报、各种操作按钮
+          console.log("接口获取的流程信息：", ItemData)  //  ItemData.wf_node_type === 'custom-stop' 需要禁止意见填报、各种操作按钮
           // 组装流程审批需要的数据 
           // 1.      //  wf-baseinfo、wf-graph 、wf-node-set
           propFormPage.value.curdFormData.approve_ideas = ItemData.approve_ideas
@@ -404,11 +404,23 @@ export default {
 
           // 当前审批人不是登录人，禁止如下操作
           if (ItemData.approve_final_users !== '') {
-            if (("," + ItemData.approve_final_users + ",").indexOf("," + userStore.getUserInfo.id + ",") === -1) {
-              stateData.wfSaveIsDisabled = true
-              stateData.wfBackIsDisabled = true
-              stateData.wfBackToStartDisabled = true
-              stateData.wfNextIsDisabled = true
+            // 审批方式：1-单人单审，2-多人单审，3-多人并审，4-多人串审
+            if (ItemData.approve_method === 4) {
+              let parts = (ItemData.approve_final_users + ",").split(",")
+              if (!(parts[0] === ('' + userStore.getUserInfo.id))) {
+                // 针对多人串申，第一个人不是当前登录人，那么禁止所有操作
+                stateData.wfSaveIsDisabled = true
+                stateData.wfBackIsDisabled = true
+                stateData.wfBackToStartDisabled = true
+                stateData.wfNextIsDisabled = true
+              }
+            } else {
+              if (("," + ItemData.approve_final_users + ",").indexOf("," + userStore.getUserInfo.id + ",") === -1) {
+                stateData.wfSaveIsDisabled = true
+                stateData.wfBackIsDisabled = true
+                stateData.wfBackToStartDisabled = true
+                stateData.wfNextIsDisabled = true
+              }
             }
           } else {
             // approve_final_users 为空表示为开始节点

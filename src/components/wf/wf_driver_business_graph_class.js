@@ -567,10 +567,10 @@ export default class WfBusinesRenderOperate {
     }
     // 提交工作流
     commitWf(finalSendParams) {
-        console.log("【流程同意提交给后台commitWf参数 - finalSendParams】：", finalSendParams)
+        // console.log("【流程同意提交给后台commitWf参数 - finalSendParams】：", finalSendParams)
         return WfHandlerAction(finalSendParams).then(res => {
             if (res.data.code === 200) {
-                commonFunc.Curd.SuccessTips('工作流提交成功')
+                commonFunc.Curd.SuccessTips('流程提交成功')
                 this.propFormPage.value.curdFormData.mention_user_ids = ''
             }
             this.stateData.wfNodeSet.nodeLineChangeParams = []
