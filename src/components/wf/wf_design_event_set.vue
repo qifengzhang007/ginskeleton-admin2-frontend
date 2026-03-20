@@ -4,7 +4,8 @@
       <el-tag type="primary">当前元素类型：{{ propWfNodeSet.nodeType === 'polyline' ? 'Line' : 'Node ' }}</el-tag>
       <span style="display: inline-block;width: 20px"></span>
       <el-tag type="danger">提交事件优先级:</el-tag>
-      <el-input-number controls-position="right" v-model="propWfNodeSet.tmpShowEventExecSort" size="small" :min="1" :max="9" />
+      <el-input-number controls-position="right" v-model="propWfNodeSet.tmpShowEventExecSort" size="small" :min="1"
+        :max="9" />
     </div>
     <el-table style="width: 100%" highlight-current-row size="small" max-height="250" :data="propWfNodeSet.actionEvent"
       :row-class-name="filterRow">
@@ -67,9 +68,9 @@ propFormPage.value.curdFormData.status = 1;`,
     })
 
     const fSetApproveEvent = (index, row) => {
-      if(propWfNodeSet.value.nodeType === 'custom-stop'){
-       commonFunc.Curd.FailTips("结束节点, 不支持设置事件")
-       return 
+      if (propWfNodeSet.value.nodeType === 'custom-stop') {
+        commonFunc.Curd.FailTips("结束节点, 不支持设置事件")
+        return
       }
 
       stateData.propSetEventExpr.isShow = true
@@ -92,7 +93,11 @@ propFormPage.value.curdFormData.status = 1;`,
 
     // 根据条件，隐藏部分元素
     const filterRow = (row, rowIndex) => {
-      if (propWfNodeSet.value.nodeType === 'polyline') {
+      let needHideNodeType = ['polyline', 'custom-diverge', 'custom-merge', 'custom-stop']
+      if (needHideNodeType.includes(propWfNodeSet.value.nodeType)) {
+        if (propWfNodeSet.value.nodeType === 'custom-stop') {
+          return 'hide-row'
+        }
         if (!(row.row.type === "wfNext" || row.row.type === "wfBack")) {
           return 'hide-row'
         }
