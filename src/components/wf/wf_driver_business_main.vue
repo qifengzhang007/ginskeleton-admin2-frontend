@@ -219,7 +219,7 @@ export default {
       approveStepHisData: [],
       // 审批意见框是否禁止
       wfApproveIdeasForbin: false,
-      // 工作流是否允许撤回
+      // 工作流是否允许撤回: false=允许撤回，true=禁止撤回
       wfRecallIsDisabled: false,
       // 工作流是否允许下一步(提交)
       wfNextIsDisabled: false,
@@ -409,8 +409,10 @@ export default {
           // 获取历史步骤-倒数第二条记录属于当前人审批——则有条件撤回，倒数第一条为最新的审批人
           let lastStep = stateData.approveStepHisData[stateData.approveStepHisData.length - 2]
           if (lastStep) {
-            // 工作流是否允许撤回条件：当前登录用户是最近一次的审批人
-            stateData.wfRecallIsDisabled = lastStep.fk_approve_user_id === userStore.getUserInfo.id
+            // 上一步的审批人!= 当前登录人，禁止撤回
+            stateData.wfRecallIsDisabled = (lastStep.fk_approve_user_id !== userStore.getUserInfo.id)
+          } else {
+            stateData.wfRecallIsDisabled = true
           }
 
           // 当前审批人不是登录人，禁止如下操作
