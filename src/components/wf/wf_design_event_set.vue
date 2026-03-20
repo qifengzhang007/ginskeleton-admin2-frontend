@@ -93,14 +93,17 @@ propFormPage.value.curdFormData.status = 1;`,
 
     // 根据条件，隐藏部分元素
     const filterRow = (row, rowIndex) => {
-      let needHideNodeType = ['polyline', 'custom-diverge', 'custom-merge', 'custom-stop']
+      let needHideNodeType = ['polyline']
+      // 如果是连接线，只允许编写提交、退回相关的事件设置
       if (needHideNodeType.includes(propWfNodeSet.value.nodeType)) {
-        if (propWfNodeSet.value.nodeType === 'custom-stop') {
-          return 'hide-row'
-        }
         if (!(row.row.type === "wfNext" || row.row.type === "wfBack")) {
           return 'hide-row'
         }
+      }
+      //   针对分支、合并、停止节点 - 所有的事件都隐藏
+      needHideNodeType = ['custom-diverge', 'custom-merge', 'custom-stop']
+      if (needHideNodeType.includes(propWfNodeSet.value.nodeType)) {
+        return 'hide-row'
       }
       return ''
     }
