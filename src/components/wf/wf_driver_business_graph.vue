@@ -7,7 +7,6 @@
       被退回:<span class="approve-color-block" style=" background: #e3a993"></span>
     </div>
     <div ref="wf-container" id="wf-container" :style="wfContainerStyle" />
-    <WfLoopSelectNode :propSelect="selectNodeDialog" @fWfNodeSelectedCallback="fWfNodeSelectedCallback" />
   </div>
 </template>
 <script>
@@ -29,18 +28,15 @@ import '@logicflow/core/dist/index.css';
 import '@logicflow/extension/lib/style/index.css'
 import '@logicflow/core/es/index.css';
 import '@logicflow/extension/es/index.css';
-import WfNodeLineStatus from './wf_node_line_status.js'
-import WfLoopSelectNode from './wf_loop_select_node.vue'
 import WfBusinesRenderOperate from './wf_driver_business_graph_class.js'
 
 export default {
   name: "WfDriverBusinessGraph",
-  components: {
-    WfLoopSelectNode
-  },
+  components: {},
   props: {
     // 流程设计器绑定的表单对象，被每个页面引用以后，相关值是动态的
-    propFormPage: Object
+    propFormPage: Object,
+    selectWfNodeDialogCallback: Function
   },
   setup(props, context) {
     const { propFormPage } = toRefs(props)
@@ -53,7 +49,7 @@ export default {
     let WfDriverBusinessGraph = null;
     const stateData = reactive({
       wfContainerStyle: {
-        width: (commonFunc.GetBrowserWidth() - 100) + 'px',
+        width: ((commonFunc.GetBrowserWidth() - 100) + 'px'),
         height: (commonFunc.GetBrowserHeight() - 160) + 'px',
       },
       // 基本信息配置 -> 所有节点都通用的内容
@@ -132,13 +128,6 @@ export default {
         // 节点数据
         nodes: [],
         edges: []
-      },
-      selectNodeDialog: {
-        isShow: false,
-        title: '请选择要退回的节点',
-        mode: 'more',
-        propWfNodes: [],
-        resolve: null  // 用于存储Promise的resolve函数
       }
     })
 
@@ -248,7 +237,8 @@ export default {
       WfDriverBusinessGraph = new WfBusinesRenderOperate({
         stateData,
         wfRef,
-        propFormPage
+        propFormPage,
+        selectWfNodeDialogCallback: props.selectWfNodeDialogCallback
       });
     })
 

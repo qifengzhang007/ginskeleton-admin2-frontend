@@ -12,6 +12,7 @@ export default class WfBusinesRenderOperate {
         this.stateData = options.stateData
         this.wfRef = options.wfRef
         this.propFormPage = options.propFormPage
+        this.selectWfNodeDialogCallback = options.selectWfNodeDialogCallback
         this.wfNodeSetJsonStr = ''
     }
 
@@ -190,6 +191,9 @@ export default class WfBusinesRenderOperate {
     }
 
     showSelectNodeDialog(nodes) {
+        if (this.selectWfNodeDialogCallback) {
+            return this.selectWfNodeDialogCallback(nodes)
+        }
         return new Promise((resolve) => {
             this.stateData.selectNodeDialog.isShow = true
             this.stateData.selectNodeDialog.propWfNodes = nodes

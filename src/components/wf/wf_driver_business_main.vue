@@ -50,7 +50,8 @@
 
           </el-tab-pane>
           <el-tab-pane label="流程图" class="tabs-style" name="wfGraph">
-            <WfDriverBusinessGraph ref="wfDriverBusinessGraphRef" :propFormPage="propFormPage" />
+            <WfDriverBusinessGraph ref="wfDriverBusinessGraphRef" :propFormPage="propFormPage"
+              :selectWfNodeDialogCallback="showSelectWfNodeDialog" />
           </el-tab-pane>
           <el-tab-pane label="审批详情" class="tabs-style" name="wfStepDetail">
             <div style="display: block;height: 4px"></div>
@@ -146,7 +147,8 @@
         </div>
       </template>
     </el-drawer>
-    <WfLoopSelectNode :propSelect="propSelect" @fWfNodeSelectedCallback="fWfNodeSelectedCallback" />
+    <!-- <WfLoopSelectNode :propSelect="propSelect" @fWfNodeSelectedCallback="fWfNodeSelectedCallback" /> -->
+    <WfLoopSelectNode :propSelect="selectWfNodeDialog" @fWfNodeSelectedCallback="fSelectWfNodeCallback" />
     <!--   引入用户公共组件  -->
     <SelectUser :propSelect="propSelectUser" @fSelectedCallback="fSelectedUserCallback" />
   </div>
@@ -197,6 +199,14 @@ export default {
         propWfNodes: [],
       },
 
+      selectWfNodeDialog: {
+        isShow: false,
+        title: '请选择要退回的节点',
+        mode: 'more',
+        propWfNodes: [],
+        resolve: null
+      },
+
       selectUserForScene: 1, //1=抄送/知会 ; 2 = 加签(前置) ;3 = 加签(后置)
       propSelectUser: {
         isShow: false,
@@ -221,6 +231,7 @@ export default {
     })
 
     const fTabsChange = (tabName) => {
+      console.log("tabName:", tabName)
       if (tabName === 'wfGraph') {
         // 判断流程图是否已渲染，避免重复渲染
         if (!stateData.isGraphRendered) {
@@ -353,7 +364,7 @@ export default {
         }
         getCurStepInfo(wfParams).then(res => {
           let ItemData = res.data.data.data.wf_step_item
-          console.log("接口获取的流程信息：", ItemData)  //  ItemData.wf_node_type === 'custom-stop' 需要禁止意见填报、各种操作按钮
+          // console.log("接口获取的流程信息：", ItemData)  //  ItemData.wf_node_type === 'custom-stop' 需要禁止意见填报、各种操作按钮
           // 组装流程审批需要的数据 
           // 1.      //  wf-baseinfo、wf-graph 、wf-node-set
           propFormPage.value.curdFormData.approve_ideas = ItemData.approve_ideas
@@ -495,6 +506,16 @@ export default {
       stateData.propSelect.propWfNodes = fSortNodes(wfDriverBusinessGraphRef.value.fGetGraphNodes())
       stateData.propSelect.isShow = true
     }
+
+    // 显示退回节点选择弹窗
+    const showSelectWfNodeDialog = (nodes) => {
+      return new Promise((resolve) => {
+        stateData.selectWfNodeDialog.isShow = true
+        stateData.selectWfNodeDialog.propWfNodes = nodes
+        stateData.selectWfNodeDialog.mode = 'more'
+        stateData.selectWfNodeDialog.resolve = resolve
+      })
+    }
     //被选中的流程节点-回调处理
     const fWfNodeSelectedCallback = (selectedNode) => {
       if (Array.isArray(selectedNode)) {
@@ -503,6 +524,13 @@ export default {
         console.log("选中的节点为object时，说明是单选：", selectedNode)
       } else {
         console.log("选中的节点为其他类型：", selectedNode)
+      }
+    }
+
+    // 退回节点选择弹窗回调
+    const fSelectWfNodeCallback = (selectedNodes) => {
+      if (stateData.selectWfNodeDialog.resolve) {
+        stateData.selectWfNodeDialog.resolve(selectedNodes)
       }
     }
     // 节点排序函数：按照流程流转顺序排列节点
@@ -604,7 +632,9 @@ export default {
       fWfApproveHandler,
       fGetWfNodes,
       fWfNodeSelectedCallback,
+      fSelectWfNodeCallback,
       fControlNodeEleDynamicShow,
+      showSelectWfNodeDialog,
       fDebug,
       fSelectUser,
       fSelectedUserCallback,
