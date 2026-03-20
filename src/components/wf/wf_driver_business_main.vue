@@ -232,7 +232,6 @@ export default {
     })
 
     const fTabsChange = (tabName) => {
-      console.log("tabName:", tabName)
       if (tabName === 'wfGraph') {
         // 判断流程图是否已渲染，避免重复渲染
         if (!stateData.isGraphRendered) {
