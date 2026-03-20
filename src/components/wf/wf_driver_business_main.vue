@@ -7,8 +7,6 @@
         <el-tabs v-model="tabsActiveName" @tab-change="fTabsChange">
           <el-tab-pane label="流程表单" class="tabs-style" name="formPage">
             <div class="approve-formpage">
-              <!-- <CreateEditForm ref="createEditFormRef" :propCreateEdit="propFormPage"
-                @fWfApproveHandler="fWfApproveHandler" /> -->
               <component :is="propFormPage.curdFormData.form_page_code" ref="createEditFormRef"
                 :propCreateEdit="propFormPage" @fWfApproveHandler="fWfApproveHandler" />
             </div>
@@ -114,7 +112,8 @@
       </template>
       <template #footer>
         <div class="drawer-footer">
-          <el-dropdown split-button type="primary" :disabled="wfBackIsDisabled" @click="fCallEditFunctionBack">
+          <el-dropdown split-button type="primary" :disabled="wfBackIsDisabled"
+            @click="fCallEditFunctionBack('wfBack')">
             退回到上一步
             <template #dropdown>
               <el-dropdown-menu>
@@ -128,7 +127,7 @@
           <el-button type="primary" :disabled="wfSaveIsDisabled" @click="fSaveCurStep">
             保&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;存</el-button>
           &nbsp;&nbsp;
-          <el-dropdown split-button type="primary" :disabled="wfNextIsDisabled" @click="fCallEditFunction">
+          <el-dropdown split-button type="primary" :disabled="wfNextIsDisabled" @click="fCallEditFunction('wfNext')">
             提&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;交
             <template #dropdown>
               <el-dropdown-menu>
@@ -178,6 +177,8 @@ export default {
     // 流程设计器绑定的表单对象，被每个页面引用以后，相关值是动态的
     propFormPage: Object,
   },
+  // 流程提交、保存后刷新主界面数据
+  emits: ['fCreateEditCallback'],
   setup(props, context) {
     const { propFormPage } = toRefs(props)
 
@@ -467,7 +468,7 @@ export default {
       }
     })
     // 1.下一步：调用子组件的fConfirm函数
-    const fCallEditFunction = () => {
+    const fCallEditFunction = (wfAction) => {
       // 首先确保审批意见不允许为空
       if (!propFormPage.value.curdFormData.approve_ideas) {
         commonFunc.Curd.FailTips('审批意见不能为空')
@@ -475,9 +476,9 @@ export default {
       }
       if (createEditFormRef.value && createEditFormRef.value.fConfirm) {
         // 测试调用子组件的fConfirm函数
-        createEditFormRef.value.fConfirm()
+        createEditFormRef.value.fConfirm(wfAction)
       } else {
-        console.warn('子组件引用不存在或fConfirm函数未定义')
+        console.warn('业务表单页面-不存在或fConfirm函数未定义')
       }
     }
     // 2.工作流审批相关函数
@@ -485,20 +486,24 @@ export default {
     // 主要操作逻辑：
     // 1.节点——设置通过、正在工作中状态
     // 2.连接线——设置已经通过状态、退回状态，不能设置正在通过中(避免引发歧义)
-    const fWfApproveHandler = async () => {
-      await wfDriverBusinessGraphRef.value.fWfAction('wfNext')
+    const fWfApproveHandler = async (wfAction) => {
+      await wfDriverBusinessGraphRef.value.fWfAction(wfAction)
       // 每一次渲染流程图后，都需要控制节点元素的动态显示、编辑性
       fControlNodeEleDynamicShow()
+      // 操作操作完毕 - 刷新主界面数据
+      context.emit('fCreateEditCallback')
     }
     // 3.上一步：调用子组件的fWfAction函数
-    const fCallEditFunctionBack = async () => {
+    const fCallEditFunctionBack = async (wfAction) => {
       if (!propFormPage.value.curdFormData.approve_ideas) {
         commonFunc.Curd.FailTips('审批意见不能为空')
         return
       }
-      await wfDriverBusinessGraphRef.value.fWfAction('wfBack')
+      await wfDriverBusinessGraphRef.value.fWfAction(wfAction)
       // 每一次渲染流程图后，都需要控制节点元素的动态显示、编辑性
       fControlNodeEleDynamicShow()
+      // 操作操作完毕 - 刷新主界面数据
+      context.emit('fCreateEditCallback')
     }
 
     // 展示、选择所有的流程节点信息
@@ -609,7 +614,12 @@ export default {
         commonFunc.Curd.FailTips('审批意见不能为空')
         return
       }
-      await wfDriverBusinessGraphRef.value.fWfAction('wfSave')
+      // 调用表单确认提交函数 - 保存流程嵌套的表单页面数据
+      if (createEditFormRef.value && createEditFormRef.value.fConfirm) {
+        createEditFormRef.value.fConfirm('wfSave')
+      } else {
+        console.warn('业务表单页面 -不存在或fConfirm函数未定义')
+      }
     }
 
     // 调试函数

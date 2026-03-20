@@ -132,7 +132,7 @@ export default {
       }
     })
 
-    const fConfirm = () => {
+    const fConfirm = (wfAction) => {
       console.log("底层表单组件的confirm函数被调用:", propCreateEdit.value.curdFormData)
       // 表单参数校验完成后提交
       stateData.formRef.validate((valid, fields) => {
@@ -165,7 +165,7 @@ export default {
               edit(propCreateEdit.value.curdFormData).then(res => {
                 if (res.data.code === 200) {
                   // 表单基本的 curd 操作成功以后，需要继续调用工作流审批相关函数
-                  context.emit('fWfApproveHandler')
+                  context.emit('fWfApproveHandler', wfAction)
                   // 刷新主界面数据
                   // context.emit('fCreateEditCallback')
                 }
