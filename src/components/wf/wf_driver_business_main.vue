@@ -230,6 +230,10 @@ export default {
       wfBackToStartDisabled: false,
       // 工作流保存是否禁用
       wfSaveIsDisabled: false,
+      // 当前步骤信息
+      curStepInfo: {},
+      // 上一步信息
+      prevStepInfo: {},
     })
 
     const fTabsChange = (tabName) => {
@@ -364,38 +368,40 @@ export default {
           form_page_code: propFormPage.value.curdFormData.form_page_code,
         }
         getCurStepInfo(wfParams).then(res => {
-          let ItemData = res.data.data.data.wf_step_item
+          // 当前步骤信息
+          stateData.curStepInfo = res.data.data.data.wf_step_item
+          // let ItemData = res.data.data.data.wf_step_item
           // console.log("接口获取的流程信息：", ItemData)  //  ItemData.wf_node_type === 'custom-stop' 需要禁止意见填报、各种操作按钮
           // 组装流程审批需要的数据 
           // 1.      //  wf-baseinfo、wf-graph 、wf-node-set
-          propFormPage.value.curdFormData.approve_ideas = ItemData.approve_ideas
+          propFormPage.value.curdFormData.approve_ideas = stateData.curStepInfo.approve_ideas
           // 渲染工作流需要的数据
           stateData.wfRenderNeedData = {
             // 审批节点、连线状态变更参数
             approveNodeLineChangeStatusParams: res.data.data.data.approve_action_params || [],
             wfBaseInfoSet: {
-              wf_no: ItemData.wf_no,
-              wf_name: ItemData.wf_name,
-              wf_version: ItemData.wf_version,
-              wf_node_type: ItemData.wf_node_type,
-              wf_cur_node_id: ItemData.wf_cur_node_id,
-              wf_approve_step_current_id: ItemData.wf_approve_step_current_id, // 当前审批节表的id
-              wf_cur_node_title: ItemData.wf_cur_node_title,
-              approve_method: ItemData.approve_method,
-              approve_method_name: ItemData.approve_method_name,
-              wf_approve_no: ItemData.wf_approve_no,
-              fk_add_user_id: ItemData.fk_add_user_id,
-              fk_add_user_name: ItemData.fk_add_user_name,
-              page_code: ItemData.page_code,
-              page_name: ItemData.page_name,
-              status: ItemData.status,
-              remark: ItemData.remark,
-              approve_ideas: ItemData.approve_ideas,
-              created_at: ItemData.created_at,
-              updated_at: ItemData.updated_at
+              wf_no: stateData.curStepInfo.wf_no,
+              wf_name: stateData.curStepInfo.wf_name,
+              wf_version: stateData.curStepInfo.wf_version,
+              wf_node_type: stateData.curStepInfo.wf_node_type,
+              wf_cur_node_id: stateData.curStepInfo.wf_cur_node_id,
+              wf_approve_step_current_id: stateData.curStepInfo.wf_approve_step_current_id, // 当前审批节表的id
+              wf_cur_node_title: stateData.curStepInfo.wf_cur_node_title,
+              approve_method: stateData.curStepInfo.approve_method,
+              approve_method_name: stateData.curStepInfo.approve_method_name,
+              wf_approve_no: stateData.curStepInfo.wf_approve_no,
+              fk_add_user_id: stateData.curStepInfo.fk_add_user_id,
+              fk_add_user_name: stateData.curStepInfo.fk_add_user_name,
+              page_code: stateData.curStepInfo.page_code,
+              page_name: stateData.curStepInfo.page_name,
+              status: stateData.curStepInfo.status,
+              remark: stateData.curStepInfo.remark,
+              approve_ideas: stateData.curStepInfo.approve_ideas,
+              created_at: stateData.curStepInfo.created_at,
+              updated_at: stateData.curStepInfo.updated_at,
             },
-            wfGraphData: ItemData.wf_graph,
-            wfNodeSetData: ItemData.wf_nodeset,
+            wfGraphData: stateData.curStepInfo.wf_graph,
+            wfNodeSetData: stateData.curStepInfo.wf_nodeset,
           }
           if (wfDriverBusinessGraphRef.value && wfDriverBusinessGraphRef.value.fRenderWfGraph) {
             wfDriverBusinessGraphRef.value.fRenderWfGraph(stateData.wfRenderNeedData)
@@ -408,24 +414,25 @@ export default {
           // 审批历史数据
           stateData.approveStepHisData = res.data.data.data.history_approve_step_detail || []
           // 获取历史步骤-倒数第二条记录属于当前人审批——则有条件撤回，倒数第一条为最新的审批人
-          let lastStep = stateData.approveStepHisData[stateData.approveStepHisData.length - 2]
-          if (lastStep) {
+          //上一步的审批信息
+          stateData.prevStepInfo = stateData.approveStepHisData[stateData.approveStepHisData.length - 2]
+          if (stateData.prevStepInfo) {
             // !（上一步的审批人== 当前登录人），允许撤回
-            stateData.wfRecallIsDisabled = !(lastStep.fk_approve_user_id === userStore.getUserInfo.id)
+            stateData.wfRecallIsDisabled = !(stateData.prevStepInfo.fk_approve_user_id === userStore.getUserInfo.id)
             if (!stateData.wfRecallIsDisabled) {
               //如果允许撤回，那么退回主按钮就必须可用 - 否则无法点击撤回
               stateData.wfBackIsDisabled = false
+            } else {
+              stateData.wfBackIsDisabled = true
             }
-          } else {
-            // 禁止撤回
-            stateData.wfRecallIsDisabled = true
+
           }
 
           // 当前审批人不是登录人，禁止如下操作
-          if (ItemData.approve_final_users !== '') {
+          if (stateData.curStepInfo.approve_final_users !== '') {
             // 审批方式：1-单人单审，2-多人单审，3-多人并审，4-多人串审
-            if (ItemData.approve_method === 4) {
-              let parts = (ItemData.approve_final_users + ",").split(",")
+            if (stateData.curStepInfo.approve_method === 4) {
+              let parts = (stateData.curStepInfo.approve_final_users + ",").split(",")
               if (!(parts[0] === ('' + userStore.getUserInfo.id))) {
                 // 针对多人串申，第一个人不是当前登录人，那么禁止所有操作
                 stateData.wfSaveIsDisabled = true
@@ -434,15 +441,32 @@ export default {
                 stateData.wfNextIsDisabled = true
               }
             } else {
-              if (("," + ItemData.approve_final_users + ",").indexOf("," + userStore.getUserInfo.id + ",") === -1) {
+              if (("," + stateData.curStepInfo.approve_final_users + ",").indexOf("," + userStore.getUserInfo.id + ",") === -1) {
+                // 如果当前审批人中没有登录人 -  很多操作都需要禁止
                 stateData.wfSaveIsDisabled = true
                 stateData.wfBackToStartDisabled = true
                 stateData.wfNextIsDisabled = true
                 stateData.wfBackIsDisabled = true
-                //如果允许撤回，那么退回主按钮就必须可用 - 否则无法点击撤回
+                //如果允许撤回（当前登录人=上一步审核人），那么退回主按钮就必须可用 - 否则无法点击撤回
                 if (!stateData.wfRecallIsDisabled) {
+                  // 如果撤回没有禁止，那么退回取消禁止，否则撤回按钮无法点击
                   stateData.wfBackIsDisabled = false
                 }
+              } else {
+                console.log("当前登录人在审批人列表中????")
+                // 如果当前审批人中有登录人
+                // 保存禁止属性 - 假
+                stateData.wfSaveIsDisabled = false
+                // 下一步禁止属性 - 假
+                stateData.wfNextIsDisabled = false
+                // 退回到发起人禁止属性 - 假
+                stateData.wfBackToStartDisabled = false
+                // 退回到发起人禁止属性 - 假
+                stateData.wfBackToStartDisabled = false
+                // 退回禁止属性 - 假
+                stateData.wfBackIsDisabled = false
+                // 撤回禁止属性 - 真
+                stateData.wfRecallIsDisabled = true
               }
             }
           } else {
@@ -454,7 +478,7 @@ export default {
 
 
           // 如果当前流程是结束节点 - 则禁止任何操作
-          if (ItemData.wf_node_type === 'custom-stop') {
+          if (stateData.curStepInfo.wf_node_type === 'custom-stop') {
             // 审批意见框禁止输入
             stateData.wfApproveIdeasForbin = true
             propFormPage.value.curdFormData.approve_ideas = '审批已经结束'
@@ -466,6 +490,13 @@ export default {
             stateData.wfSaveIsDisabled = true
             // 下一步禁止
             stateData.wfNextIsDisabled = true
+          } else if (stateData.curStepInfo.wf_node_type === 'custom-start') {
+            // 撤回禁止
+            stateData.wfRecallIsDisabled = true
+            // 退回禁止
+            stateData.wfBackIsDisabled = true
+            // 退回到发起人禁止
+            stateData.wfBackToStartDisabled = true
           }
 
         }).catch(errResp => {
@@ -478,6 +509,17 @@ export default {
         stateData.wfMentionUserIds = []
       }
     })
+    const fWfBackStyle = () => {
+      // 如果撤回按钮处于禁止状态 - 那么给退回按钮增加禁止样式
+      if (!stateData.wfRecallIsDisabled) {
+        return {
+          backgroundColor: '#79bdfd',
+          cursor: 'not-allowed'
+        }
+      } else {
+        return {}
+      }
+    }
     // 1.下一步：调用子组件的fConfirm函数
     const fCallEditFunction = (wfAction) => {
       // 首先确保审批意见不允许为空
@@ -506,12 +548,12 @@ export default {
     }
     // 3.上一步：调用子组件的fWfAction函数
     const fCallEditFunctionBack = async (wfAction) => {
-      if (!stateData.wfRecallIsDisabled) {
-        commonFunc.Curd.FailTips('您可以执行撤回操作,但是不允许退回操作.')
+      // 如果当前登录人!==当前步骤审批人，那么禁止退回
+      if (userStore.getUserInfo.id !== stateData.curStepInfo.fk_add_user_id) {
+        commonFunc.Curd.FailTips('您不是当前步骤审批人，不能退回')
         return
       }
 
-      // 如果当前登录人!==当前步骤审批人，那么禁止退回
       if (!propFormPage.value.curdFormData.approve_ideas) {
         commonFunc.Curd.FailTips('审批意见不能为空')
         return
@@ -667,6 +709,7 @@ export default {
       fSelectedUserCallback,
       fRemoveTag,
       fCoastTimeFormat,
+      fWfBackStyle
     }
   }
 }
@@ -718,4 +761,9 @@ div.el-drawer__footer,
   padding-top: 0 !important;
   padding-bottom: 0 !important;
 }
+
+/* :deep(.el-dropdown:first-child button:first-child) {
+  background-color: var(--dropdown-btn-bg);
+  cursor: var(--dropdown-btn-cursor);
+} */
 </style>
