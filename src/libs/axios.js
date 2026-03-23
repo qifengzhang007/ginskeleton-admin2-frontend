@@ -1,5 +1,5 @@
 import axios from 'axios'
-import {clearLocalStorageAll, getToken} from '@/libs/util'
+import { clearLocalStorageAll, getToken } from '@/libs/util'
 import config from '@/config/index'
 import router from '@/router/index'
 import commonFunc from "./common_func";
@@ -37,8 +37,8 @@ class HttpRequest {
           响应拦截器
          */
         instance.interceptors.response.use(res => {
-            const {data, status} = res
-            return {data, status}
+            const { data, status } = res
+            return { data, status }
         }, error => {
             switch (error.response.status) {
                 case 0:
@@ -56,7 +56,8 @@ class HttpRequest {
                         type: 'error',
                     })
                     setTimeout(() => {
-                        router.replace({name: config.defaultRoute.notLoginDefaultRouterName}).then(() => {
+                        router.replace({ name: config.defaultRoute.notLoginDefaultRouterName }).then(() => {
+                            window.location.reload()
                             // console.log('token过期页面跳转到登录页面');
                         }).catch((err) => {
                             console.error('token过期页面跳转到登录页面失败，请关注错误信息:', err);
