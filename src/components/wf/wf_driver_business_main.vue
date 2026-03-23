@@ -112,7 +112,7 @@
       </template>
       <template #footer>
         <div class="drawer-footer">
-          <el-dropdown split-button type="primary" :disabled="wfBackIsDisabled"
+          <el-dropdown split-button type="primary" :disabled="wfBackIsDisabled" trigger="click"
             @click="fCallEditFunctionBack('wfBack')">
             退回到上一步
             <template #dropdown>
@@ -127,7 +127,8 @@
           <el-button type="primary" :disabled="wfSaveIsDisabled" @click="fSaveCurStep">
             保&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;存</el-button>
           &nbsp;&nbsp;
-          <el-dropdown split-button type="primary" :disabled="wfNextIsDisabled" @click="fCallEditFunction('wfNext')">
+          <el-dropdown split-button type="primary" :disabled="wfNextIsDisabled" trigger="click"
+            @click="fCallEditFunction('wfNext')">
             提&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;交
             <template #dropdown>
               <el-dropdown-menu>
@@ -409,9 +410,14 @@ export default {
           // 获取历史步骤-倒数第二条记录属于当前人审批——则有条件撤回，倒数第一条为最新的审批人
           let lastStep = stateData.approveStepHisData[stateData.approveStepHisData.length - 2]
           if (lastStep) {
-            // 上一步的审批人!= 当前登录人，禁止撤回
-            stateData.wfRecallIsDisabled = (lastStep.fk_approve_user_id !== userStore.getUserInfo.id)
+            // !（上一步的审批人== 当前登录人），允许撤回
+            stateData.wfRecallIsDisabled = !(lastStep.fk_approve_user_id === userStore.getUserInfo.id)
+            if (!stateData.wfRecallIsDisabled) {
+              //如果允许撤回，那么退回主按钮就必须可用 - 否则无法点击撤回
+              stateData.wfBackIsDisabled = false
+            }
           } else {
+            // 禁止撤回
             stateData.wfRecallIsDisabled = true
           }
 
@@ -430,9 +436,13 @@ export default {
             } else {
               if (("," + ItemData.approve_final_users + ",").indexOf("," + userStore.getUserInfo.id + ",") === -1) {
                 stateData.wfSaveIsDisabled = true
-                stateData.wfBackIsDisabled = true
                 stateData.wfBackToStartDisabled = true
                 stateData.wfNextIsDisabled = true
+                stateData.wfBackIsDisabled = true
+                //如果允许撤回，那么退回主按钮就必须可用 - 否则无法点击撤回
+                if (!stateData.wfRecallIsDisabled) {
+                  stateData.wfBackIsDisabled = false
+                }
               }
             }
           } else {
@@ -496,6 +506,12 @@ export default {
     }
     // 3.上一步：调用子组件的fWfAction函数
     const fCallEditFunctionBack = async (wfAction) => {
+      if (!stateData.wfRecallIsDisabled) {
+        commonFunc.Curd.FailTips('您可以执行撤回操作,但是不允许退回操作.')
+        return
+      }
+
+      // 如果当前登录人!==当前步骤审批人，那么禁止退回
       if (!propFormPage.value.curdFormData.approve_ideas) {
         commonFunc.Curd.FailTips('审批意见不能为空')
         return
