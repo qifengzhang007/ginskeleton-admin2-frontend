@@ -234,6 +234,10 @@ export default {
       curStepInfo: {},
       // 上一步信息
       prevStepInfo: {},
+      //  退回按钮 - 控制禁止时相关样式，默认为蓝色不禁止
+      wfBackBtnBgColor: '#409EFF',
+      //  退回按钮禁止时的cursor样式
+      wfBackBtnCursor: 'pointer',
     })
 
     const fTabsChange = (tabName) => {
@@ -439,6 +443,26 @@ export default {
                 stateData.wfBackIsDisabled = true
                 stateData.wfBackToStartDisabled = true
                 stateData.wfNextIsDisabled = true
+
+                // 串申 - 第一个人不是当前登录人，那么禁止退回按钮
+                stateData.wfBackBtnCursor = 'not-allowed'
+                // 退回按钮禁止时的css样式- 背景颜色 - 浅蓝色
+                stateData.wfBackBtnBgColor = '#79bdfd'
+
+                if (!stateData.wfRecallIsDisabled) {
+                  // 如果撤回没有禁止，那么退回取消禁止，否则撤回按钮无法点击
+                  stateData.wfBackIsDisabled = false
+                  // 退回按钮禁止时的cursor样式 - not-allowed
+                  stateData.wfBackBtnCursor = 'not-allowed'
+                  // 退回按钮禁止时的css样式- 背景颜色 - 浅蓝色
+                  stateData.wfBackBtnBgColor = '#79bdfd'
+                }
+              } else {
+                // 串申 - 第一个人是当前登录人，那么允许所有操作
+                stateData.wfSaveIsDisabled = false
+                stateData.wfBackIsDisabled = false
+                stateData.wfBackToStartDisabled = false
+                stateData.wfNextIsDisabled = false
               }
             } else {
               if (("," + stateData.curStepInfo.approve_final_users + ",").indexOf("," + userStore.getUserInfo.id + ",") === -1) {
@@ -451,10 +475,13 @@ export default {
                 if (!stateData.wfRecallIsDisabled) {
                   // 如果撤回没有禁止，那么退回取消禁止，否则撤回按钮无法点击
                   stateData.wfBackIsDisabled = false
+                  // 退回按钮禁止时的cursor样式 - not-allowed
+                  stateData.wfBackBtnCursor = 'not-allowed'
+                  // 退回按钮禁止时的css样式- 背景颜色 - 浅蓝色
+                  stateData.wfBackBtnBgColor = '#79bdfd'
                 }
               } else {
-                console.log("当前登录人在审批人列表中????")
-                // 如果当前审批人中有登录人
+                // 如果当前审批人列表中有登录人
                 // 保存禁止属性 - 假
                 stateData.wfSaveIsDisabled = false
                 // 下一步禁止属性 - 假
@@ -467,6 +494,11 @@ export default {
                 stateData.wfBackIsDisabled = false
                 // 撤回禁止属性 - 真
                 stateData.wfRecallIsDisabled = true
+                // 退回按钮禁止时的cursor样式
+                stateData.wfBackBtnCursor = 'pointer'
+                // 退回按钮 - 恢复默认样式 - 背景颜色 - 蓝色
+                stateData.wfBackBtnBgColor = '#409EFF'
+
               }
             }
           } else {
@@ -475,7 +507,6 @@ export default {
             stateData.wfBackToStartDisabled = true
             stateData.wfNextIsDisabled = false
           }
-
 
           // 如果当前流程是结束节点 - 则禁止任何操作
           if (stateData.curStepInfo.wf_node_type === 'custom-stop') {
@@ -490,6 +521,11 @@ export default {
             stateData.wfSaveIsDisabled = true
             // 下一步禁止
             stateData.wfNextIsDisabled = true
+            // 串申 - 第一个人不是当前登录人，那么禁止退回按钮
+            stateData.wfBackBtnCursor = 'not-allowed'
+            // 退回按钮禁止时的css样式- 背景颜色 - 浅蓝色
+            stateData.wfBackBtnBgColor = '#79bdfd'
+
           } else if (stateData.curStepInfo.wf_node_type === 'custom-start') {
             // 撤回禁止
             stateData.wfRecallIsDisabled = true
@@ -509,17 +545,6 @@ export default {
         stateData.wfMentionUserIds = []
       }
     })
-    const fWfBackStyle = () => {
-      // 如果撤回按钮处于禁止状态 - 那么给退回按钮增加禁止样式
-      if (!stateData.wfRecallIsDisabled) {
-        return {
-          backgroundColor: '#79bdfd',
-          cursor: 'not-allowed'
-        }
-      } else {
-        return {}
-      }
-    }
     // 1.下一步：调用子组件的fConfirm函数
     const fCallEditFunction = (wfAction) => {
       // 首先确保审批意见不允许为空
@@ -548,10 +573,18 @@ export default {
     }
     // 3.上一步：调用子组件的fWfAction函数
     const fCallEditFunctionBack = async (wfAction) => {
-      // 如果当前登录人!==当前步骤审批人，那么禁止退回
-      if (userStore.getUserInfo.id !== stateData.curStepInfo.fk_add_user_id) {
-        commonFunc.Curd.FailTips('您不是当前步骤审批人，不能退回')
-        return
+      // 多人串申 - 需要严格遵守顺序审核
+      if (stateData.curStepInfo.approve_method === 4) {
+        let parts = (stateData.curStepInfo.approve_final_users + ",").split(",")
+        if (!(parts[0] === ('' + userStore.getUserInfo.id))) {
+          // console.log("多人串申- 第一个审批人不是当前登录用户，不能操作")
+          return
+        }
+      } else {
+        if (("," + stateData.curStepInfo.approve_final_users + ",").indexOf("," + userStore.getUserInfo.id + ",") === -1) {
+          // console.log("当前登录用户不在审批人列表，不能操作")
+          return
+        }
       }
 
       if (!propFormPage.value.curdFormData.approve_ideas) {
@@ -583,11 +616,11 @@ export default {
     //被选中的流程节点-回调处理
     const fWfNodeSelectedCallback = (selectedNode) => {
       if (Array.isArray(selectedNode)) {
-        console.log("选中的节点为array时，说明是多选：", selectedNode)
+        // console.log("选中的节点为array时，说明是多选：", selectedNode)
       } else if (typeof selectedNode === 'object' && selectedNode.lendth >= 1) {
-        console.log("选中的节点为object时，说明是单选：", selectedNode)
+        // console.log("选中的节点为object时，说明是单选：", selectedNode)
       } else {
-        console.log("选中的节点为其他类型：", selectedNode)
+        // console.log("选中的节点为其他类型：", selectedNode)
       }
     }
 
@@ -709,7 +742,6 @@ export default {
       fSelectedUserCallback,
       fRemoveTag,
       fCoastTimeFormat,
-      fWfBackStyle
     }
   }
 }
@@ -762,8 +794,8 @@ div.el-drawer__footer,
   padding-bottom: 0 !important;
 }
 
-/* :deep(.el-dropdown:first-child button:first-child) {
-  background-color: var(--dropdown-btn-bg);
-  cursor: var(--dropdown-btn-cursor);
-} */
+:deep(.el-dropdown:first-child button:first-child) {
+  background-color: v-bind('wfBackBtnBgColor');
+  cursor: v-bind('wfBackBtnCursor');
+}
 </style>
