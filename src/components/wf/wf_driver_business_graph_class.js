@@ -109,10 +109,13 @@ export default class WfBusinesRenderOperate {
             }
 
             // 处理不同类型的变量值
-            if (typeof currentValue === 'string') {
-                // 字符串类型需要添加单引号
-                return `'${currentValue}'`
-            } else if (typeof currentValue === 'object' && currentValue !== null) {
+            // 注释掉针对 string 类型自动追加 '' ，这样就可以处理如下格式：
+            //  UPDATE   tb_demo001   set  status=4 , remark ='初审节点连接线上的sql ====> ${propFormPage.value.curdFormData.id} '   where   id >= ${propFormPage.value.curdFormData.id}  
+            // if (typeof currentValue === 'string') {
+            //     // 字符串类型需要添加单引号
+            //     return `'${currentValue}'`
+            // } 
+            if (typeof currentValue === 'object' && currentValue !== null) {
                 // 对象类型转换为 JSON 字符串
                 return `'${JSON.stringify(currentValue)}'`
             } else if (typeof currentValue === 'undefined' || currentValue === null) {
