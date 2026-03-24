@@ -521,9 +521,9 @@ export default {
             stateData.wfSaveIsDisabled = true
             // 下一步禁止
             stateData.wfNextIsDisabled = true
-            // 串申 - 第一个人不是当前登录人，那么禁止退回按钮
+            // 退回按钮 -鼠标样式禁止
             stateData.wfBackBtnCursor = 'not-allowed'
-            // 退回按钮禁止时的css样式- 背景颜色 - 浅蓝色
+            // 退回按钮 - 背景颜色 - 浅蓝色
             stateData.wfBackBtnBgColor = '#79bdfd'
 
           } else if (stateData.curStepInfo.wf_node_type === 'custom-start') {
@@ -533,6 +533,10 @@ export default {
             stateData.wfBackIsDisabled = true
             // 退回到发起人禁止
             stateData.wfBackToStartDisabled = true
+            // 退回按钮 -鼠标样式禁止
+            stateData.wfBackBtnCursor = 'not-allowed'
+            // 退回按钮 - 背景颜色 - 浅蓝色
+            stateData.wfBackBtnBgColor = '#79bdfd'
           }
 
         }).catch(errResp => {
