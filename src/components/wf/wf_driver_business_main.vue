@@ -159,20 +159,22 @@ import { reactive, toRefs, ref, watch, nextTick } from 'vue'
 import WfDriverBusinessGraph from './wf_driver_business_graph.vue'
 import WfLoopSelectNode from './wf_loop_select_node.vue'
 import GroupPanel from '@/components/common/group_panel.vue'
-import buttonCreateEdit from '@/components/system-setting/button/create_edit_form.vue'
 import { getCurStepInfo } from '@/api/wf/approve_action'
 import commonFunc from "@/libs/common_func.js";
 import { useUserStore } from "@/store/system-setting/user";
 import SelectUser from '@/components/common/select_user.vue'
+// 业务表单组件依次导入 - 凡是需要审批的页面，都需要导入组件
+import buttonCreateEdit from '@/components/system-setting/button/create_edit_form.vue'
 
 export default {
   name: "WfDriverBusinessMain",
   components: {
     WfDriverBusinessGraph,
     GroupPanel,
-    buttonCreateEdit,
     WfLoopSelectNode,
     SelectUser,
+    // 需要审批的页面(组件)，是先导入，后续程序会根据form_page_code对应具体组件，动态加载
+    buttonCreateEdit,
   },
   props: {
     // 流程设计器绑定的表单对象，被每个页面引用以后，相关值是动态的
