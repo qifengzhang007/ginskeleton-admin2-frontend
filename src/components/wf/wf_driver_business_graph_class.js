@@ -367,7 +367,8 @@ export default class WfBusinesRenderOperate {
                 let saveParams = {
                     wf_approve_no: this.propFormPage.value.curdFormData.approve_no,
                     wf_node_id: curNodeItem.id,
-                    wf_approve_ideas: this.propFormPage.value.curdFormData.approve_ideas
+                    wf_approve_ideas: this.propFormPage.value.curdFormData.approve_ideas,
+                    page_code: this.propFormPage.value.curdFormData.form_page_code,
                 }
                 // console.log("保存请求参数", saveParams)
                 WfSave(saveParams).then(res => {
