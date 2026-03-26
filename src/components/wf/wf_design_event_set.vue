@@ -9,7 +9,7 @@
     </div>
     <el-table style="width: 100%" highlight-current-row size="small" max-height="250" :data="propWfNodeSet.actionEvent"
       :row-class-name="filterRow">
-      <el-table-column prop="type" label="事件类型" width="100" />
+      <el-table-column prop="type" label="事件类型" width="120" />
       <el-table-column prop="action" label="触发动作" width="110" />
       <el-table-column prop="isActive" label="状态" width="80">
         <template #default="scope">
