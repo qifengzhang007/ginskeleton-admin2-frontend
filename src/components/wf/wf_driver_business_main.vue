@@ -1,7 +1,7 @@
 <template>
   <div class="wf-driver-business-main">
     <el-drawer v-model="propFormPage.isShowForWf" :close-on-click-modal="false" direction="rtl"
-      :title="propFormPage.drawerTitle" size="89%" resizable>
+      :title="propFormPage.drawerTitle" size="89%" resizable @close="fClose">
       <template #default>
         <!-- 主页面只需要引入相关子组件即可 -->
         <el-tabs v-model="tabsActiveName" @tab-change="fTabsChange">
@@ -539,6 +539,8 @@ export default {
             stateData.wfBackBtnCursor = 'not-allowed'
             // 退回按钮 - 背景颜色 - 浅蓝色
             stateData.wfBackBtnBgColor = '#79bdfd'
+            // 审批意见框允许输入
+            stateData.wfApproveIdeasForbin = false
           }
 
         }).catch(errResp => {
@@ -548,6 +550,7 @@ export default {
       } else {
         stateData.isGraphRendered = false
         stateData.wfMentionUsers = []
+        stateData.wfMentionUsersMap = new Map()
         stateData.wfMentionUserIds = []
       }
     })
@@ -719,7 +722,9 @@ export default {
         console.warn('业务表单页面 -不存在或fConfirm函数未定义')
       }
     }
-
+    const fClose = () => {
+      propFormPage.value.isShowForWf = false
+    }
     // 调试函数
     const fDebug = () => {
       // console.log("流程图组件变量-wfNodeSet：", wfDriverBusinessGraphRef.value.wfNodeSet)
@@ -748,6 +753,7 @@ export default {
       fSelectedUserCallback,
       fRemoveTag,
       fCoastTimeFormat,
+      fClose
     }
   }
 }

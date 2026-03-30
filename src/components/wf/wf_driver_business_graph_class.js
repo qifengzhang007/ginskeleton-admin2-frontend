@@ -295,6 +295,7 @@ export default class WfBusinesRenderOperate {
                             wf_action: action,
                             approve_ideas: this.propFormPage.value.curdFormData.approve_ideas,
                             page_code: this.propFormPage.value.curdFormData.form_page_code,
+                            mention_user_ids: this.propFormPage.value.curdFormData.mention_user_ids,
                         }
                         // console.log("【退回】记录步骤需要的参数：", approveAction)
                         // 2.过滤出后台需要执行的sql语句表达式
@@ -319,7 +320,6 @@ export default class WfBusinesRenderOperate {
                             approve_find_user_by_sql_expr: tmpPreApproverInfo.approveUsers.findUserBySqlExpr,
                             approve_find_user_by_sql_expr_replaced: this.replaceSqlExprVar(tmpPreApproverInfo.approveUsers.findUserBySqlExpr),
                             exclude_users: tmpPreApproverInfo.excludeUsers,
-                            mention_user_ids: this.propFormPage.value.curdFormData.mention_user_ids,
                         }
                         // console.log("下一个节点(未来的当前节点审批信息：", filterNextNodeParams)
                         let finalSendParams = {
@@ -435,6 +435,7 @@ export default class WfBusinesRenderOperate {
                             approve_ideas: this.propFormPage.value.curdFormData.approve_ideas,
                             addition_user_ids: this.propFormPage.value.curdFormData.addition_user_ids,
                             page_code: this.propFormPage.value.curdFormData.form_page_code,
+                            mention_user_ids: this.propFormPage.value.curdFormData.mention_user_ids,
                         }
                         // console.log("记录步骤需要的参数：", approveAction)
                         // 2.过滤出后台需要执行的sql语句表达式
@@ -459,7 +460,7 @@ export default class WfBusinesRenderOperate {
                             approve_find_user_by_sql_expr: tmpNextApproverInfo.approveUsers.findUserBySqlExpr,
                             approve_find_user_by_sql_expr_replaced: this.replaceSqlExprVar(tmpNextApproverInfo.approveUsers.findUserBySqlExpr),
                             exclude_users: tmpNextApproverInfo.excludeUsers,
-                            mention_user_ids: this.propFormPage.value.curdFormData.mention_user_ids,
+
                         }
                         // console.log("下一个节点(未来的当前节点审批信息：", filterNextNodeParams)
                         let finalSendParams = {

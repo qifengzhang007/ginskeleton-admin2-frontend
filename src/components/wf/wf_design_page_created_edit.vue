@@ -624,7 +624,7 @@ export default {
 
         stateData.wfNodeSet.nodeType = data.data.type
         stateData.wfNodeSet.curSelectedNodeId = data.data.id
-        //console.log("节点nodeType：", stateData.wfNodeSet.nodeType, " 节点ID：", stateData.wfNodeSet.curSelectedNodeId, "wfBaseInfoSet.pageCode:", stateData.wfBaseInfoSet.pageCode)
+        // console.log("节点nodeType：", stateData.wfNodeSet.nodeType, " 节点ID：", stateData.wfNodeSet.curSelectedNodeId, "wfBaseInfoSet.pageCode:", stateData.wfBaseInfoSet.pageCode)
         if (stateData.wfBaseInfoSet.pageCode === "") {
           // alert("请在右侧基本信息页签绑定表单页面")
           commonFunc.Curd.FailTips("请在右侧基本信息页签绑定表单页面")
