@@ -724,6 +724,9 @@ export default {
     }
     const fClose = () => {
       propFormPage.value.isShowForWf = false
+      // 清理节点状态变更参数（关闭弹窗时，重置节点状态），在下下层组件清理逻辑是相关的请求结束后，
+      // 但是如果点击了查看等操作，就会残留上次的预览状态信息
+      wfDriverBusinessGraphRef.value.wfNodeSet.nodeLineChangeParams = []
     }
     // 调试函数
     const fDebug = () => {
