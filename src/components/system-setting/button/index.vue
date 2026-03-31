@@ -118,6 +118,7 @@ export default {
           approve_ideas: '',  //审核意见， 默认值为空字符串即可
           mention_user_ids: '',  // 抄送、知会人员，默认值为空字符串即可
           addition_user_ids: '',  // 加签(前置)人员，默认值为空字符串即可
+          title: '',  // 审批标题，必填字段，业务表必须增加该字段，做为流程审批同意的标题
           // 表单基本字段
           action: '',
           id: 0,
