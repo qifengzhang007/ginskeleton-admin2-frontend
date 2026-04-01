@@ -282,6 +282,7 @@ export default class WfBusinesRenderOperate {
                         let approveAction = {
                             form_id_uuid: this.propFormPage.value.curdFormData.form_id_uuid,
                             wf_commit_user_id: this.propFormPage.value.curdFormData.wf_commit_user_id,
+                            wf_commit_user_info: this.propFormPage.value.curdFormData.wf_commit_user_info,
                             wf_no: this.stateData.wfBaseInfoSet.wfNo,
                             wf_name: this.stateData.wfBaseInfoSet.wfName,
                             wf_version: this.stateData.wfBaseInfoSet.wfVersion,
@@ -422,6 +423,7 @@ export default class WfBusinesRenderOperate {
                         let approveAction = {
                             form_id_uuid: this.propFormPage.value.curdFormData.form_id_uuid,
                             wf_commit_user_id: this.propFormPage.value.curdFormData.wf_commit_user_id,
+                            wf_commit_user_info: this.propFormPage.value.curdFormData.wf_commit_user_info,
                             wf_no: this.stateData.wfBaseInfoSet.wfNo,
                             wf_name: this.stateData.wfBaseInfoSet.wfName,
                             wf_version: this.stateData.wfBaseInfoSet.wfVersion,

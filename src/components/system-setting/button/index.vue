@@ -111,6 +111,7 @@ export default {
           // 工作流需要的字段（必须在表单添加）
           form_id_uuid: '',  // 业务表单的id（uuid）, 用于后台统一存储业务表单的唯一id
           wf_commit_user_id: 14,  // 流程发起人 - 表单中必须存储(可以是当前登录人或者表单中的创建人字段)
+          wf_commit_user_info: 'xxx公司 / xxx 部门 / 张三',  // 请根据实际业务表单动态生成此格式即可，格式不是必须的，供参考
           // wf_commit_user_name: 'boshi002',  // 流程发起人-账号（省略即可，后台会根据id解析）
           // wf_commit_user_real_name: '博士002', //  流程发起人-姓名（省略即可，后台会根据id解析）
           approve_no: '',  //wf-buttonCreateEdit-2026-0000007
