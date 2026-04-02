@@ -85,7 +85,7 @@
                   </template>
                 </template>
               </el-table-column>
-              <el-table-column prop="real_name" label="审核人" width="400">
+              <el-table-column prop="real_name" label="审核人" width="200">
                 <template #default="scope">
                   <template v-if="scope.row.approve_action === '-'">
                     <el-badge is-dot style="margin-top:10px;">
