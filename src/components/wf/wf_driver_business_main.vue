@@ -52,8 +52,8 @@
               :selectWfNodeDialogCallback="showSelectWfNodeDialog" />
           </el-tab-pane>
           <el-tab-pane label="审批详情" class="tabs-style" name="wfStepDetail">
-            <div style="display: block;height: 4px"></div>
-            <el-table :data="approveStepHisData" style="width: 100%" size="small">
+            <el-table :data="approveStepHisData" style="width: 100%" size="small" border
+              :span-method="fMergeSpanMethod">
               <el-table-column type="index" label="序号" width="80" align="center" />
               <el-table-column prop="node_title" label="节点名称" width="150">
                 <template #default="scope">
@@ -733,6 +733,68 @@ export default {
       // 但是如果点击了查看等操作，就会残留上次的预览状态信息
       wfDriverBusinessGraphRef.value.wfNodeSet.nodeLineChangeParams = []
     }
+
+    // 表格数据第二列相同 - 合并（根据 node_title 字段值进行合并）
+    const fMergeSpanMethod = ({ row, column, rowIndex, columnIndex }) => {
+      // 只对第二列（node_title 列，columnIndex === 1）进行合并处理
+      if (columnIndex !== 1) {
+        return {
+          rowspan: 1,
+          colspan: 1
+        }
+      }
+
+      const data = stateData.approveStepHisData
+      if (!data || data.length === 0) {
+        return {
+          rowspan: 1,
+          colspan: 1
+        }
+      }
+
+      const currentValue = row.node_title
+
+      // 第一行：直接判断是否与下一行相同
+      if (rowIndex === 0) {
+        let rowspan = 1
+        for (let i = 1; i < data.length; i++) {
+          if (data[i].node_title === currentValue) {
+            rowspan++
+          } else {
+            break
+          }
+        }
+        return {
+          rowspan: rowspan,
+          colspan: 1
+        }
+      }
+
+      // 非第一行：判断是否与上一行相同
+      const prevValue = data[rowIndex - 1].node_title
+
+      if (currentValue === prevValue) {
+        // 与上一行相同，不显示（被上一行合并）
+        return {
+          rowspan: 0,
+          colspan: 0
+        }
+      } else {
+        // 与上一行不同，计算后续有多少行相同
+        let rowspan = 1
+        for (let i = rowIndex + 1; i < data.length; i++) {
+          if (data[i].node_title === currentValue) {
+            rowspan++
+          } else {
+            break
+          }
+        }
+        return {
+          rowspan: rowspan,
+          colspan: 1
+        }
+      }
+    }
     // 调试函数
     const fDebug = () => {
       // console.log("流程图组件变量-wfNodeSet：", wfDriverBusinessGraphRef.value.wfNodeSet)
@@ -761,7 +823,8 @@ export default {
       fSelectedUserCallback,
       fRemoveTag,
       fCoastTimeFormat,
-      fClose
+      fClose,
+      fMergeSpanMethod
     }
   }
 }
