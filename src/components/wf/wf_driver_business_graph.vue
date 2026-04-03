@@ -29,6 +29,7 @@ import '@logicflow/extension/lib/style/index.css'
 import '@logicflow/core/es/index.css';
 import '@logicflow/extension/es/index.css';
 import WfBusinesRenderOperate from './wf_driver_business_graph_class.js'
+import { useUserStore } from "@/store/system-setting/user";
 
 export default {
   name: "WfDriverBusinessGraph",
@@ -40,6 +41,7 @@ export default {
   },
   setup(props, context) {
     const { propFormPage } = toRefs(props)
+    let userStore = useUserStore()
     // 创建一个本地的测试数据对象
     let wfContainer = useTemplateRef('wf-container')
     // 定义一个全局变量，接收工作流实例对象
@@ -235,6 +237,7 @@ export default {
 
       // 初始化工作流驱动业务图实例
       WfDriverBusinessGraph = new WfBusinesRenderOperate({
+        curLoginUserInfo: userStore.getUserInfo,
         stateData,
         wfRef,
         propFormPage,

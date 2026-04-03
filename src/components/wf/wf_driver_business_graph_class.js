@@ -9,6 +9,7 @@ import commonFunc from '@/libs/common_func'
 // 工作流 - 业务渲染以及操作处理类
 export default class WfBusinesRenderOperate {
     constructor(options) {
+        this.curLoginUserInfo = options.curLoginUserInfo
         this.stateData = options.stateData
         this.wfRef = options.wfRef
         this.propFormPage = options.propFormPage
@@ -73,6 +74,7 @@ export default class WfBusinesRenderOperate {
         }
         return tmpNodeItem
     }
+
     // 替换sql表达式中的 ${} 变量，获取最终的sql表达式
     // sql表达式： select  id,user_name,real_name  from  tb_users   where   id  not in (  ${propFormPage.value.curdFormData.id}   ) 
     // ${propFormPage.value.curdFormData.id}  表示js变量 ，需要从当前类 this.propFormPage 中解析出实际值
