@@ -105,6 +105,11 @@ export default class WfBusinesRenderOperate {
                         }
                     }
                 }
+            } else if (varPathTrimmed === 'curLoginUserInfo') {
+                currentValue = this.curLoginUserInfo
+            } else if (varPathTrimmed.startsWith('curLoginUserInfo.')) {
+                const fieldName = varPathTrimmed.substring('curLoginUserInfo.'.length)
+                currentValue = this.curLoginUserInfo?.[fieldName]
             } else {
                 // 如果不是 propFormPage.value 开头的变量，尝试从 window 对象中获取
                 currentValue = window[varPathTrimmed]
