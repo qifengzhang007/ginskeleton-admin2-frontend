@@ -462,6 +462,8 @@ export default {
                 }
               } else {
                 // 串申 - 第一个人是当前登录人，那么允许所有操作
+                // 审批意见框允许输入
+                stateData.wfApproveIdeasForbin = false
                 stateData.wfSaveIsDisabled = false
                 stateData.wfBackIsDisabled = false
                 stateData.wfBackToStartDisabled = false
@@ -485,6 +487,8 @@ export default {
                 }
               } else {
                 // 如果当前审批人列表中有登录人
+                // 审批意见框允许输入
+                stateData.wfApproveIdeasForbin = false
                 // 保存禁止属性 - 假
                 stateData.wfSaveIsDisabled = false
                 // 下一步禁止属性 - 假
