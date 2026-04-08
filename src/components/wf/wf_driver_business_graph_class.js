@@ -614,8 +614,15 @@ export default class WfBusinesRenderOperate {
             ) || []
             curNodeBindEleIds[index].actionEventForSql = this.stateData.wfNodeSet.nodeEventSet.get(curNodeBindEleIds[index].id)?.filter(
                 (item, key) => {
-                    if (item.isActive && item.type === paramsWfAction && item.sqlCode !== '') {
-                        return true
+                    if (paramsWfAction === 'wfNext') {
+                        // 如果是下一步操作类型，需要追加节点离开事件，后台会判断在离开时执行相关sql
+                        if (item.isActive && (item.type === paramsWfAction || item.type === 'wfLeave') && item.sqlCode !== '') {
+                            return true
+                        }
+                    } else {
+                        if (item.isActive && item.type === paramsWfAction && item.sqlCode !== '') {
+                            return true
+                        }
                     }
                 }
             ) || []

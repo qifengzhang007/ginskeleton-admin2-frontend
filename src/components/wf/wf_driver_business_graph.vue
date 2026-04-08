@@ -109,6 +109,9 @@ export default {
         tempShowEventSqlExpr: '', // 临时展示sql事件表达式，用于在事件设置弹窗中展示
         actionEvent: [
           {
+            "type": "wfLeave", "action": "离开节点", isActive: false, jsCode: '', sqlCode: ''
+          },
+          {
             "type": "wfBack", "action": "退回", isActive: false, jsCode: '', sqlCode: ''
           },
           {

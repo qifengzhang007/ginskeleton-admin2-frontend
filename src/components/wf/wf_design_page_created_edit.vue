@@ -158,6 +158,9 @@ export default {
         tempShowEventSqlExpr: '', // 临时展示sql事件表达式，用于在事件设置弹窗中展示
         actionEvent: [
           {
+            "type": "wfLeave", "action": "离开节点", isActive: false, jsCode: '', sqlCode: ''
+          },
+          {
             "type": "wfBack", "action": "退回", isActive: false, jsCode: '', sqlCode: ''
           },
           {
@@ -366,7 +369,14 @@ export default {
           stateData.wfNodeSet.actionEvent[index].jsCode = ''
         }
       } else {
-        stateData.wfNodeSet.actionEvent = stateData.wfNodeSet.nodeEventSet.get(curNodeId)
+        // stateData.wfNodeSet.actionEvent = stateData.wfNodeSet.nodeEventSet.get(curNodeId)
+        // 合并事件：遍历默认事件，用当前节点事件覆盖匹配的type
+        for (let defaultEvent of stateData.wfNodeSet.actionEvent) {
+          let matchedEvent = tmpCurNodeEvent.find(e => e.type === defaultEvent.type)
+          if (matchedEvent) {
+            Object.assign(defaultEvent, matchedEvent)
+          }
+        }
       }
     }
 
