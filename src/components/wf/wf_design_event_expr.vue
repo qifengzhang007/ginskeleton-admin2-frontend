@@ -56,8 +56,8 @@ propFormPage.value.curdFormData.updated_at = new Date().toLocaleString();
 propFormPage.value.curdFormData.status = 1;
 //EXAMPLE`,
       eventSqlExprExample: `//Example 为当前元素设置后台执行的sql表达式
-UPDATE  tb_demo SET  col1='test001' where  id=${propFormPage.value.curdFormData.id};
-UPDATE  tb_demo SET  col2='test002' where  id=${propFormPage.value.curdFormData.id};
+UPDATE  tb_demo SET  col1='test001' where  id=\${propFormPage.value.curdFormData.id};
+UPDATE  tb_demo SET  col2='test002' where  id=\${propFormPage.value.curdFormData.id};
 //EXAMPLE`,
     })
     const fTabsClick = (tab, event) => {
