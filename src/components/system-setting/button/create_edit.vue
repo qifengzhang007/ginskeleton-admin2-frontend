@@ -1,9 +1,9 @@
 <template>
   <div>
     <el-drawer v-model="propCreateEdit.isShow" :before-close="fClose" :close-on-click-modal="false" direction="rtl"
-      :title="propCreateEdit.drawerTitle" :size="drawerSize">
+      :title="propCreateEdit.drawerTitle" :size="drawerSize" resizable>
       <template #default>
-        <SeekbarForDrawer @fSeekBarCallback="fSeekBarCallback" />
+        <!-- <SeekbarForDrawer @fSeekBarCallback="fSeekBarCallback" /> -->
         <el-form ref="formRef" :inline-message="true" :model="propCreateEdit.curdFormData" :rules="rules"
           label-position="left" label-width="110px">
           <el-row justify="space-between">
