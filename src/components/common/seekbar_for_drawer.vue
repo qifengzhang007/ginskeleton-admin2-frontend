@@ -9,6 +9,8 @@ export default {
   emits: ['fSeekBarCallback'],
   setup(props, context) {
     const fMouseDown = (event) => {
+      // 2026-04-23 相关的自定义事件注释，因为 element-plus 最新版已经支持侧栏拖动了
+      return
       const seekbar = document.getElementById('seekbar');
       const p = seekbar.parentNode;
       const startWidth = p.offsetWidth;
@@ -53,7 +55,8 @@ export default {
   display: inline-block;
   vertical-align: middle;
   left: 0;
-  will-change: transform; /* 添加硬件加速 */
+  will-change: transform;
+  /* 添加硬件加速 */
   width: 6px;
   height: 100vh;
   border: solid 1px lightgray;

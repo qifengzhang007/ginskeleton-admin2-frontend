@@ -1,9 +1,9 @@
 <template>
   <div>
     <el-drawer v-model="propCreateEdit.isShow" :before-close="fClose" :close-on-click-modal="false" direction="rtl"
-      :title="propCreateEdit.drawerTitle" :size="drawerSize">
+      :title="propCreateEdit.drawerTitle" :size="drawerSize" resizable>
       <template #default>
-        <SeekbarForDrawer @fSeekBarCallback="fSeekBarCallback" />
+        <SeekbarForDrawer />
         <el-form ref="formRef" :inline-message="true" :model="propCreateEdit.curdFormData" :rules="rules"
           label-position="left" label-width="110px">
           <el-row justify="space-between">
@@ -129,11 +129,6 @@ export default {
       propCreateEdit.value.curdFormData.avatar = shortSavePath
     }
 
-    // 抽屉拖动事件回调，
-    const fSeekBarCallback = (endWidth) => {
-      stateData.drawerSize = endWidth
-    }
-
     // 抽屉界面相关的操作
     const fClose = (done) => {
       // 关闭按钮销毁变量
@@ -178,8 +173,6 @@ export default {
     return {
       ...toRefs(stateData),
       propCreateEdit,
-
-      fSeekBarCallback,
       fUploadCallback,
       fClose,
       fConfirm

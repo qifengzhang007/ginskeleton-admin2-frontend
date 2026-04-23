@@ -3,7 +3,7 @@
     <el-drawer v-model="propCreateEdit.isShow" :before-close="fClose" :close-on-click-modal="false" direction="rtl"
       :title="propCreateEdit.drawerTitle" :size="drawerSize" resizable>
       <template #default>
-        <!-- <SeekbarForDrawer @fSeekBarCallback="fSeekBarCallback" /> -->
+        <SeekbarForDrawer />
         <el-form ref="formRef" :inline-message="true" :model="propCreateEdit.curdFormData" :rules="rules"
           label-position="left" label-width="110px">
           <el-row justify="space-between">
@@ -113,11 +113,6 @@ export default {
       done()
     }
 
-    // 抽屉拖动事件回调，
-    const fSeekBarCallback = (endWidth) => {
-      stateData.drawerSize = endWidth
-    }
-
     const fConfirm = () => {
       // 表单参数校验完成后提交
       stateData.formRef.validate((valid, fields) => {
@@ -155,8 +150,6 @@ export default {
     return {
       ...toRefs(stateData),
       propCreateEdit,
-
-      fSeekBarCallback,
       fClose,
       fConfirm
     }

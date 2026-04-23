@@ -1,28 +1,30 @@
 <template>
   <div>
-    <el-drawer v-model="propCreateEdit.isShow" :before-close="fClose" :close-on-click-modal="false" direction="rtl" :title="propCreateEdit.drawerTitle" :size="drawerSize">
+    <el-drawer v-model="propCreateEdit.isShow" :before-close="fClose" :close-on-click-modal="false" direction="rtl"
+      :title="propCreateEdit.drawerTitle" :size="drawerSize" resizable>
       <template #default>
-        <SeekbarForDrawer @fSeekBarCallback="fSeekBarCallback"/>
-        <el-form ref="formRef" :inline-message="true" :model="propCreateEdit.curdFormData" :rules="rules" label-position="left" label-width="110px">
+        <SeekbarForDrawer />
+        <el-form ref="formRef" :inline-message="true" :model="propCreateEdit.curdFormData" :rules="rules"
+          label-position="left" label-width="110px">
           <el-row justify="space-between">
             <el-col :span="11">
               <el-form-item label="岗位名称" prop="org_post_id">
                 <el-input clearable v-model="propCreateEdit.curdFormData.post_name" readonly>
                   <template #append>
-                    <el-button icon="Search" @click="fSelectOrgPost"/>
+                    <el-button icon="Search" @click="fSelectOrgPost" />
                   </template>
                 </el-input>
-                <el-input type="hidden" clearable v-model="propCreateEdit.curdFormData.org_post_id"/>
+                <el-input type="hidden" clearable v-model="propCreateEdit.curdFormData.org_post_id" />
               </el-form-item>
             </el-col>
             <el-col :span="11">
               <el-form-item label="用户名" prop="user_id">
                 <el-input clearable v-model="propCreateEdit.curdFormData.user_name" readonly>
                   <template #append>
-                    <el-button icon="Search" @click="fSelectUser"/>
+                    <el-button icon="Search" @click="fSelectUser" />
                   </template>
                 </el-input>
-                <el-input type="hidden" clearable v-model="propCreateEdit.curdFormData.user_id"/>
+                <el-input type="hidden" clearable v-model="propCreateEdit.curdFormData.user_id" />
               </el-form-item>
             </el-col>
           </el-row>
@@ -31,7 +33,7 @@
             <el-col :span="11">
               <el-form-item label="状态">
                 <el-select v-model="propCreateEdit.curdFormData.status" :fit-input-width="true">
-                  <el-option v-for="item in selectStatus" :key="item.value" :label="item.label" :value="item.value"/>
+                  <el-option v-for="item in selectStatus" :key="item.value" :label="item.label" :value="item.value" />
                 </el-select>
               </el-form-item>
             </el-col>
@@ -40,7 +42,8 @@
           <el-row justify="space-between">
             <el-col :span="24">
               <el-form-item label="备注">
-                <el-input clearable type="textarea" v-model="propCreateEdit.curdFormData.remark" :rows="3" maxlength="128" show-word-limit/>
+                <el-input clearable type="textarea" v-model="propCreateEdit.curdFormData.remark" :rows="3"
+                  maxlength="128" show-word-limit />
               </el-form-item>
             </el-col>
           </el-row>
@@ -57,17 +60,17 @@
     </el-drawer>
 
     <!--   引入用户公共组件  -->
-    <SelectUser :propSelect="propSelectUser" @fSelectedCallback="fSelectedUserCallback"/>
+    <SelectUser :propSelect="propSelectUser" @fSelectedCallback="fSelectedUserCallback" />
     <!--   引入组织机构公共组件  -->
-    <SelectOrgPost :propSelect="propSelectOrgPost" @fSelectedCallback="fSelectedOrgPostCallback"/>
+    <SelectOrgPost :propSelect="propSelectOrgPost" @fSelectedCallback="fSelectedOrgPostCallback" />
   </div>
 </template>
 
 <script>
-import {reactive, toRefs} from "vue";
+import { reactive, toRefs } from "vue";
 import commonFunc from '@/libs/common_func'
 import SeekbarForDrawer from '@/components/common/seekbar_for_drawer.vue'
-import {create, edit} from '@/api/system-setting/org_post_members'
+import { create, edit } from '@/api/system-setting/org_post_members'
 import SelectUser from '@/components/common/select_user.vue'
 import SelectOrgPost from '@/components/common/select_org_post.vue'
 
@@ -83,16 +86,16 @@ export default {
   },
   emits: ['fCreateEditCallback'],
   setup(props, context) {
-    const {propCreateEdit} = toRefs(props)
+    const { propCreateEdit } = toRefs(props)
     const formCreateEdit = Object.assign({}, propCreateEdit.value)
 
     const stateData = reactive({
-      drawerSize:'55%',
+      drawerSize: '55%',
       formRef: {},
       selectStatus: commonFunc.SelectStatus,
       rules: {
-        org_post_id: [{type: 'number', min: 1, required: true, message: '岗位为必填项', trigger: 'blur'}],
-        user_id: [{type: 'number', min: 1, required: true, message: '用户名名称为必填项', trigger: 'blur'}],
+        org_post_id: [{ type: 'number', min: 1, required: true, message: '岗位为必填项', trigger: 'blur' }],
+        user_id: [{ type: 'number', min: 1, required: true, message: '用户名名称为必填项', trigger: 'blur' }],
       },
       propSelectUser: {
         isShow: false,
@@ -114,12 +117,7 @@ export default {
       done()
     }
 
-    // 抽屉拖动事件回调，
-    const fSeekBarCallback = (endWidth) => {
-      stateData.drawerSize = endWidth
-    }
-
-// 确认事件
+    // 确认事件
     const fConfirm = () => {
       // 表单参数校验完成后提交
       stateData.formRef.validate((valid, fields) => {
@@ -185,8 +183,6 @@ export default {
       ...toRefs(stateData),
       propCreateEdit,
       formCreateEdit,
-
-      fSeekBarCallback,
       fClose,
       fConfirm,
       fSelectOrgPost,
@@ -203,5 +199,4 @@ export default {
   display: block;
   text-align: center;
 }
-
 </style>

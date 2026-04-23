@@ -1,23 +1,25 @@
 <template>
   <div>
-    <el-drawer v-model="propCreateEdit.isShow" :before-close="fClose" :close-on-click-modal="false" direction="rtl" :title="propCreateEdit.drawerTitle" :size="drawerSize">
+    <el-drawer v-model="propCreateEdit.isShow" :before-close="fClose" :close-on-click-modal="false" direction="rtl"
+      :title="propCreateEdit.drawerTitle" :size="drawerSize" resizable>
       <template #default>
-        <SeekbarForDrawer @fSeekBarCallback="fSeekBarCallback"/>
-        <el-form ref="formRef" :inline-message="true" :model="propCreateEdit.curdFormData" :rules="rules" label-position="left" label-width="110px">
+        <SeekbarForDrawer />
+        <el-form ref="formRef" :inline-message="true" :model="propCreateEdit.curdFormData" :rules="rules"
+          label-position="left" label-width="110px">
           <el-row justify="space-between">
             <el-col :span="11">
               <el-form-item label="上级节点" prop="fid">
                 <el-input clearable v-model="propCreateEdit.curdFormData.ftitle" readonly>
                   <template #append>
-                    <el-button icon="Search" @click="fSelectOrgPost"/>
+                    <el-button icon="Search" @click="fSelectOrgPost" />
                   </template>
                 </el-input>
-                <el-input type="hidden" clearable v-model="propCreateEdit.curdFormData.fid"/>
+                <el-input type="hidden" clearable v-model="propCreateEdit.curdFormData.fid" />
               </el-form-item>
             </el-col>
             <el-col :span="11">
               <el-form-item label="组织机构名称" prop="title">
-                <el-input clearable v-model="propCreateEdit.curdFormData.title"/>
+                <el-input clearable v-model="propCreateEdit.curdFormData.title" />
               </el-form-item>
             </el-col>
           </el-row>
@@ -26,7 +28,7 @@
             <el-col :span="11">
               <el-form-item label="状态">
                 <el-select v-model="propCreateEdit.curdFormData.status" :fit-input-width="true">
-                  <el-option v-for="item in selectStatus" :key="item.value" :label="item.label" :value="item.value"/>
+                  <el-option v-for="item in selectStatus" :key="item.value" :label="item.label" :value="item.value" />
                 </el-select>
               </el-form-item>
             </el-col>
@@ -35,7 +37,8 @@
           <el-row justify="space-between">
             <el-col :span="24">
               <el-form-item label="备注">
-                <el-input clearable type="textarea" v-model="propCreateEdit.curdFormData.remark" :rows="3" maxlength="128" show-word-limit/>
+                <el-input clearable type="textarea" v-model="propCreateEdit.curdFormData.remark" :rows="3"
+                  maxlength="128" show-word-limit />
               </el-form-item>
             </el-col>
           </el-row>
@@ -51,15 +54,15 @@
 
     </el-drawer>
     <!--   引入组织机构公共组件  -->
-    <SelectOrgPost :propSelect="propSelectOrgPost" @fSelectedCallback="fSelectedOrgPostCallback"/>
+    <SelectOrgPost :propSelect="propSelectOrgPost" @fSelectedCallback="fSelectedOrgPostCallback" />
   </div>
 </template>
 
 <script>
-import {reactive, toRefs} from "vue";
+import { reactive, toRefs } from "vue";
 import commonFunc from '@/libs/common_func'
 import SeekbarForDrawer from '@/components/common/seekbar_for_drawer.vue'
-import {create, edit} from '@/api/system-setting/organization'
+import { create, edit } from '@/api/system-setting/organization'
 import SelectOrgPost from '@/components/common/select_org_post.vue'
 
 export default {
@@ -73,16 +76,16 @@ export default {
   },
   emits: ['fCreateEditCallback'],
   setup(props, context) {
-    const {propCreateEdit} = toRefs(props)
+    const { propCreateEdit } = toRefs(props)
 
     const stateData = reactive({
-      drawerSize:'55%',
+      drawerSize: '55%',
       formRef: {},
       selectStatus: commonFunc.SelectStatus,
       rules: {
-        fid: [{type: 'number', min: 1, required: true, message: '上级节点为必填项', trigger: 'blur'}],
-        ftitle: [{type: 'string', required: true, message: '上级节点为必填项', trigger: 'blur'}],
-        title: [{type: 'string', required: true, message: '组织机构名称为必填项', trigger: 'blur'}],
+        fid: [{ type: 'number', min: 1, required: true, message: '上级节点为必填项', trigger: 'blur' }],
+        ftitle: [{ type: 'string', required: true, message: '上级节点为必填项', trigger: 'blur' }],
+        title: [{ type: 'string', required: true, message: '组织机构名称为必填项', trigger: 'blur' }],
       },
       propSelectOrgPost: {
         isShow: false,
@@ -110,11 +113,6 @@ export default {
         propCreateEdit.value.curdFormData.fid = row.id
         propCreateEdit.value.curdFormData.ftitle = row.title
       }
-    }
-
-    // 抽屉拖动事件回调，
-    const fSeekBarCallback = (endWidth) => {
-      stateData.drawerSize = endWidth
     }
 
     const fConfirm = () => {
@@ -154,8 +152,6 @@ export default {
     return {
       ...toRefs(stateData),
       propCreateEdit,
-
-      fSeekBarCallback,
       fSelectOrgPost,
       fSelectedOrgPostCallback,
       fClose,
@@ -175,5 +171,4 @@ export default {
   display: inline-block;
   width: 40px;
 }
-
 </style>

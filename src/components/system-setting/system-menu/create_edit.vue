@@ -1,23 +1,25 @@
 <template>
   <div>
-    <el-drawer v-model="propCreateEdit.isShow" :before-close="fClose" :close-on-click-modal="false" direction="rtl" :title="propCreateEdit.drawerTitle" :size="drawerSize">
+    <el-drawer v-model="propCreateEdit.isShow" :before-close="fClose" :close-on-click-modal="false" direction="rtl"
+      :title="propCreateEdit.drawerTitle" :size="drawerSize" resizable>
       <template #default>
-        <SeekbarForDrawer @fSeekBarCallback="fSeekBarCallback"/>
-        <el-form ref="formRef" :inline-message="true" :model="propCreateEdit.curdFormData" :rules="rules" label-position="left" label-width="110px">
+        <SeekbarForDrawer />
+        <el-form ref="formRef" :inline-message="true" :model="propCreateEdit.curdFormData" :rules="rules"
+          label-position="left" label-width="110px">
           <el-row justify="space-between">
             <el-col :span="11">
               <el-form-item label="上级节点">
                 <el-input v-model="propCreateEdit.curdFormData.ftitle" readonly>
                   <template #append>
-                    <el-button icon="Search" @click="fSelectSysMenu"/>
+                    <el-button icon="Search" @click="fSelectSysMenu" />
                   </template>
                 </el-input>
-                <el-input type="hidden" clearable v-model="propCreateEdit.curdFormData.fid"/>
+                <el-input type="hidden" clearable v-model="propCreateEdit.curdFormData.fid" />
               </el-form-item>
             </el-col>
             <el-col :span="11">
               <el-form-item label="菜单名称" prop="title">
-                <el-input clearable v-model="propCreateEdit.curdFormData.title"/>
+                <el-input clearable v-model="propCreateEdit.curdFormData.title" />
               </el-form-item>
             </el-col>
           </el-row>
@@ -25,12 +27,12 @@
           <el-row justify="space-between">
             <el-col :span="11">
               <el-form-item label="路由名称" prop="name">
-                <el-input clearable v-model="propCreateEdit.curdFormData.name" placeholder="菜单的英文单词，保证唯一性即可"/>
+                <el-input clearable v-model="propCreateEdit.curdFormData.name" placeholder="菜单的英文单词，保证唯一性即可" />
               </el-form-item>
             </el-col>
             <el-col :span="11">
               <el-form-item label="图标">
-                <el-input clearable v-model="propCreateEdit.curdFormData.icon" placeholder="elementPlus 官网直接复制图标单词即可"/>
+                <el-input clearable v-model="propCreateEdit.curdFormData.icon" placeholder="elementPlus 官网直接复制图标单词即可" />
               </el-form-item>
             </el-col>
           </el-row>
@@ -39,13 +41,14 @@
           <el-row justify="space-between">
             <el-col :span="11">
               <el-form-item label="视图组件">
-                <el-input clearable v-model="propCreateEdit.curdFormData.component" placeholder="前端视图组件路径，从views目录开始"/>
+                <el-input clearable v-model="propCreateEdit.curdFormData.component" placeholder="前端视图组件路径，从views目录开始" />
               </el-form-item>
             </el-col>
             <el-col :span="11">
               <el-form-item label="是否为外部页面">
                 <el-select v-model="propCreateEdit.curdFormData.is_out_page" :fit-input-width="true">
-                  <el-option v-for="item in IsOutPageStatus" :key="item.value" :label="item.label" :value="item.value"/>
+                  <el-option v-for="item in IsOutPageStatus" :key="item.value" :label="item.label"
+                    :value="item.value" />
                 </el-select>
               </el-form-item>
             </el-col>
@@ -54,13 +57,14 @@
           <el-row justify="space-between">
             <el-col :span="11">
               <el-form-item label="排序" prop="sort">
-                <el-input-number controls-position="right" clearable v-model.number="propCreateEdit.curdFormData.sort" placeholder="设置菜单的展示顺序,系统会降序展示"/>
+                <el-input-number controls-position="right" clearable v-model.number="propCreateEdit.curdFormData.sort"
+                  placeholder="设置菜单的展示顺序,系统会降序展示" />
               </el-form-item>
             </el-col>
             <el-col :span="11">
               <el-form-item label="状态">
                 <el-select v-model="propCreateEdit.curdFormData.status" :fit-input-width="true">
-                  <el-option v-for="item in selectStatus" :key="item.value" :label="item.label" :value="item.value"/>
+                  <el-option v-for="item in selectStatus" :key="item.value" :label="item.label" :value="item.value" />
                 </el-select>
               </el-form-item>
             </el-col>
@@ -69,13 +73,14 @@
           <el-row justify="space-between">
             <el-col :span="24">
               <el-form-item label="备注">
-                <el-input clearable type="textarea" v-model="propCreateEdit.curdFormData.remark" :rows="3" maxlength="128" show-word-limit/>
+                <el-input clearable type="textarea" v-model="propCreateEdit.curdFormData.remark" :rows="3"
+                  maxlength="128" show-word-limit />
               </el-form-item>
             </el-col>
           </el-row>
 
           菜单对应页面元素
-          <ChildrenTable :propChildrenTable="childrenTable"/>
+          <ChildrenTable :propChildrenTable="childrenTable" />
 
 
         </el-form>
@@ -89,18 +94,18 @@
 
     </el-drawer>
     <!--   引入组织机构公共组件  -->
-    <SelectSysMenu :propSelect="propSelectSysMenu" @fSelectedCallback="fSelectedSysMenuCallback"/>
+    <SelectSysMenu :propSelect="propSelectSysMenu" @fSelectedCallback="fSelectedSysMenuCallback" />
   </div>
 </template>
 
 <script>
-import {reactive, toRefs, watch} from "vue";
-import {debounce} from 'lodash-es'; // 对象变化监听防抖
+import { reactive, toRefs, watch } from "vue";
+import { debounce } from 'lodash-es'; // 对象变化监听防抖
 import commonFunc from '@/libs/common_func'
 import SeekbarForDrawer from '@/components/common/seekbar_for_drawer.vue'
 import ChildrenTable from '@/components/common/children_table.vue'
 import SelectSysMenu from '@/components/common/select_sys_menu.vue'
-import {createByJson, editByJson} from "@/api/system-setting/system_menu";
+import { createByJson, editByJson } from "@/api/system-setting/system_menu";
 
 export default {
   name: "CreateEdit",
@@ -114,7 +119,7 @@ export default {
   },
   emits: ['fCreateEditCallback'],
   setup(props, context) {
-    const {propCreateEdit} = toRefs(props)
+    const { propCreateEdit } = toRefs(props)
 
     const stateData = reactive({
       drawerSize: '55%',
@@ -122,10 +127,10 @@ export default {
       selectStatus: commonFunc.SelectStatus,
       IsOutPageStatus: commonFunc.IsOutPageStatus,
       rules: {
-        name: [{type: 'string', required: true, message: '菜单对应的路由名称为必填项', trigger: 'blur'}],
-        title: [{type: 'string', required: true, message: '菜单名称为必填项', trigger: 'blur'}],
-        is_out_page: [{type: 'number', required: true, message: '是否为外部页面字段为必填项', trigger: 'blur'}],
-        sort: [{type: 'number', required: true, message: '排序字段为必填项', trigger: 'blur'}],
+        name: [{ type: 'string', required: true, message: '菜单对应的路由名称为必填项', trigger: 'blur' }],
+        title: [{ type: 'string', required: true, message: '菜单名称为必填项', trigger: 'blur' }],
+        is_out_page: [{ type: 'number', required: true, message: '是否为外部页面字段为必填项', trigger: 'blur' }],
+        sort: [{ type: 'number', required: true, message: '排序字段为必填项', trigger: 'blur' }],
       },
       propSelectSysMenu: {
         isShow: false,
@@ -265,12 +270,12 @@ export default {
     })
 
     // 防抖函数 ，一次性处理 200ms 内的多次变化
-    const fDebounce=debounce((newCurdFormData)=>{
+    const fDebounce = debounce((newCurdFormData) => {
       stateData.childrenTable.action = newCurdFormData.action
       if ((newCurdFormData.action === 'update' || newCurdFormData.action === 'insert_by_copy')) {
         stateData.childrenTable.allRows = newCurdFormData.button_list
       }
-    },200)
+    }, 200)
 
     // 监听表单属性变量变化，修改界面如果子表有数据，需要填充子表
     watch(() => propCreateEdit.value.curdFormData, (newCurdFormData, oldCurdFormData) => {
@@ -279,7 +284,7 @@ export default {
       // 使用防抖函数以后，会在200ms内将多次事件合并为一次处理即可
       fDebounce(newCurdFormData)
 
-    }, {deep: true, immediate: true})
+    }, { deep: true, immediate: true })
 
 
     // 抽屉界面相关的操作
@@ -303,10 +308,6 @@ export default {
         propCreateEdit.value.curdFormData.fid = row.id
         propCreateEdit.value.curdFormData.ftitle = row.title
       }
-    }
-    // 抽屉拖动事件回调，
-    const fSeekBarCallback = (endWidth) => {
-      stateData.drawerSize = endWidth
     }
 
     const fConfirm = () => {
@@ -335,7 +336,7 @@ export default {
               })
               break;
             case 'update':
-              if(propCreateEdit.value.curdFormData.fid===propCreateEdit.value.curdFormData.uuid){
+              if (propCreateEdit.value.curdFormData.fid === propCreateEdit.value.curdFormData.uuid) {
                 commonFunc.Curd.FailTips("上级节点不允许选择本条数据，会导致程序陷入死循环.")
                 return
               }
@@ -359,8 +360,6 @@ export default {
     return {
       ...toRefs(stateData),
       propCreateEdit,
-
-      fSeekBarCallback,
       fSelectSysMenu,
       fSelectedSysMenuCallback,
       fClose,
@@ -380,5 +379,4 @@ export default {
   display: inline-block;
   width: 40px;
 }
-
 </style>
