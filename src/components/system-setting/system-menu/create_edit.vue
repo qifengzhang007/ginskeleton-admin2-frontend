@@ -100,7 +100,7 @@
 
 <script>
 import { reactive, toRefs, watch } from "vue";
-import { debounce } from 'lodash-es'; // 对象变化监听防抖
+import { debounce } from 'es-toolkit'; // 对象变化监听防抖
 import commonFunc from '@/libs/common_func'
 import SeekbarForDrawer from '@/components/common/seekbar_for_drawer.vue'
 import ChildrenTable from '@/components/common/children_table.vue'

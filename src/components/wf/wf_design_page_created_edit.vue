@@ -39,7 +39,7 @@ import commonFunc from '@/libs/common_func'
 import { reactive, toRefs, onMounted, useTemplateRef, watch, nextTick, ref } from 'vue'
 import SeekbarForDrawer from '@/components/common/seekbar_for_drawer.vue'
 import { useUserStore } from "@/store/system-setting/user";
-import { debounce } from 'lodash-es'; // 对象变化监听防抖
+import { debounce } from 'es-toolkit'; // 对象变化监听防抖
 
 // 修改导入方式，使用命名导入
 import LogicFlow from "@logicflow/core";
