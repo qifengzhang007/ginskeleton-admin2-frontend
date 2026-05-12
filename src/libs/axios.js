@@ -4,7 +4,7 @@ import config from '@/config/index'
 import router from '@/router/index'
 import commonFunc from "./common_func";
 
-class HttpRequest {
+export default class HttpRequest {
     constructor(baseUrl = '') {
         this.baseUrl = baseUrl
     }
@@ -83,5 +83,3 @@ class HttpRequest {
         return instance(options)
     }
 }
-
-export default HttpRequest
