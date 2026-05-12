@@ -52,7 +52,7 @@ export default {
     const stateData = reactive({
       wfContainerStyle: {
         width: ((commonFunc.GetBrowserWidth() - 100) + 'px'),
-        height: (commonFunc.GetBrowserHeight() - 160) + 'px',
+        height: (commonFunc.GetBrowserHeight() - 180) + 'px',
       },
       // 基本信息配置 -> 所有节点都通用的内容
       wfBaseInfoSet: {
