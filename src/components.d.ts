@@ -84,6 +84,8 @@ declare module 'vue' {
     SystemSettingAuthAssignment: typeof import('./components/system-setting/auth-assignment/index.vue')['default']
     SystemSettingButton: typeof import('./components/system-setting/button/index.vue')['default']
     SystemSettingButtonCreate_edit: typeof import('./components/system-setting/button/create_edit.vue')['default']
+    SystemSettingButtonCreate_edit_drawer: typeof import('./components/system-setting/button/create_edit_drawer.vue')['default']
+    SystemSettingButtonCreate_edit_drawer_form: typeof import('./components/system-setting/button/create_edit_drawer_form.vue')['default']
     SystemSettingButtonCreate_edit_form: typeof import('./components/system-setting/button/create_edit_form.vue')['default']
     SystemSettingLayoutHeader_banner: typeof import('./components/system-setting/layout/header_banner.vue')['default']
     SystemSettingLayoutLeft_menu: typeof import('./components/system-setting/layout/left_menu.vue')['default']
@@ -115,5 +117,7 @@ declare module 'vue' {
     WfWf_driver_business_graph: typeof import('./components/wf/wf_driver_business_graph.vue')['default']
     WfWf_driver_business_main: typeof import('./components/wf/wf_driver_business_main.vue')['default']
     WfWf_loop_select_node: typeof import('./components/wf/wf_loop_select_node.vue')['default']
+    WfWf_manage_index: typeof import('./components/wf/wf_manage_index.vue')['default']
+    WfWf_my_waiting_list: typeof import('./components/wf/wf_my_waiting_list.vue')['default']
   }
 }

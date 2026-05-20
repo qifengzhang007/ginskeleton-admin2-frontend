@@ -181,17 +181,17 @@ export default {
     // 删除之前收集请求参数、弹出对话框
     const fDelete = (action) => {
       const selectedArray = stateData.tableRef.getSelectionRows()
-      const resObj = commonFunc.GetArrayColumnConcatVals(selectedArray, 'uuid')
-      if (commonFunc.Curd.DestroyCheckForOneItem(resObj.uuid.length >= 1)) {
+      const resObj = commonFunc.GetArrayColumnConcatVals(selectedArray, 'id')
+      if (commonFunc.Curd.DestroyCheckForOneItem(resObj.id.length >= 1)) {
         stateData.curdDelete.actionName = commonFunc.CurdActionName[action]
         stateData.curdDelete.isShow = true
-        stateData.curdDelete.uuids = resObj.uuid.toString()
-        stateData.curdDelete.delCounts = resObj.uuid.length
+        stateData.curdDelete.ids = resObj.id.toString()
+        stateData.curdDelete.delCounts = resObj.id.length
       }
     }
     //请求接口删除数据
     const fDeleteCallback = () => {
-      destroy(stateData.curdDelete.uuids).then(res => {
+      destroy(stateData.curdDelete.ids).then(res => {
         stateData.curdDelete.serverResCode = res.data.code
         stateData.curdDelete.serverResMsg = res.data.msg
         fSearch()

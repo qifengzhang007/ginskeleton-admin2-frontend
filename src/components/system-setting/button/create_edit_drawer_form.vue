@@ -54,7 +54,7 @@
 <script>
 import { reactive, toRefs } from "vue";
 import commonFunc from '@/libs/common_func'
-import { createEdit } from '@/api/system-setting/button'
+import { create,edit } from '@/api/system-setting/button'
 
 export default {
   name: "CreateEditForm",  // 按钮操作的表单组件
@@ -86,8 +86,18 @@ export default {
         if (valid) {
           switch (propCreateEdit.value.curdFormData.action) {
             case 'insert':
+              create(propCreateEdit.value.curdFormData).then(res => {
+                if (res.data.code === 200) {
+                  commonFunc.Curd.SuccessTips(res.data.msg)
+                  // 刷新主界面数据
+                  context.emit('fCreateEditCallback')
+                }
+              }).catch(errResponse => {
+                commonFunc.Curd.FailTips(errResponse.response.data.msg)
+              })
+              break;
             case 'update':
-              createEdit(propCreateEdit.value.curdFormData).then(res => {
+              edit(propCreateEdit.value.curdFormData).then(res => {
                 if (res.data.code === 200) {
                   commonFunc.Curd.SuccessTips(res.data.msg)
                   // 刷新主界面数据
