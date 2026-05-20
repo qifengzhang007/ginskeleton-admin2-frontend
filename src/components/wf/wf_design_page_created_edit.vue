@@ -1,9 +1,9 @@
 <template>
   <div>
     <el-drawer v-model="propWfDesign.isShow" :before-close="fClose" :close-on-click-modal="false" direction="rtl"
-      :title="propWfDesign.drawerTitle" :size="drawerSize">
+      :title="propWfDesign.drawerTitle" :size="drawerSize" resizable>
       <template #default>
-        <SeekbarForDrawer @fSeekBarCallback="fSeekBarCallback" />
+        <SeekbarForDrawer />
         <Split :splitRatio="70">
           <template #left>
             <div ref="wf-container" id="wf-container" />
@@ -487,7 +487,7 @@ export default {
               commonFunc.Curd.SuccessTips("修改 - 工作流模板 - 保存成功")
             }
           }).catch(errResp => {
-            commonFunc.Curd.ErrorTips(errResp)
+            commonFunc.Curd.FailTips(errResp)
           })
         } else if (propWfDesign.value.curdFormData.action === 'wf_insert') {
           create(sendWfDesignData).then(res => {
@@ -497,7 +497,7 @@ export default {
               commonFunc.Curd.SuccessTips("新增 - 工作流模板 - 保存成功")
             }
           }).catch(errResp => {
-            commonFunc.Curd.ErrorTips(errResp)
+            commonFunc.Curd.FailTips(errResp)
           })
         }
 
@@ -505,11 +505,6 @@ export default {
       } else {
         console.error("wfRef 为空,请检查全局变量是否被正确赋值")
       }
-    }
-
-    // 抽屉拖动事件回调，
-    const fSeekBarCallback = (endWidth) => {
-      stateData.drawerSize = endWidth
     }
     // 抽屉界面相关的操作
     const fClose = (done) => {
@@ -634,7 +629,7 @@ export default {
 
         stateData.wfNodeSet.nodeType = data.data.type
         stateData.wfNodeSet.curSelectedNodeId = data.data.id
-        // console.log("节点nodeType：", stateData.wfNodeSet.nodeType, " 节点ID：", stateData.wfNodeSet.curSelectedNodeId, "wfBaseInfoSet.pageCode:", stateData.wfBaseInfoSet.pageCode)
+        //console.log("节点nodeType：", stateData.wfNodeSet.nodeType, " 节点ID：", stateData.wfNodeSet.curSelectedNodeId, "wfBaseInfoSet.pageCode:", stateData.wfBaseInfoSet.pageCode)
         if (stateData.wfBaseInfoSet.pageCode === "") {
           // alert("请在右侧基本信息页签绑定表单页面")
           commonFunc.Curd.FailTips("请在右侧基本信息页签绑定表单页面")
@@ -737,6 +732,38 @@ export default {
       }
     })
 
+    // 监听propWfDesign中wfBaseInfoSet的变化，同步到stateData.wfBaseInfoSet
+    const updateWfBaseInfoSetFromProps = () => {
+      const wfBaseInfoSetFromProps = propWfDesign.value.curdFormData.wfBaseInfoSet
+      if (wfBaseInfoSetFromProps) {
+        stateData.wfBaseInfoSet.id = wfBaseInfoSetFromProps.id || 0
+        stateData.wfBaseInfoSet.wfNo = wfBaseInfoSetFromProps.wfNo || ''
+        stateData.wfBaseInfoSet.wfName = wfBaseInfoSetFromProps.wfName || ''
+        stateData.wfBaseInfoSet.wfVersion = wfBaseInfoSetFromProps.wfVersion || ''
+        stateData.wfBaseInfoSet.wfCreatedTime = wfBaseInfoSetFromProps.wfCreatedTime || ''
+        stateData.wfBaseInfoSet.wfUpdatedTime = wfBaseInfoSetFromProps.wfUpdatedTime || ''
+        stateData.wfBaseInfoSet.fkAddUserId = wfBaseInfoSetFromProps.fkAddUserId || 0
+        stateData.wfBaseInfoSet.fkAddUserName = wfBaseInfoSetFromProps.fkAddUserName || ''
+        stateData.wfBaseInfoSet.status = wfBaseInfoSetFromProps.status || 0
+        stateData.wfBaseInfoSet.isUpdateExecutingWfTpl = wfBaseInfoSetFromProps.isUpdateExecutingWfTpl || 0
+        stateData.wfBaseInfoSet.wfRemark = wfBaseInfoSetFromProps.wfRemark || ''
+        stateData.wfBaseInfoSet.pageName = wfBaseInfoSetFromProps.pageName || ''
+        stateData.wfBaseInfoSet.pageCode = wfBaseInfoSetFromProps.pageCode || ''
+      }
+      // 更新actionTitle
+      stateData.wfBaseInfoSet.actionTitle = (propWfDesign.value.curdFormData.action === 'wf_update') ? '保存' : '新增'
+    }
+
+    // 监听wfBaseInfoSet变化
+    watch(() => propWfDesign.value.curdFormData.wfBaseInfoSet, () => {
+      updateWfBaseInfoSetFromProps()
+    }, { deep: true, immediate: true })
+
+    // 监听action变化
+    watch(() => propWfDesign.value.curdFormData.action, () => {
+      stateData.wfBaseInfoSet.actionTitle = (propWfDesign.value.curdFormData.action === 'wf_update') ? '保存' : '新增'
+    })
+
     // 用于控制是否暂停 watch 监听（保存期间暂停，避免循环触发）
     const pauseWatch = ref(false)
 
@@ -790,7 +817,6 @@ export default {
       fWfDesignSaveCallback,
       fFormPageChange,
       propWfDesign,
-      fSeekBarCallback,
       fClose
     }
   }

@@ -1,7 +1,7 @@
 <template>
   <div>
-    <el-dialog v-model="propSelect.isShow" :title="propSelect.title.length > 1 ? propSelect.title : 'sql表达式'" width="50%"
-      draggable top="10vh" @close="fClose">
+    <el-dialog v-model="propSelect.isShow" :title="propSelect.title.length > 1 ? propSelect.title : 'sql表达式'"
+      width="50%" draggable top="10vh" @close="fClose">
       <template #header>
         <div>
           <el-icon>
@@ -37,7 +37,7 @@ export default {
     const { propSelect, propWfNodeSet } = toRefs(props)
 
     const stateData = reactive({
-      sqlExprExample: `-- sql 表达式查询结果必须包含用户 id、user_name 字段
+      sqlExprExample: `-- sql 表达式查询结果必须包含用户 id,user_name,real_name 3个字段
 -- sql查询时涉及到的参数请使用 {{item.表单字段名}}
 -- item 表示被审批的表单数据对象，从该对象程序可以获取到所有表单字段值
 select id,user_name,real_name   from tb_users where id IN ( \${propFormPage.value.curdFormData.id})

@@ -21,3 +21,13 @@ export const WfRecall = (params) => {
 export const WfAddApproveUser = (params) => {
   return axios.post('wf_approve/cur_step_add_approve_user', params)
 }
+
+// 工作流完成 - 抄送流程
+export const WfFinishNotify = (params) => {
+  return axios.post('wf_approve/wf_finish_notify', params)
+}
+
+// 流程中止
+export const WfAbort = (params) => {
+  return axios.post('wf_approve/wf_abort', params)
+}

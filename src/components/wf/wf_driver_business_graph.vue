@@ -125,7 +125,7 @@ export default {
           },
           {
             "type": "wfLeave", "action": "离开节点", isActive: false, jsCode: '', sqlCode: ''
-          }
+          },
         ],
         nodeEventSet: new Map(),
       },
@@ -163,6 +163,7 @@ export default {
     }
 
     onMounted(() => {
+
       const wf = new LogicFlow({
         container: wfContainer.value,
         grid: {
@@ -240,11 +241,11 @@ export default {
 
       // 初始化工作流驱动业务图实例
       WfDriverBusinessGraph = new WfBusinesRenderOperate({
-        curLoginUserInfo: userStore.getUserInfo,
         stateData,
         wfRef,
         propFormPage,
-        selectWfNodeDialogCallback: props.selectWfNodeDialogCallback
+        selectWfNodeDialogCallback: props.selectWfNodeDialogCallback,
+        curLoginUserInfo: userStore.getUserInfo,
       });
     })
 

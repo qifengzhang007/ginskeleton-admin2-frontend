@@ -1,8 +1,9 @@
 <template>
   <div class="wf-driver-business-main">
-    <el-drawer v-model="propFormPage.isShowForWf" :close-on-click-modal="false" direction="rtl"
-      :title="propFormPage.drawerTitle" size="89%" resizable @close="fClose">
+    <el-drawer v-model="propFormPage.isShowForWf" :close-on-click-modal="false" direction="rtl" @close="fClose"
+      :title="propFormPage.drawerTitle + ' - 编号: ' + propFormPage.curdFormData.approve_no" size="89%" resizable>
       <template #default>
+        <SeekbarForDrawer />
         <!-- 主页面只需要引入相关子组件即可 -->
         <el-tabs v-model="tabsActiveName" @tab-change="fTabsChange">
           <el-tab-pane label="流程表单" class="tabs-style" name="formPage">
@@ -25,20 +26,28 @@
                   </el-row>
 
                   <el-row justify="space-between">
-                    <el-col :span="24">
+                    <el-col :span="wfFinishShowNotifyBtnRelaCol">
                       <el-form-item label="@ 抄送/知会 人员">
                         <el-input-tag v-model="wfMentionUsers" placeholder="请选择用户" tag-type="primary" tag-effect="light"
                           @remove-tag="fRemoveTag">
-                          <template #prefix> <el-icon>
+                          <template #prefix>
+                            <el-icon>
                               <Message />
                             </el-icon> </template>
                           <template #suffix>
                             <el-icon @click="fSelectUser(1)">
                               <Search size="25" color="#2984fa" />
-                            </el-icon> </template>
+                            </el-icon>
+                          </template>
                         </el-input-tag>
                       </el-form-item>
-
+                    </el-col>
+                    <el-col :span="wfFinishShowNotifyBtnRelaCo2">
+                      &NonBreakingSpace; &NonBreakingSpace;
+                      <el-button type="primary" v-if="wfFinishShowNotifyBtn" @click="fWfFinishNotify">抄送流程 <el-icon
+                          class="el-icon--right">
+                          <Position />
+                        </el-icon></el-button>
                     </el-col>
                   </el-row>
 
@@ -71,6 +80,26 @@
                   </template>
                 </template>
               </el-table-column>
+              <el-table-column prop="real_name" label="审核人" width="200">
+                <template #default="scope">
+                  <template v-if="scope.row.approve_action === '-'">
+                    <el-badge is-dot style="margin-top:10px;">
+                      <span>{{ scope.row.real_name }}</span>
+                      <br>
+                      <span style="color:#acacacff;">
+                        {{ scope.row.approve_user_info }}
+                      </span>
+                    </el-badge>
+                  </template>
+                  <template v-else>
+                    <span>{{ scope.row.real_name }}</span>
+                    <br>
+                    <span style="color:#acacacff;">
+                      {{ scope.row.approve_user_info }}
+                    </span>
+                  </template>
+                </template>
+              </el-table-column>
               <el-table-column prop="approve_action" label="审核动作" width="150" align="center">
                 <template #default="scope">
                   <template
@@ -78,27 +107,25 @@
                     <el-tag effect="plain" type="danger" size="small">{{ scope.row.approve_action_name }}</el-tag>
                   </template>
                   <template v-else-if="scope.row.approve_action === '-'">
-                    <el-tag effect="dark" type="primary" size="small">待审批</el-tag>
+                    <template v-if="scope.row.wf_status === 999">
+                      <el-tag effect="dark" type="danger" size="small">{{ scope.row.approve_action_name }}</el-tag>
+                    </template>
+                    <template v-else>
+                      <el-tag effect="dark" type="primary" size="small">{{ scope.row.approve_action_name }}</el-tag>
+                    </template>
                   </template>
                   <template v-else>
                     <el-tag effect="plain" type="primary" size="small">{{ scope.row.approve_action_name }}</el-tag>
                   </template>
                 </template>
               </el-table-column>
-              <el-table-column prop="real_name" label="审核人" width="200">
+
+              <el-table-column prop="approve_ideas" label="审核意见" />
+              <el-table-column prop="mention_users" label="抄送/知会">
                 <template #default="scope">
-                  <template v-if="scope.row.approve_action === '-'">
-                    <el-badge is-dot style="margin-top:10px;">
-                      <span>{{ scope.row.real_name }}</span>
-                    </el-badge>
-                  </template>
-                  <template v-else>
-                    <span>{{ scope.row.real_name }}</span>
-                  </template>
+                  <span style="color: #3386dd;"> {{ scope.row.mention_users }}</span>
                 </template>
               </el-table-column>
-              <el-table-column prop="approve_ideas" label="审核意见" />
-              <el-table-column prop="mention_users" label="抄送/知会" />
               <el-table-column prop="created_at" label="开始 / 结束时间" width="360">
                 <template #default="scope">
                   <span>{{ scope.row.start_datetime }}&nbsp;——>&nbsp; {{ scope.row.created_at }} </span>
@@ -113,7 +140,7 @@
       </template>
       <template #footer>
         <div class="drawer-footer">
-          <el-dropdown split-button type="primary" :disabled="wfBackIsDisabled" trigger="click"
+          <el-dropdown split-button type="danger" :disabled="wfBackIsDisabled" trigger="click"
             @click="fCallEditFunctionBack('wfBack')">
             退回到上一步
             <template #dropdown>
@@ -133,12 +160,34 @@
             提&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;交
             <template #dropdown>
               <el-dropdown-menu>
-                <el-dropdown-item @click="fSelectUser(2)">加签审批(前置)</el-dropdown-item>
-                <el-dropdown-item divided @click="fSelectUser(3)">提交+加签审批(后置)</el-dropdown-item>
+                <el-dropdown-item @click="fSelectUser(2)" :disabled="wfBeforeNextIsDisabled">加签审批(前置)</el-dropdown-item>
+                <el-dropdown-item divided :disabled="wfNextIsDisabled"
+                  @click="fSelectUser(3)">提交+加签审批(后置)</el-dropdown-item>
               </el-dropdown-menu>
             </template>
           </el-dropdown>
           &nbsp;&nbsp;
+          <el-dropdown trigger="click">
+            <el-button type="default">
+              更多操作<el-icon class="el-icon--right"><arrow-down /></el-icon>
+            </el-button>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item :disabled="wfBackBtnCursor === 'not-allowed'"
+                  @click="fCallEditFunctionBack('wfBack')">退回上一步</el-dropdown-item>
+                <el-dropdown-item :disabled="wfRecallIsDisabled" @click="fRecall">撤回流程</el-dropdown-item>
+                <el-dropdown-item :disabled="wfBackToStartDisabled" @click="fBackToStart">退回发起人</el-dropdown-item>
+                <el-dropdown-item divided :disabled="wfSaveIsDisabled" @click="fSaveCurStep">保存</el-dropdown-item>
+                <el-dropdown-item divided :disabled="wfNextIsDisabled"
+                  @click="fCallEditFunction('wfNext')">提交</el-dropdown-item>
+                <el-dropdown-item :disabled="wfBeforeNextIsDisabled" @click="fSelectUser(2)">加签审批(前置)</el-dropdown-item>
+                <el-dropdown-item :disabled="wfNextIsDisabled" @click="fSelectUser(3)">提交+加签审批(后置）</el-dropdown-item>
+                <el-dropdown-item divided :disabled="!wfFinishShowNotifyBtn"
+                  @click="fWfFinishNotify">抄送/知会</el-dropdown-item>
+                <el-dropdown-item divided v-if="wfAbortIsShow" @click="fWfAbort">中止流程</el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
           <!-- <el-button type="primary" :disabled="wfBackIsDisabled" @click="fCallEditFunctionBack"> 退回(wfBack)</el-button>
           <el-button type="primary" :disabled="wfRecallIsDisabled" @click="fRecall"> 撤回(wfRecall)</el-button> -->
           <!-- <el-button type="primary" :disabled="wfNextIsDisabled" @click="fCallEditFunction"> 下一步(wfNext)</el-button> -->
@@ -160,12 +209,13 @@ import { reactive, toRefs, ref, watch, nextTick } from 'vue'
 import WfDriverBusinessGraph from './wf_driver_business_graph.vue'
 import WfLoopSelectNode from './wf_loop_select_node.vue'
 import GroupPanel from '@/components/common/group_panel.vue'
-import { getCurStepInfo } from '@/api/wf/approve_action'
+import { getCurStepInfo, WfFinishNotify, WfAbort } from '@/api/wf/approve_action'
 import commonFunc from "@/libs/common_func.js";
 import { useUserStore } from "@/store/system-setting/user";
 import SelectUser from '@/components/common/select_user.vue'
 // 业务表单组件依次导入 - 凡是需要审批的页面，都需要导入组件
-import buttonCreateEdit from '@/components/system-setting/button/create_edit_form.vue'
+import buttonCreateEditForm from '@/components/system-setting/button/create_edit_drawer_form.vue'
+import SeekbarForDrawer from '@/components/common/seekbar_for_drawer.vue'
 
 export default {
   name: "WfDriverBusinessMain",
@@ -175,7 +225,8 @@ export default {
     WfLoopSelectNode,
     SelectUser,
     // 需要审批的页面(组件)，是先导入，后续程序会根据form_page_code对应具体组件，动态加载
-    buttonCreateEdit,
+    buttonCreateEditForm,
+    SeekbarForDrawer
   },
   props: {
     // 流程设计器绑定的表单对象，被每个页面引用以后，相关值是动态的
@@ -219,10 +270,12 @@ export default {
         mode: 'more'  // 数据选择模式： one=单选（选择后返回的结果只有一条），more(允许选择多条数据)，选择结果是一个数组
       },
 
+      wfApiIsOk: false,   // 工作流接口是否调用正常,如果后端没有任何数据，说明业务表单没有绑定上具体的工作流模板，tab页签切换时禁止渲染流程图
       isGraphRendered: false, // 流程图是否已渲染标志位
       approveStepHisData: [],
       // 审批意见框是否禁止
       wfApproveIdeasForbin: false,
+      isSubmitting: false,
       // 工作流是否允许撤回: false=允许撤回，true=禁止撤回
       wfRecallIsDisabled: false,
       // 工作流是否允许下一步(提交)
@@ -238,22 +291,31 @@ export default {
       // 上一步信息
       prevStepInfo: {},
       //  退回按钮 - 控制禁止时相关样式，默认为蓝色不禁止
-      wfBackBtnBgColor: '#409EFF',
+      wfBackBtnBgColor: '#eb6565',
       //  退回按钮禁止时的cursor样式
       wfBackBtnCursor: 'pointer',
+      // 加签(前置) 是否禁止
+      wfBeforeNextIsDisabled: false,
+      // wf完成后，才显示流程抄送按钮，默认不显示
+      wfFinishShowNotifyBtn: false,
+      wfFinishShowNotifyBtnRelaCol: 24,
+      wfFinishShowNotifyBtnRelaCo2: 0,
+      wfAbortIsShow: false,
     })
 
     const fTabsChange = (tabName) => {
-      if (tabName === 'wfGraph') {
+      if (stateData.wfApiIsOk && tabName === 'wfGraph') {
         // 判断流程图是否已渲染，避免重复渲染
         if (!stateData.isGraphRendered) {
           wfDriverBusinessGraphRef.value.fRenderWfGraph()
         }
       }
     }
-    // 1.选择用户
+    // 1.选择用户 - 
+    // @scene ： 1 = 抄送/知会
+    // @scene ： 2 = 加签(前置)
+    // @scene ： 3 = 加签(后置)
     const fSelectUser = (scene) => {
-      propFormPage.value.curdFormData.mention_user_ids = ''
       propFormPage.value.curdFormData.addition_user_ids = ''
       stateData.selectUserForScene = scene
       if (scene === 2 || scene === 3) {
@@ -291,6 +353,7 @@ export default {
           propFormPage.value.curdFormData.addition_user_ids += item.id + ','
         })
         wfDriverBusinessGraphRef.value.fWfAction('wfBeforeNext')
+        wfFinishClosePage()
         // console.log("输出：", propFormPage.value.curdFormData.addition_user_ids)
 
       } else if (stateData.selectUserForScene === 3) {
@@ -298,9 +361,10 @@ export default {
           propFormPage.value.curdFormData.addition_user_ids += item.id + ','
         })
         wfDriverBusinessGraphRef.value.fWfAction('wfNext')
-        // 3=加签(后置) 场景处理业务
-        // 后续实现... ....
+        wfFinishClosePage()
+        context.emit('fCreateEditCallback')
       }
+
     }
 
     const fRemoveTag = (tagKey) => {
@@ -368,6 +432,7 @@ export default {
     // 监听主组件显示状态，自动渲染流程图
     watch(() => propFormPage.value.isShowForWf, async (newVal) => {
       if (newVal) {
+        stateData.wfRenderNeedData = {}
         // 等待 DOM 更新后渲染流程图
         await nextTick()
         let wfParams = {
@@ -375,8 +440,15 @@ export default {
           form_page_code: propFormPage.value.curdFormData.form_page_code,
         }
         getCurStepInfo(wfParams).then(res => {
+          stateData.wfFinishShowNotifyBtnRelaCol = 24
+          stateData.wfFinishShowNotifyBtnRelaCo2 = 0
+          stateData.wfApiIsOk = true
           // 当前步骤信息
           stateData.curStepInfo = res.data.data.data.wf_step_item
+          // 只有id=1的账号 + 未完成审批的流程才会显示中止流程按钮
+          if (userStore.getUserInfo.id === 1 && stateData.curStepInfo.wf_status === 1) {
+            stateData.wfAbortIsShow = true
+          }
           // let ItemData = res.data.data.data.wf_step_item
           // console.log("接口获取的流程信息：", ItemData)  //  ItemData.wf_node_type === 'custom-stop' 需要禁止意见填报、各种操作按钮
           // 组装流程审批需要的数据 
@@ -442,6 +514,8 @@ export default {
               let parts = (stateData.curStepInfo.approve_final_users + ",").split(",")
               if (!(parts[0] === ('' + userStore.getUserInfo.id))) {
                 // 针对多人串申，第一个人不是当前登录人，那么禁止所有操作
+                stateData.wfApproveIdeasForbin = true
+                stateData.wfBeforeNextIsDisabled = true
                 stateData.wfSaveIsDisabled = true
                 stateData.wfBackIsDisabled = true
                 stateData.wfBackToStartDisabled = true
@@ -449,16 +523,16 @@ export default {
 
                 // 串申 - 第一个人不是当前登录人，那么禁止退回按钮
                 stateData.wfBackBtnCursor = 'not-allowed'
-                // 退回按钮禁止时的css样式- 背景颜色 - 浅蓝色
-                stateData.wfBackBtnBgColor = '#79bdfd'
+                // 退回按钮禁止时的css样式- 背景颜色 - 浅红色
+                stateData.wfBackBtnBgColor = '#f48f8f'
 
                 if (!stateData.wfRecallIsDisabled) {
                   // 如果撤回没有禁止，那么退回取消禁止，否则撤回按钮无法点击
                   stateData.wfBackIsDisabled = false
                   // 退回按钮禁止时的cursor样式 - not-allowed
                   stateData.wfBackBtnCursor = 'not-allowed'
-                  // 退回按钮禁止时的css样式- 背景颜色 - 浅蓝色
-                  stateData.wfBackBtnBgColor = '#79bdfd'
+                  // 退回按钮禁止时的css样式- 背景颜色 - 浅红色
+                  stateData.wfBackBtnBgColor = '#f48f8f'
                 }
               } else {
                 // 串申 - 第一个人是当前登录人，那么允许所有操作
@@ -468,12 +542,19 @@ export default {
                 stateData.wfBackIsDisabled = false
                 stateData.wfBackToStartDisabled = false
                 stateData.wfNextIsDisabled = false
+                stateData.wfBeforeNextIsDisabled = false
               }
             } else {
               if (("," + stateData.curStepInfo.approve_final_users + ",").indexOf("," + userStore.getUserInfo.id + ",") === -1) {
                 // 如果当前审批人中没有登录人 -  很多操作都需要禁止
                 stateData.wfSaveIsDisabled = true
+                stateData.wfBeforeNextIsDisabled = true
                 stateData.wfBackToStartDisabled = true
+                stateData.wfBackBtnCursor = 'not-allowed'
+                // 退回按钮禁止时的css样式- 背景颜色 - 灰红色
+                stateData.wfBackBtnBgColor = '#f48f8f'
+                stateData.wfApproveIdeasForbin = true
+
                 stateData.wfNextIsDisabled = true
                 stateData.wfBackIsDisabled = true
                 //如果允许撤回（当前登录人=上一步审核人），那么退回主按钮就必须可用 - 否则无法点击撤回
@@ -482,8 +563,8 @@ export default {
                   stateData.wfBackIsDisabled = false
                   // 退回按钮禁止时的cursor样式 - not-allowed
                   stateData.wfBackBtnCursor = 'not-allowed'
-                  // 退回按钮禁止时的css样式- 背景颜色 - 浅蓝色
-                  stateData.wfBackBtnBgColor = '#79bdfd'
+                  // 退回按钮禁止时的css样式- 背景颜色 - 浅红色
+                  stateData.wfBackBtnBgColor = '#eb6565'
                 }
               } else {
                 // 如果当前审批人列表中有登录人
@@ -493,6 +574,8 @@ export default {
                 stateData.wfSaveIsDisabled = false
                 // 下一步禁止属性 - 假
                 stateData.wfNextIsDisabled = false
+                // 加签-前置 - 假
+                stateData.wfBeforeNextIsDisabled = false
                 // 退回到发起人禁止属性 - 假
                 stateData.wfBackToStartDisabled = false
                 // 退回到发起人禁止属性 - 假
@@ -503,8 +586,8 @@ export default {
                 stateData.wfRecallIsDisabled = true
                 // 退回按钮禁止时的cursor样式
                 stateData.wfBackBtnCursor = 'pointer'
-                // 退回按钮 - 恢复默认样式 - 背景颜色 - 蓝色
-                stateData.wfBackBtnBgColor = '#409EFF'
+                // 退回按钮 - 恢复默认样式 - 背景颜色 - 红色
+                stateData.wfBackBtnBgColor = '#eb6565'
 
               }
             }
@@ -513,10 +596,36 @@ export default {
             stateData.wfBackIsDisabled = true
             stateData.wfBackToStartDisabled = true
             stateData.wfNextIsDisabled = false
+            // 审批意见框允许输入
+            stateData.wfApproveIdeasForbin = false
+            // 开始节点 - 允许保存
+            stateData.wfSaveIsDisabled = false
+            // 加签(前置) 是否禁止
+            stateData.wfBeforeNextIsDisabled = true
+          }
+
+          // 2026.05.19 增加流程终止状态控制
+          // 如果当前流程被终止，那么所有的操作全部被禁止
+          if (stateData.curStepInfo.wf_status === 999) {
+            stateData.wfBackBtnCursor = 'not-allowed'  // 退回上一步样式禁止
+            stateData.wfRecallIsDisabled = true  // 撤回流程禁止
+            stateData.wfSaveIsDisabled = true  // 保存禁止
+            stateData.wfBackIsDisabled = true  // 退回禁止
+            stateData.wfBackToStartDisabled = true  // 退回开始节点禁止
+            stateData.wfNextIsDisabled = true  // 下一步禁止
+            stateData.wfBeforeNextIsDisabled = true  // 加签(前置) 禁止
+            stateData.wfNextIsDisabled = true  // 加签(后置) 禁止
+            stateData.wfFinishShowNotifyBtn = false  // 知会、通知 按钮不显示
+            stateData.wfAbortIsShow = false  // 中止流程按钮不显示
+            return
           }
 
           // 如果当前流程是结束节点 - 则禁止任何操作
           if (stateData.curStepInfo.wf_node_type === 'custom-stop') {
+            // 流程完成后，才显示流程抄送按钮
+            stateData.wfFinishShowNotifyBtn = true
+            stateData.wfFinishShowNotifyBtnRelaCol = 22
+            stateData.wfFinishShowNotifyBtnRelaCo2 = 2
             // 审批意见框禁止输入
             stateData.wfApproveIdeasForbin = true
             propFormPage.value.curdFormData.approve_ideas = '审批已经结束'
@@ -530,8 +639,14 @@ export default {
             stateData.wfNextIsDisabled = true
             // 退回按钮 -鼠标样式禁止
             stateData.wfBackBtnCursor = 'not-allowed'
-            // 退回按钮 - 背景颜色 - 浅蓝色
-            stateData.wfBackBtnBgColor = '#79bdfd'
+            // 退回按钮 - 背景颜色 - 灰红色
+            stateData.wfBackBtnBgColor = '#f48f8f'
+            // 退回发起人 - 禁止
+            stateData.wfBackToStartDisabled = true
+            // 加签-前置 - 禁止
+            stateData.wfBeforeNextIsDisabled = true
+            // 中止流程禁止
+            stateData.wfAbortIsShow = false
 
           } else if (stateData.curStepInfo.wf_node_type === 'custom-start') {
             // 撤回禁止
@@ -540,15 +655,19 @@ export default {
             stateData.wfBackIsDisabled = true
             // 退回到发起人禁止
             stateData.wfBackToStartDisabled = true
+            // 加签-前置 - 禁止
+            stateData.wfBeforeNextIsDisabled = true
             // 退回按钮 -鼠标样式禁止
             stateData.wfBackBtnCursor = 'not-allowed'
             // 退回按钮 - 背景颜色 - 浅蓝色
-            stateData.wfBackBtnBgColor = '#79bdfd'
-            // 审批意见框允许输入
-            stateData.wfApproveIdeasForbin = false
+            stateData.wfBackBtnBgColor = '#f48f8f'
           }
 
+
+
         }).catch(errResp => {
+          stateData.wfApiIsOk = false
+          commonFunc.Curd.FailTips('当前业务表单没有绑定任何工作流模板，请首先设计工作流模板，再和业务表单绑定.')
           console.log("获取当前审批节点信息失败：", errResp)
         })
 
@@ -559,33 +678,51 @@ export default {
         stateData.wfMentionUserIds = []
       }
     })
-    // 1.下一步：调用子组件的fConfirm函数
+
+    // 流程操作完毕 - 统一关闭页面
+    const wfFinishClosePage = () => {
+      setTimeout(() => {
+        fClose()
+      }, 500);
+    }
+
+    // 1.下一步：调用子组件的fConfirm函数（业务表单执行curd操作）
     const fCallEditFunction = (wfAction) => {
-      // 首先确保审批意见不允许为空
+      if (stateData.isSubmitting) {
+        return
+      }
+      stateData.isSubmitting = true
       if (!propFormPage.value.curdFormData.approve_ideas) {
         commonFunc.Curd.FailTips('审批意见不能为空')
+        stateData.isSubmitting = false
         return
       }
       if (createEditFormRef.value && createEditFormRef.value.fConfirm) {
-        // 测试调用子组件的fConfirm函数
         createEditFormRef.value.fConfirm(wfAction)
       } else {
         console.warn('业务表单页面-不存在或fConfirm函数未定义')
+        stateData.isSubmitting = false
       }
     }
-    // 2.工作流审批相关函数
+    // 2.工作流审批相关函数(业务表单回调工作流主界面的函数 fWfApproveHandler )
     // 当函数 fCallEditFunction 调用成功以后，才会调用本函数，表单界面基本的curd如果失败，是不会触发本函数调用的
     // 主要操作逻辑：
     // 1.节点——设置通过、正在工作中状态
     // 2.连接线——设置已经通过状态、退回状态，不能设置正在通过中(避免引发歧义)
     const fWfApproveHandler = async (wfAction) => {
       await wfDriverBusinessGraphRef.value.fWfAction(wfAction)
+      stateData.isSubmitting = false
       // 每一次渲染流程图后，都需要控制节点元素的动态显示、编辑性
       fControlNodeEleDynamicShow()
       // 操作操作完毕 - 刷新主界面数据
+      // 流程追踪页面总是被流程管理弹出页面或者业务表单的弹出页面嵌套，所有流程弹界面继续刷新数据展示主界面
       context.emit('fCreateEditCallback')
+      // 关闭弹出页面
+      wfFinishClosePage()
     }
-    // 3.上一步：调用子组件的fWfAction函数
+
+
+    // (退回)上一步：调用子组件的fWfAction函数
     const fCallEditFunctionBack = async (wfAction) => {
       // 多人串申 - 需要严格遵守顺序审核
       if (stateData.curStepInfo.approve_method === 4) {
@@ -610,6 +747,8 @@ export default {
       fControlNodeEleDynamicShow()
       // 操作操作完毕 - 刷新主界面数据
       context.emit('fCreateEditCallback')
+      // 关闭弹出页面
+      wfFinishClosePage()
     }
 
     // 展示、选择所有的流程节点信息
@@ -704,7 +843,9 @@ export default {
     // 撤回流程
     const fRecall = async () => {
       await wfDriverBusinessGraphRef.value.fWfAction('wfRecall')
+      wfFinishClosePage()
     }
+
     // 退回到发起人
     const fBackToStart = async () => {
       if (!propFormPage.value.curdFormData.approve_ideas) {
@@ -712,7 +853,36 @@ export default {
         return
       }
       await wfDriverBusinessGraphRef.value.fWfAction('fBackToStart')
+
+      wfFinishClosePage()
     }
+    // 中止流程
+    const fWfAbort = () => {
+      // console.log("当前步骤信息：", stateData.curStepInfo)
+      if (stateData.curStepInfo.wf_node_type === 'custom-stop') {
+        commonFunc.Curd.FailTips('当前流程已结束，不能中止。')
+        return
+      }
+
+      let sendParams = {
+        wf_approve_cur_step_id: stateData.curStepInfo.wf_approve_step_current_id,
+        form_id_uuid: stateData.curStepInfo.form_id_uuid,
+        page_code: stateData.curStepInfo.page_code
+      }
+      // return
+      WfAbort(sendParams).then(res => {
+        // console.log("中止结果：", res.data)
+        if (res.data.code === 200) {
+          commonFunc.Curd.SuccessTips('流程终止成功')
+          wfFinishClosePage()
+        } else {
+          commonFunc.Curd.FailTips(res.data.msg || '流程终止失败')
+        }
+      }).catch(errResp => {
+        console.log("中止流程失败：", errResp)
+      })
+    }
+
 
     // 保存当前节点
     const fSaveCurStep = async () => {
@@ -727,14 +897,49 @@ export default {
         console.warn('业务表单页面 -不存在或fConfirm函数未定义')
       }
     }
+    // 工作流完成 - 抄送流程
+    const fWfFinishNotify = () => {
+      if (propFormPage.value.curdFormData.mention_user_ids === '') {
+        commonFunc.Curd.FailTips('抄送人不能为空,请先选择 抄送/知会 人员.')
+        return
+      }
+      let sendParams = {
+        wf_approve_no: stateData.curStepInfo.wf_approve_no,
+        wf_approve_step_current_id: stateData.curStepInfo.wf_approve_step_current_id,
+        wf_node_id: stateData.curStepInfo.wf_cur_node_id,
+        mention_user_ids: propFormPage.value.curdFormData.mention_user_ids
+      }
+      WfFinishNotify(sendParams).then(res => {
+        // console.log("抄送结果：", res.data)
+        if (res.data.code === 200) {
+          commonFunc.Curd.SuccessTips('抄送流程成功')
+        } else {
+          commonFunc.Curd.FailTips(res.data.msg || '抄送流程失败')
+        }
+      }).catch(errResp => {
+        console.log("抄送流程失败：", errResp)
+      })
+    }
+
     const fClose = () => {
+      // 关闭弹窗时，中止流程按钮不显示
+      stateData.wfAbortIsShow = false
+      // 流程完成后，才显示流程抄送按钮，默认不显示
+      stateData.isSubmitting = false
+      stateData.wfFinishShowNotifyBtn = false
+      stateData.wfFinishShowNotifyBtnRelaCol = 24
+      stateData.wfFinishShowNotifyBtnRelaCo2 = 0
       propFormPage.value.isShowForWf = false
+      // 加签(前置) 是否禁止 - 否
+      stateData.wfBeforeNextIsDisabled = false
+      // 清空抄送人、加签人
+      propFormPage.value.curdFormData.mention_user_ids = ''
+      propFormPage.value.curdFormData.addition_user_ids = ''
       // 清理节点状态变更参数（关闭弹窗时，重置节点状态），在下下层组件清理逻辑是相关的请求结束后，
       // 但是如果点击了查看等操作，就会残留上次的预览状态信息
       wfDriverBusinessGraphRef.value.wfNodeSet.nodeLineChangeParams = []
     }
-
-    // 表格数据第二列相同 - 合并（根据 node_title 字段值进行合并）
+    // 表格行数据相同 - 合并（根据 node_title 字段值进行合并）
     const fMergeSpanMethod = ({ row, column, rowIndex, columnIndex }) => {
       // 只对第二列（node_title 列，columnIndex === 1）进行合并处理
       if (columnIndex !== 1) {
@@ -795,6 +1000,7 @@ export default {
         }
       }
     }
+
     // 调试函数
     const fDebug = () => {
       // console.log("流程图组件变量-wfNodeSet：", wfDriverBusinessGraphRef.value.wfNodeSet)
@@ -824,7 +1030,9 @@ export default {
       fRemoveTag,
       fCoastTimeFormat,
       fClose,
-      fMergeSpanMethod
+      fMergeSpanMethod,
+      fWfFinishNotify,
+      fWfAbort
     }
   }
 }
@@ -839,7 +1047,6 @@ export default {
 .approve-formpage {
   margin: 10px 4px 10px 4px;
   display: block;
-  color: #ff0000;
 }
 
 :deep(.el-tab-pane) {
