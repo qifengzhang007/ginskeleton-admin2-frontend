@@ -25,7 +25,7 @@
       </el-table-column>
       <el-table-column label="表达式">
         <template #default="scope">
-          <el-button size="small" type="primary" @click="fSetApproveEvent(scope.$index, scope.row)"> 设置</el-button>
+          <el-button size="small" type="primary" @click="fSetApproveEvent(scope.$index, scope.row)">设置</el-button>
         </template>
       </el-table-column>
     </el-table>

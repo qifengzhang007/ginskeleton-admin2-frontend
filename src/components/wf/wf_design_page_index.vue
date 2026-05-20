@@ -16,6 +16,8 @@
             v-if="tableList.buttonList.insert">创建流程</el-button>
           <el-button type="primary" @click="fCreateEdit('wf_update')" icon="Edit"
             v-if="tableList.buttonList.update">编辑流程</el-button>
+          <el-button type="warning" @click="fCreateEdit('wf_copy')" icon="CopyDocument"
+            v-if="tableList.buttonList.wf_copy">复制流程</el-button>
           <el-button type="danger" @click="fDelete('delete')" icon="Delete"
             v-if="tableList.buttonList.delete">批量删除</el-button>
         </el-button-group>
@@ -66,7 +68,7 @@ import DeleteDataDialog from '@/components/common/delete_data_dialog.vue'
 import Paging from '@/components/common/paging.vue'
 import TableHeader1 from '@/components/common/table_header1.vue'
 import TableHeader2 from '@/components/common/table_header2.vue'
-import { destroy, list, getOne } from '@/api/wf/design'
+import { destroy, list, getOne, copy } from '@/api/wf/design'
 import WfDesignPageCreatedEdit from './wf_design_page_created_edit.vue'
 
 
@@ -103,6 +105,7 @@ export default {
           insert: 'insert',
           delete: 'delete',
           update: 'update',
+          wf_copy: 'wf_copy',
           select: 'select',
         },
         style: {
@@ -192,6 +195,19 @@ export default {
           stateData.propWfDesign.curdFormData.wfBaseInfoSet.wfUpdatedTime = commonFunc.DatetimeFormat()
           delete stateData.propWfDesign.curdFormData['id']  // 去除新增无关的字段 id
           stateData.propWfDesign.isShow = true
+          // console.log("新增时传递的参数：", stateData.propWfDesign.curdFormData)
+          break;
+        case 'wf_copy':
+          const selectedrows = stateData.tableRef.getSelectionRows()
+          if (commonFunc.Curd.EditCheck(selectedrows.length === 1)) {
+            copy(selectedrows[0].id).then(res => {
+              fSearch()
+              commonFunc.Curd.SuccessTips("复制成功，请及时修改流程名称与版本号信息")
+            }).catch(errResponse => {
+              commonFunc.Curd.FailTips("复制失败,联系管理员检查日志.")
+            })
+
+          }
           break;
         case 'wf_update':
           const selectedArray = stateData.tableRef.getSelectionRows()

@@ -238,6 +238,7 @@ export default class WfBusinesRenderOperate {
         let eventRes = false
         switch (action) {
             case 'wfBack':
+                console.log("这里的代码被处罚标记...back")
                 if (curNodeItem.type === 'custom-start') {
                     commonFunc.Curd.FailTips("当前流程已经到达开始节点，不允许继续退回")
                     return
@@ -329,6 +330,7 @@ export default class WfBusinesRenderOperate {
                             approve_find_user_by_sql_expr: tmpPreApproverInfo.approveUsers.findUserBySqlExpr,
                             approve_find_user_by_sql_expr_replaced: this.replaceSqlExprVar(tmpPreApproverInfo.approveUsers.findUserBySqlExpr),
                             exclude_users: tmpPreApproverInfo.excludeUsers,
+                            // mention_user_ids: this.propFormPage.value.curdFormData.mention_user_ids,
                         }
                         // console.log("下一个节点(未来的当前节点审批信息：", filterNextNodeParams)
                         let finalSendParams = {
@@ -370,16 +372,36 @@ export default class WfBusinesRenderOperate {
                 break
 
             case 'wfSave':
+                console.log("当前登录用户基本信息：", this.curLoginUserInfo)
                 // 保存功能：
                 // 1.表单数据  + 当前审批意见
                 // WfSave
                 let saveParams = {
-                    wf_approve_no: this.propFormPage.value.curdFormData.approve_no,
-                    wf_node_id: curNodeItem.id,
+                    // wf_approve_no: this.propFormPage.value.curdFormData.approve_no,
+                    // wf_node_id: curNodeItem.id,
                     wf_approve_ideas: this.propFormPage.value.curdFormData.approve_ideas,
+                    // page_code: this.propFormPage.value.curdFormData.form_page_code,
+                    form_id_uuid: this.propFormPage.value.curdFormData.form_id_uuid,
+                    wf_commit_user_id: this.propFormPage.value.curdFormData.wf_commit_user_id,
+                    wf_commit_user_info: this.propFormPage.value.curdFormData.wf_commit_user_info,
+                    wf_no: this.stateData.wfBaseInfoSet.wfNo,
+                    wf_name: this.stateData.wfBaseInfoSet.wfName,
+                    wf_version: this.stateData.wfBaseInfoSet.wfVersion,
+                    wf_approve_no: this.propFormPage.value.curdFormData.approve_no,
+                    wf_approve_title: this.propFormPage.value.curdFormData.title,
+                    approve_method: this.stateData.wfBaseInfoSet.approveMethod,
+                    wf_node_id: curNodeItem.id,
+                    wf_approve_step_current_id: this.stateData.wfNodeSet.wfApproveStepCurrentId,
+                    wf_node_type: curNodeItem.type,
+                    wf_node_title: curNodeItem.text.value || '',
+                    is_view: 1,
+                    wf_action: action,
+                    approve_ideas: this.propFormPage.value.curdFormData.approve_ideas,
+                    addition_user_ids: this.propFormPage.value.curdFormData.addition_user_ids,
                     page_code: this.propFormPage.value.curdFormData.form_page_code,
+                    mention_user_ids: this.propFormPage.value.curdFormData.mention_user_ids,
                 }
-                // console.log("保存请求参数", saveParams)
+                // return
                 WfSave(saveParams).then(res => {
                     // console.log("保存工作流返回结果：", res.data)
                     if (res.data.code === 200) {
@@ -471,7 +493,7 @@ export default class WfBusinesRenderOperate {
                             approve_find_user_by_sql_expr: tmpNextApproverInfo.approveUsers.findUserBySqlExpr,
                             approve_find_user_by_sql_expr_replaced: this.replaceSqlExprVar(tmpNextApproverInfo.approveUsers.findUserBySqlExpr),
                             exclude_users: tmpNextApproverInfo.excludeUsers,
-
+                            // mention_user_ids: this.propFormPage.value.curdFormData.mention_user_ids,
                         }
                         // console.log("下一个节点(未来的当前节点审批信息：", filterNextNodeParams)
                         let finalSendParams = {
@@ -482,7 +504,7 @@ export default class WfBusinesRenderOperate {
                             node_line_change_params: []
                         }
 
-                        let tmpNextNodeStatusCode = tmpNextNode.type === 'custom-stop' ? 'passed' : 'passing'
+                        let tmpNextNodeStatusCode = (tmpNextNode.type === 'custom-stop') ? 'passed' : 'passing'
                         this.stateData.wfNodeSet.nodeType = tmpNextNode.type
                         this.stateData.wfNodeSet.curSelectedNodeId = tmpNextNode.id
 
@@ -541,7 +563,7 @@ export default class WfBusinesRenderOperate {
                     wf_approve_no: this.propFormPage.value.curdFormData.approve_no,
                     node_type: curNodeItem.type,
                     approve_ideas: this.propFormPage.value.curdFormData.approve_ideas,
-                    mention_user_ids: this.propFormPage.value.curdFormData.mention_user_ids,
+                    mention_user_ids: this.propFormPage.value.curdFormData.mention_user_ids
                 }
                 WfRecall(backtostartParams).then(res => {
                     if (res.data.code === 200) {
@@ -657,7 +679,6 @@ export default class WfBusinesRenderOperate {
 
     changeNodeStatus(nodeType, eleId, statusCode) {
         // console.log("nodeType:", nodeType, "eleId:", eleId, "statusCode:", statusCode)
-
         // 创建唯一键：nodeType + eleId
         const uniqueKey = nodeType + eleId;
         // 查找是否已存在相同键的记录
@@ -751,7 +772,6 @@ export default class WfBusinesRenderOperate {
                     this.changeNodeStatus(startNode?.type, startNode?.id, 'passing')
                 }
             }
-
             // 最后执行审批节点、连线状态变更参数 approveNodeLineChangeStatusParams
             wfRenderNeedData.approveNodeLineChangeStatusParams.forEach(item => {
                 this.changeNodeStatus(item.node_type, item.ele_id, item.status)
