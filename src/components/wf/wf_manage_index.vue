@@ -97,7 +97,7 @@ import Paging from '@/components/common/paging.vue'
 import TableHeader1 from '@/components/common/table_header1.vue'
 import TableHeader2 from '@/components/common/table_header2.vue'
 import { list } from '@/api/wf/manage'
-import { getOne, childrenDetail } from '@/api/budget/budget_fill'
+// import { getOne, childrenDetail } from '@/api/budget/budget_fill'
 // 导入工作流组件 - 开
 import WfDriverBusinessMain from '@/components/wf/wf_driver_business_main.vue'
 
@@ -220,37 +220,38 @@ export default {
 
         // 点击流程编号 - 追踪流程详情
         const fClickTrace = (row) => {
+            console.log("行数据：", row)
             // 根据工作流模板编码 - 找到对应的业务单条数据 - 传递给追踪组件即可
-            if (row.page_code === 'budgetCreateEditForm') {
-                // 预算填报审批
-                getOne({ wf_approve_no: row.wf_approve_no }).then(res => {
-                    let tmpRow = res.data.data.data
-                    // console.log("单条数据：", tmpRow)  // 返回的单条数据
-                    stateData.curdCreateEditForBudget.curdFormData = Object.assign({}, tmpRow)
-                    stateData.curdCreateEditForBudget.curdFormData.is_budget_out_proj = '0'  // 非预算管理界面新增的项目
-                    stateData.curdCreateEditForBudget.curdFormData.form_id_uuid = tmpRow.uuid
-                    stateData.curdCreateEditForBudget.curdFormData.form_page_code = 'budgetCreateEditForm'
-                    //  业务审批数据时，加载子表界面数据
-                    childrenDetail(tmpRow.uuid, 0).then(res => {
-                        if (res.data.data) {
-                            stateData.curdCreateEditForBudget.curdFormData.children = res.data.data
-                        } else {
-                            stateData.curdCreateEditForBudget.curdFormData.children = []
-                        }
-                    })
+            // if (row.page_code === 'budgetCreateEditForm') {
+            //     // 预算填报审批
+            //     getOne({ wf_approve_no: row.wf_approve_no }).then(res => {
+            //         let tmpRow = res.data.data.data
+            //         // console.log("单条数据：", tmpRow)  // 返回的单条数据
+            //         stateData.curdCreateEditForBudget.curdFormData = Object.assign({}, tmpRow)
+            //         stateData.curdCreateEditForBudget.curdFormData.is_budget_out_proj = '0'  // 非预算管理界面新增的项目
+            //         stateData.curdCreateEditForBudget.curdFormData.form_id_uuid = tmpRow.uuid
+            //         stateData.curdCreateEditForBudget.curdFormData.form_page_code = 'budgetCreateEditForm'
+            //         //  业务审批数据时，加载子表界面数据
+            //         childrenDetail(tmpRow.uuid, 0).then(res => {
+            //             if (res.data.data) {
+            //                 stateData.curdCreateEditForBudget.curdFormData.children = res.data.data
+            //             } else {
+            //                 stateData.curdCreateEditForBudget.curdFormData.children = []
+            //             }
+            //         })
 
-                    stateData.curdCreateEditForBudget.curdFormData.action = "approve"
-                    stateData.curdCreateEditForBudget.action = "approve"
-                    stateData.curdCreateEditForBudget.drawerTitle = "业务审批"
-                    stateData.curdCreateEditForBudget.isShowForWf = true
-                }).catch(res => {
-                    stateData.curdCreateEditForBudget.curdFormData = {}
-                })
+            //         stateData.curdCreateEditForBudget.curdFormData.action = "approve"
+            //         stateData.curdCreateEditForBudget.action = "approve"
+            //         stateData.curdCreateEditForBudget.drawerTitle = "业务审批"
+            //         stateData.curdCreateEditForBudget.isShowForWf = true
+            //     }).catch(res => {
+            //         stateData.curdCreateEditForBudget.curdFormData = {}
+            //     })
 
-            } else if (row.page_code === 'budgetAdjustForm') {
-                // 预算调整审批
+            // } else if (row.page_code === 'budgetAdjustForm') {
+            //     // 预算调整审批
 
-            }
+            // }
         }
         const fCreateEditCallback = () => {
             fSearch()
