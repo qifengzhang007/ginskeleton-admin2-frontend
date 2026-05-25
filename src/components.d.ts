@@ -11,6 +11,9 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    BusinessrelawfLeaverequestwf: typeof import('./components/business_rela_wf/leave_request_wf/index.vue')['default']
+    BusinessrelawfLeaverequestwfCreate_edit_drawer: typeof import('./components/business_rela_wf/leave_request_wf/create_edit_drawer.vue')['default']
+    BusinessrelawfLeaverequestwfCreate_edit_drawer_form: typeof import('./components/business_rela_wf/leave_request_wf/create_edit_drawer_form.vue')['default']
     CommonChildren_table: typeof import('./components/common/children_table.vue')['default']
     CommonChildren_table_plus: typeof import('./components/common/children_table_plus.vue')['default']
     CommonDelete_data_dialog: typeof import('./components/common/delete_data_dialog.vue')['default']
