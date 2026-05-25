@@ -21,10 +21,10 @@
         <!--    ↓↓↓↓   业务字段  ↓↓↓↓   -->
 
         <el-table-column prop="title" label="请假标题" sortable show-overflow-tooltip />
-        <el-table-column prop="type" label="请假类型" sortable show-overflow-tooltip />
+        <el-table-column prop="type_name" label="请假类型" sortable show-overflow-tooltip />
         <el-table-column prop="start_datetime" label="开始时间" sortable show-overflow-tooltip />
         <el-table-column prop="end_datetime" label="截止时间" sortable show-overflow-tooltip />
-        <el-table-column prop="request_range" label="请假区间(小时)" sortable show-overflow-tooltip />
+        <el-table-column prop="request_range" label="请假区间(小时)" sortable show-overflow-tooltip  width="160px"/>
         <el-table-column prop="reason" label="请假事由" sortable show-overflow-tooltip />
         <el-table-column prop="remark" label="备注" sortable show-overflow-tooltip />
         <el-table-column prop="approve_no" label="审批编号" sortable show-overflow-tooltip />
@@ -99,11 +99,13 @@ export default {
         drawerTitle: '',
         curdFormData: {
           action: '',
-          uuid: '',
+          id: 0,
           title: '',
-          type: '',
+          type: 1,
+          type_name: '',
           start_datetime: '',
           end_datetime: '',
+          request_range: 0,
           reason: '',
           remark: '',
         }
