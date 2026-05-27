@@ -12,19 +12,33 @@
             v-if="tableList.buttonList.update">修改</el-button>
           <el-button type="danger" @click="fDelete('delete')" icon="Delete"
             v-if="tableList.buttonList.delete">批量删除</el-button>
+          <el-button type="success" @click="fStartApprove" icon="Plus"
+            v-if="tableList.buttonList.insert">启动审批</el-button>
+
         </el-button-group>
       </div>
 
       <el-table border :highlight-current-row="true" :style="tableList.style" :height="tableList.style.height"
         :data="tableList.data" ref="tableRef" @row-click="fTableRowClick">
         <TableHeader1 />
+        <el-table-column prop="approve_no" label="流程审批信息" sortable show-overflow-tooltip width="200" align="center">
+          <template #default="scope">
+            <template v-if="scope.row.wf_is_started === 0">
+              <el-link type="danger" @click="fStartApprove(scope.row)" underline="never">启动审批 / 修改</el-link>
+              <br />
+              <span style="color: #e6a23c;"> 请点击 -> 启动审批</span>
+            </template>
+            <template v-else>
+              <el-link type="primary" @click="fStartApprove(scope.row)" underline="never">流程追踪/审批</el-link>
+            </template>
+          </template>
+        </el-table-column>
         <!--    ↓↓↓↓   业务字段  ↓↓↓↓   -->
-
         <el-table-column prop="title" label="请假标题" sortable show-overflow-tooltip />
         <el-table-column prop="type_name" label="请假类型" sortable show-overflow-tooltip />
         <el-table-column prop="start_datetime" label="开始时间" sortable show-overflow-tooltip />
         <el-table-column prop="end_datetime" label="截止时间" sortable show-overflow-tooltip />
-        <el-table-column prop="request_range" label="请假区间(小时)" sortable show-overflow-tooltip  width="160px"/>
+        <el-table-column prop="request_range" label="请假区间(小时)" sortable show-overflow-tooltip width="160px" />
         <el-table-column prop="reason" label="请假事由" sortable show-overflow-tooltip />
         <el-table-column prop="remark" label="备注" sortable show-overflow-tooltip />
         <el-table-column prop="approve_no" label="审批编号" sortable show-overflow-tooltip />
@@ -43,7 +57,8 @@
     <CreateEditDrawer :propCreateEdit="curdCreateEdit" @fCreateEditCallback="fCreateEditCallback" />
     <!--    删除组件 : 需要两个必传参数：1.属性变量、2.删除后的回调函数  -->
     <DeleteDataDialog :propDelete="curdDelete" @fDeleteCallback="fDeleteCallback" />
-
+    <!--工作流组件做为子组件，用于控制(操作)表单界面的数据状态-->
+    <WfDriverBusinessMain :propFormPage="curdCreateEdit" @fCreateEditCallback="fCreateEditCallback" />
   </div>
 </template>
 
@@ -58,7 +73,9 @@ import TableHeader1 from '@/components/common/table_header1.vue'
 import TableHeader2 from '@/components/common/table_header2.vue'
 import { destroy, list } from '@/api/business_rela_wf/leave_request'
 import CreateEditDrawer from './create_edit_drawer.vue'
-
+import { useUserStore } from "@/store/system-setting/user";
+// 导入工作流组件 - 开
+import WfDriverBusinessMain from '@/components/wf/wf_driver_business_main.vue'
 
 export default {
   name: "LeaveRequestWfIndex",
@@ -68,9 +85,11 @@ export default {
     CreateEditDrawer,
     DeleteDataDialog,
     Paging,
+    WfDriverBusinessMain
   },
   setup() {
     const router = useRouter()
+    const userStore = useUserStore()
     const stateData = reactive({
       bodyHeight: commonFunc.BodyHeight(),
       tableRef: {},
@@ -95,6 +114,7 @@ export default {
         }
       },
       curdCreateEdit: {
+        isShowForWf: false, // 用于被工作流加载时显示form表单组件
         isShow: false,
         drawerTitle: '',
         curdFormData: {
@@ -113,12 +133,13 @@ export default {
           // 工作流需要的字段（必须在表单添加）
           form_id_uuid: '',  // 业务表单的id（uuid）, 文本类型， 用于后台统一存储业务表单的唯一id
           wf_commit_user_id: 14,  // 流程发起人userid - 表单中必须存储(可以是当前登录人或者表单中的创建人字段)
+          wf_commit_user_info: '', // 流程发起人部门岗位信息
           approve_no: '',  //wf-buttonCreateEdit-000013
-          form_page_code: 'wf-leave-request', // 需要和工作流载入的组件code保持一致，页面固定值
+          form_page_code: 'LeaveRequestForm', // 需要和工作流载入的组件code保持一致，页面固定值
           approve_ideas: '',  //审核意见， 默认值为空字符串即可
           mention_user_ids: '',  // 抄送、知会人员，默认值为空字符串即可
           addition_user_ids: '',  // 加签(前置)人员，默认值为空字符串即可
-          title:'' ,  // 流程审批标题，必须字段，
+          title: '',  // 流程审批标题，必须字段，
           wf_sub_title: ''  // 流程审批副标题，必须字段
         }
       },
@@ -158,6 +179,7 @@ export default {
     const fCreateEdit = (action) => {
       switch (action) {
         case 'insert':
+          stateData.curdCreateEdit.curdFormData.type = 1
           delete stateData.curdCreateEdit.curdFormData['id']
           break;
         case 'update':
@@ -209,6 +231,30 @@ export default {
       stateData.tableRef.toggleRowSelection(row, undefined)
     }
 
+    // 启动审批 -  传递参数，弹出相关的审批页面即可
+    const fStartApprove = (row = {}) => {
+      const selectedArray = stateData.tableRef.getSelectionRows()
+      if (Object.keys(row).length >= 1 || commonFunc.Curd.EditCheck(selectedArray.length === 1)) {
+        let tmpRow = selectedArray[0]  // 默认为 勾选传递行(row)数据
+        if (Object.keys(row).length >= 1) {
+          tmpRow = Object.assign({}, row)
+          stateData.curdCreateEdit.curdFormData = Object.assign({}, stateData.curdCreateEdit.curdFormData, tmpRow)
+          stateData.curdCreateEdit.curdFormData.form_id_uuid = String(stateData.curdCreateEdit.curdFormData.id)
+          stateData.curdCreateEdit.curdFormData.form_page_code = 'LeaveRequestForm'
+          stateData.curdCreateEdit.curdFormData.wf_commit_user_id = userStore.getUserInfo.id
+          stateData.curdCreateEdit.curdFormData.wf_commit_user_info = 'xxxx部门' + '/ ' + userStore.getUserInfo.real_name
+          delete stateData.curdCreateEdit.curdFormData['created_at']  // 去除更新无关的字段
+          delete stateData.curdCreateEdit.curdFormData['updated_at']
+        }
+      } else {
+        return
+      }
+
+      stateData.curdCreateEdit.curdFormData.action = "approve"
+      stateData.curdCreateEdit.drawerTitle = "业务审批"
+      stateData.curdCreateEdit.isShowForWf = true
+    }
+
     return {
       ...toRefs(stateData),
 
@@ -218,7 +264,8 @@ export default {
       fCreateEditCallback,
       fDelete,
       fDeleteCallback,
-      fTableRowClick
+      fTableRowClick,
+      fStartApprove
     }
   }
 }

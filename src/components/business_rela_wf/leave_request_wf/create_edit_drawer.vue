@@ -4,7 +4,7 @@
       :title="propCreateEdit.drawerTitle" :size="drawerSize" resizable>
       <template #default>
         <SeekbarForDrawer />
-        <CreateEditForm ref="formRefForCurd" :propCreateEdit="propCreateEdit"
+        <LeaveRequestForm ref="formRefForCurd" :propCreateEdit="propCreateEdit"
           @fCreateEditCallback="fCreateEditCallback" />
       </template>
 
@@ -21,14 +21,14 @@
 <script>
 import { reactive, toRefs } from "vue";
 import commonFunc from '@/libs/common_func'
-import CreateEditForm from './create_edit_drawer_form.vue'
+import LeaveRequestForm from './create_edit_form.vue'
 import SeekbarForDrawer from '@/components/common/seekbar_for_drawer.vue'
 
 export default {
   name: "CreateEditDrawer",
   components: {
     SeekbarForDrawer,
-    CreateEditForm
+    LeaveRequestForm
   },
   props: {
     propCreateEdit: Object,
@@ -51,7 +51,7 @@ export default {
     }
 
     const fConfirm = () => {
-      stateData.formRefForCurd.fConfirm()
+      stateData.formRefForCurd.fConfirm(propCreateEdit.value.curdFormData.action)
     }
 
     return {

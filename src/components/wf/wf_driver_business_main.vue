@@ -8,8 +8,8 @@
         <el-tabs v-model="tabsActiveName" @tab-change="fTabsChange">
           <el-tab-pane label="流程表单" class="tabs-style" name="formPage">
             <div class="approve-formpage">
-              <component :is="propFormPage.curdFormData.form_page_code" ref="createEditFormRef"
-                :propCreateEdit="propFormPage" @fWfApproveHandler="fWfApproveHandler" />
+              <component v-if="propFormPage.curdFormData.form_page_code" :is="propFormPage.curdFormData.form_page_code"
+                ref="createEditFormRef" :propCreateEdit="propFormPage" @fWfApproveHandler="fWfApproveHandler" />
             </div>
 
             <GroupPanel title="审批操作" :collapse="true" :groupIsShow="true">
@@ -213,9 +213,10 @@ import { getCurStepInfo, WfFinishNotify, WfAbort } from '@/api/wf/approve_action
 import commonFunc from "@/libs/common_func.js";
 import { useUserStore } from "@/store/system-setting/user";
 import SelectUser from '@/components/common/select_user.vue'
-// 业务表单组件依次导入 - 凡是需要审批的页面，都需要导入组件
-import buttonCreateEditForm from '@/components/system-setting/button/create_edit_drawer_form.vue'
 import SeekbarForDrawer from '@/components/common/seekbar_for_drawer.vue'
+
+// 业务表单组件依次导入 - 凡是需要审批的页面，都需要导入组件
+import LeaveRequestForm from '@/components/business_rela_wf/leave_request_wf/create_edit_form.vue'
 
 export default {
   name: "WfDriverBusinessMain",
@@ -224,9 +225,10 @@ export default {
     GroupPanel,
     WfLoopSelectNode,
     SelectUser,
+    SeekbarForDrawer,
     // 需要审批的页面(组件)，是先导入，后续程序会根据form_page_code对应具体组件，动态加载
-    buttonCreateEditForm,
-    SeekbarForDrawer
+    LeaveRequestForm,
+
   },
   props: {
     // 流程设计器绑定的表单对象，被每个页面引用以后，相关值是动态的
@@ -426,8 +428,6 @@ export default {
 
       return result
     }
-
-
 
     // 监听主组件显示状态，自动渲染流程图
     watch(() => propFormPage.value.isShowForWf, async (newVal) => {
@@ -929,15 +929,14 @@ export default {
       stateData.wfFinishShowNotifyBtn = false
       stateData.wfFinishShowNotifyBtnRelaCol = 24
       stateData.wfFinishShowNotifyBtnRelaCo2 = 0
-      propFormPage.value.isShowForWf = false
       // 加签(前置) 是否禁止 - 否
       stateData.wfBeforeNextIsDisabled = false
-      // 清空抄送人、加签人
-      propFormPage.value.curdFormData.mention_user_ids = ''
-      propFormPage.value.curdFormData.addition_user_ids = ''
       // 清理节点状态变更参数（关闭弹窗时，重置节点状态），在下下层组件清理逻辑是相关的请求结束后，
       // 但是如果点击了查看等操作，就会残留上次的预览状态信息
       wfDriverBusinessGraphRef.value.wfNodeSet.nodeLineChangeParams = []
+      // 业务表单字段重置
+      commonFunc.objInit(propFormPage.value.curdFormData)
+      propFormPage.value.isShowForWf = false
     }
     // 表格行数据相同 - 合并（根据 node_title 字段值进行合并）
     const fMergeSpanMethod = ({ row, column, rowIndex, columnIndex }) => {
@@ -1004,7 +1003,6 @@ export default {
     // 调试函数
     const fDebug = () => {
       // console.log("流程图组件变量-wfNodeSet：", wfDriverBusinessGraphRef.value.wfNodeSet)
-      alert('sdssdsd')
     }
 
     return {

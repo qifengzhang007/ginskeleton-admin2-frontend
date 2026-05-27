@@ -441,7 +441,7 @@ export default {
     const fWfDesignSaveCallback = () => {
       if (wfRef && wfRef.getGraphData()) {
         let tmpFLogicFlowData = parseLogicFlowData(wfRef.getGraphData())
-        console.log("更加完善的logicFlow数据：", tmpFLogicFlowData)
+        // console.log("更加完善的logicFlow数据：", tmpFLogicFlowData)
         // 保存工作流-图形设计信息
         const wfGraphDataForSave = JSON.stringify(tmpFLogicFlowData)
         // window.localStorage.setItem("wf-graph", wfGraphDataForSave);
@@ -622,7 +622,7 @@ export default {
         // 根据节点类型，可以自定设置属性
         // data.data.properties.startAtTime = '2025-07-08 00:00:00'
         // data.data.properties.startAfterSecond = '3600'
-        console.log("当前节点ID：", data.data.id, "节点是否选中：", data.isSelected)
+        // console.log("当前节点ID：", data.data.id, "节点是否选中：", data.isSelected)
 
         // 标记开始加载数据，避免watch触发保存
         stateData.isLoadingNodeData = true
