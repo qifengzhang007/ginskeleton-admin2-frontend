@@ -34,18 +34,18 @@
           </template>
         </el-table-column>
         <!--    ↓↓↓↓   业务字段  ↓↓↓↓   -->
-        <el-table-column prop="title" label="请假标题" sortable show-overflow-tooltip />
-        <el-table-column prop="type_name" label="请假类型" sortable show-overflow-tooltip />
-        <el-table-column prop="start_datetime" label="开始时间" sortable show-overflow-tooltip />
-        <el-table-column prop="end_datetime" label="截止时间" sortable show-overflow-tooltip />
+        <el-table-column prop="title" label="请假标题" sortable show-overflow-tooltip width="250"/>
+        <el-table-column prop="type_name" label="请假类型" sortable show-overflow-tooltip width="150" />
+        <el-table-column prop="start_datetime" label="开始时间" sortable show-overflow-tooltip width="150" />
+        <el-table-column prop="end_datetime" label="截止时间" sortable show-overflow-tooltip width="150" />
         <el-table-column prop="request_range" label="请假区间(小时)" sortable show-overflow-tooltip width="160px" />
-        <el-table-column prop="reason" label="请假事由" sortable show-overflow-tooltip />
-        <el-table-column prop="remark" label="备注" sortable show-overflow-tooltip />
-        <el-table-column prop="approve_no" label="审批编号" sortable show-overflow-tooltip />
-        <el-table-column prop="approve_cur_node" label="当前节点" sortable show-overflow-tooltip />
+        <el-table-column prop="reason" label="请假事由" sortable show-overflow-tooltip width="200" />
+        <el-table-column prop="remark" label="备注" sortable show-overflow-tooltip width="200" />
+        <el-table-column prop="approve_no" label="审批编号" sortable show-overflow-tooltip width="250" />
+        <el-table-column prop="approve_cur_node" label="当前节点" sortable show-overflow-tooltip width="150" />
 
         <!--     ↑↑↑↑   业务字段  ↑↑↑↑   -->
-        <el-table-column prop="status_name" label="请假状态" sortable show-overflow-tooltip />
+        <el-table-column prop="status_name" label="请假状态" sortable show-overflow-tooltip width="150" />
         <TableHeader2 />
       </el-table>
     </div>
@@ -233,20 +233,17 @@ export default {
 
     // 启动审批 -  传递参数，弹出相关的审批页面即可
     const fStartApprove = (row = {}) => {
-      const selectedArray = stateData.tableRef.getSelectionRows()
-      if (Object.keys(row).length >= 1 || commonFunc.Curd.EditCheck(selectedArray.length === 1)) {
-        let tmpRow = selectedArray[0]  // 默认为 勾选传递行(row)数据
+      // const selectedArray = stateData.tableRef.getSelectionRows()
         if (Object.keys(row).length >= 1) {
-          tmpRow = Object.assign({}, row)
-          stateData.curdCreateEdit.curdFormData = Object.assign({}, stateData.curdCreateEdit.curdFormData, tmpRow)
+          // tmpRow = Object.assign({}, row)
+          stateData.curdCreateEdit.curdFormData = Object.assign({}, stateData.curdCreateEdit.curdFormData, row)
           stateData.curdCreateEdit.curdFormData.form_id_uuid = String(stateData.curdCreateEdit.curdFormData.id)
           stateData.curdCreateEdit.curdFormData.form_page_code = 'LeaveRequestForm'
           stateData.curdCreateEdit.curdFormData.wf_commit_user_id = userStore.getUserInfo.id
           stateData.curdCreateEdit.curdFormData.wf_commit_user_info = 'xxxx部门' + '/ ' + userStore.getUserInfo.real_name
           delete stateData.curdCreateEdit.curdFormData['created_at']  // 去除更新无关的字段
           delete stateData.curdCreateEdit.curdFormData['updated_at']
-        }
-      } else {
+        }else {
         return
       }
 
