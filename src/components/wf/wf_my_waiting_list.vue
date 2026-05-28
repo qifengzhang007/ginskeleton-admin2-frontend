@@ -54,7 +54,7 @@ export default {
         const stateData = reactive({
             waitListNNum: 0,
             waitList: [],
-            // 被审批的业务表单数据
+       // 被审批的业务表单数据
             curdCreateEditForBudget: {
                 isShow: false,
                 btnIsHidden: false,  //子表中的 新增、复制一条 按钮是否隐藏，不隐藏就是取反
@@ -99,36 +99,6 @@ export default {
         // 点击流程标题跳转流程详情页
         const fClickTrace = (item) => {
             console.log("行数据：", item)
-            // if (item.page_code === 'budgetCreateEditForm') {
-            //     // 预算填报审批
-            //     getOne({ wf_approve_no: item.wf_approve_no }).then(res => {
-            //         let tmpRow = res.data.data.data
-            //         // console.log("单条数据：", tmpRow)  // 返回的单条数据
-            //         stateData.curdCreateEditForBudget.curdFormData = Object.assign({}, tmpRow)
-            //         stateData.curdCreateEditForBudget.curdFormData.is_budget_out_proj = '0'  // 非预算管理界面新增的项目
-            //         stateData.curdCreateEditForBudget.curdFormData.form_id_uuid = tmpRow.uuid
-            //         stateData.curdCreateEditForBudget.curdFormData.form_page_code = 'budgetCreateEditForm'
-            //         //  业务审批数据时，加载子表界面数据
-            //         childrenDetail(tmpRow.uuid, 0).then(res => {
-            //             if (res.data.data) {
-            //                 stateData.curdCreateEditForBudget.curdFormData.children = res.data.data
-            //             } else {
-            //                 stateData.curdCreateEditForBudget.curdFormData.children = []
-            //             }
-            //         })
-
-            //         stateData.curdCreateEditForBudget.curdFormData.action = "approve"
-            //         stateData.curdCreateEditForBudget.action = "approve"
-            //         stateData.curdCreateEditForBudget.drawerTitle = "业务审批"
-            //         stateData.curdCreateEditForBudget.isShowForWf = true
-            //     }).catch(res => {
-            //         stateData.curdCreateEditForBudget.curdFormData = {}
-            //     })
-
-            // } else if (item.page_code === 'budgetAdjustForm') {
-            //     // 预算调整审批
-
-            // }
         }
         // 查询待办数据
         const fSearch = () => {
