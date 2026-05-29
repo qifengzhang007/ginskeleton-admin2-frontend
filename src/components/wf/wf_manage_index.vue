@@ -94,8 +94,7 @@ import { reactive, toRefs } from 'vue'
 import { show_button, view_button_list } from '@/api/system-setting/auth'
 import Paging from '@/components/common/paging.vue'
 import TableHeader2 from '@/components/common/table_header2.vue'
-import { list } from '@/api/wf/manage'
-// import { getOne, childrenDetail } from '@/api/budget/budget_fill'
+import { list, getOne } from '@/api/wf/manage'
 // 导入工作流组件 - 开
 import WfDriverBusinessMain from '@/components/wf/wf_driver_business_main.vue'
 
@@ -136,47 +135,11 @@ export default {
                     height: commonFunc.TableHeight(),
                 }
             },
-
             // 被审批的业务表单数据
             curdCreateEditForBudget: {
-                isShow: false,
-                btnIsHidden: false,  //子表中的 新增、复制一条 按钮是否隐藏，不隐藏就是取反
-                childrenBtbIsHidden: true,  // 子表的按钮(新增、复制一条)是否隐藏
-                action: '',
                 drawerTitle: '',
-                page: 'budget_fill',
                 isShowForWf: false,  // 表单审批时控制相关的工作流界面是否显示
-                curdFormData: {
-                    // 工作流需要的字段（必须在表单添加）
-                    form_id_uuid: '',  // 业务表单的id（uuid）, 使用文本存， 用于后台统一存储业务表单的唯一id
-                    wf_commit_user_id: 0,  // 流程发起人 - 表单中必须存储(可以是当前登录人或者表单中的创建人字段)
-                    wf_commit_user_info: '', // 流程发起人信息
-                    approve_no: '',  //wf-buttonCreateEdit-000013
-                    form_page_code: 'budgetCreateEditForm', // 需要和工作流载入的组件code保持一致，页面固定值
-                    approve_ideas: '',  //审核意见， 默认值为空字符串即可
-                    mention_user_ids: '',  // 抄送、知会人员，默认值为空字符串即可
-                    addition_user_ids: '',  // 加签(前置)人员，默认值为空字符串即可
-                    // ↓ 业务表单字段  ↓
-                    action: '',
-                    uuid: '',
-                    is_budget_out_proj: '0', // 是否为预算外项目(通过预算管理界面新增：状态默认就是部门审核通过 + 复核通过)
-                    rela_no: '',
-                    title: '',  // 必须该有的字段 —— 业务标题， 流程审批同样需要该字段
-                    fk_dhzq_org_uuid: 0,
-                    fk_dhzq_org_name: '',
-                    fk_user_uuid_fill: '',
-                    fk_user_name_fill: '',
-                    status: '1',
-                    remark: '',
-                    deleted_ids: '',
-                    // 子表数据
-                    children: [],   //  子表数据的集合，不同的子表根据条件筛选指定类型的数据
-                    //复核时追加的参数
-                    filter_dept: 0,
-                    review_dhzq_org_uuid: 0,
-                    review_user_uuid_fill: 0,
-                    // review_ideas: '',
-                }
+                curdFormData: {}
             },
         })
 
@@ -217,38 +180,21 @@ export default {
 
         // 点击流程编号 - 追踪流程详情
         const fClickTrace = (row) => {
-            console.log("行数据：", row)
-            // 根据工作流模板编码 - 找到对应的业务单条数据 - 传递给追踪组件即可
-            // if (row.page_code === 'budgetCreateEditForm') {
-            //     // 预算填报审批
-            //     getOne({ wf_approve_no: row.wf_approve_no }).then(res => {
-            //         let tmpRow = res.data.data.data
-            //         // console.log("单条数据：", tmpRow)  // 返回的单条数据
-            //         stateData.curdCreateEditForBudget.curdFormData = Object.assign({}, tmpRow)
-            //         stateData.curdCreateEditForBudget.curdFormData.is_budget_out_proj = '0'  // 非预算管理界面新增的项目
-            //         stateData.curdCreateEditForBudget.curdFormData.form_id_uuid = tmpRow.uuid
-            //         stateData.curdCreateEditForBudget.curdFormData.form_page_code = 'budgetCreateEditForm'
-            //         //  业务审批数据时，加载子表界面数据
-            //         childrenDetail(tmpRow.uuid, 0).then(res => {
-            //             if (res.data.data) {
-            //                 stateData.curdCreateEditForBudget.curdFormData.children = res.data.data
-            //             } else {
-            //                 stateData.curdCreateEditForBudget.curdFormData.children = []
-            //             }
-            //         })
+            let sendParams = {
+                form_page_code: row.page_code,
+                form_id_uuid: row.form_id_uuid,
+            }
+            getOne(sendParams).then(res => {
+                if (res.data.code === 200) {
+                    stateData.curdCreateEditForBudget.curdFormData = res.data.data.data
+                    stateData.curdCreateEditForBudget.curdFormData.action = 'approve'
+                    stateData.curdCreateEditForBudget.drawerTitle = '业务审批'
+                    stateData.curdCreateEditForBudget.isShowForWf = true
+                }
 
-            //         stateData.curdCreateEditForBudget.curdFormData.action = "approve"
-            //         stateData.curdCreateEditForBudget.action = "approve"
-            //         stateData.curdCreateEditForBudget.drawerTitle = "业务审批"
-            //         stateData.curdCreateEditForBudget.isShowForWf = true
-            //     }).catch(res => {
-            //         stateData.curdCreateEditForBudget.curdFormData = {}
-            //     })
-
-            // } else if (row.page_code === 'budgetAdjustForm') {
-            //     // 预算调整审批
-
-            // }
+            }).catch(errResp => {
+                console.log("查询单条数据接口异常：", errResp)
+            })
         }
         const fCreateEditCallback = () => {
             fSearch()

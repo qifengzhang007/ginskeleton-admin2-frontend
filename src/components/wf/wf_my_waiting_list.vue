@@ -70,12 +70,13 @@ export default {
             getOne(sendParams).then(res => {
                 if (res.data.code === 200) {
                     stateData.curdCreateEditForBudget.curdFormData = res.data.data.data
+                    stateData.curdCreateEditForBudget.curdFormData.action = 'approve'
                     stateData.curdCreateEditForBudget.drawerTitle = '业务审批'
                     stateData.curdCreateEditForBudget.isShowForWf = true
                 }
 
             }).catch(errResp => {
-                console.log(errResp)
+                console.log("查询单条数据接口异常：", errResp)
             })
         }
         // 查询待办数据
