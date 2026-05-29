@@ -34,7 +34,7 @@
           </template>
         </el-table-column>
         <!--    ↓↓↓↓   业务字段  ↓↓↓↓   -->
-        <el-table-column prop="title" label="请假标题" sortable show-overflow-tooltip width="250"/>
+        <el-table-column prop="title" label="请假标题" sortable show-overflow-tooltip width="250" />
         <el-table-column prop="type_name" label="请假类型" sortable show-overflow-tooltip width="150" />
         <el-table-column prop="start_datetime" label="开始时间" sortable show-overflow-tooltip width="150" />
         <el-table-column prop="end_datetime" label="截止时间" sortable show-overflow-tooltip width="150" />
@@ -179,7 +179,9 @@ export default {
     const fCreateEdit = (action) => {
       switch (action) {
         case 'insert':
+          // 关闭页面会导致默认值重置，所以需要默认值的字段手动追加一下
           stateData.curdCreateEdit.curdFormData.type = 1
+          stateData.curdCreateEdit.curdFormData.form_page_code = 'LeaveRequestForm'
           delete stateData.curdCreateEdit.curdFormData['id']
           break;
         case 'update':
@@ -233,17 +235,15 @@ export default {
 
     // 启动审批 -  传递参数，弹出相关的审批页面即可
     const fStartApprove = (row = {}) => {
-      // const selectedArray = stateData.tableRef.getSelectionRows()
-        if (Object.keys(row).length >= 1) {
-          // tmpRow = Object.assign({}, row)
-          stateData.curdCreateEdit.curdFormData = Object.assign({}, stateData.curdCreateEdit.curdFormData, row)
-          stateData.curdCreateEdit.curdFormData.form_id_uuid = String(stateData.curdCreateEdit.curdFormData.id)
-          stateData.curdCreateEdit.curdFormData.form_page_code = 'LeaveRequestForm'
-          stateData.curdCreateEdit.curdFormData.wf_commit_user_id = userStore.getUserInfo.id
-          stateData.curdCreateEdit.curdFormData.wf_commit_user_info = 'xxxx部门' + '/ ' + userStore.getUserInfo.real_name
-          delete stateData.curdCreateEdit.curdFormData['created_at']  // 去除更新无关的字段
-          delete stateData.curdCreateEdit.curdFormData['updated_at']
-        }else {
+      if (Object.keys(row).length >= 1) {
+        stateData.curdCreateEdit.curdFormData = Object.assign({}, stateData.curdCreateEdit.curdFormData, row)
+        stateData.curdCreateEdit.curdFormData.form_id_uuid = String(stateData.curdCreateEdit.curdFormData.id)
+        stateData.curdCreateEdit.curdFormData.form_page_code = 'LeaveRequestForm'
+        stateData.curdCreateEdit.curdFormData.wf_commit_user_id = userStore.getUserInfo.id
+        stateData.curdCreateEdit.curdFormData.wf_commit_user_info = 'xxxx部门' + '/ ' + userStore.getUserInfo.real_name
+        delete stateData.curdCreateEdit.curdFormData['created_at']  // 去除更新无关的字段
+        delete stateData.curdCreateEdit.curdFormData['updated_at']
+      } else {
         return
       }
 

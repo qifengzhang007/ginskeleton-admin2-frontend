@@ -23,7 +23,6 @@
 
             <el-table border :highlight-current-row="true" :style="tableList.style" :height="tableList.style.height"
                 :data="tableList.data" ref="tableRef" @row-click="fTableRowClick">
-                <TableHeader1 />
                 <!--    ↓↓↓↓   业务字段  ↓↓↓↓   -->
                 <el-table-column prop="wf_title" label="业务标题" sortable show-overflow-tooltip width="320" align="center">
                     <template #default="scope">
@@ -94,7 +93,6 @@ import { useRouter } from 'vue-router'
 import { reactive, toRefs } from 'vue'
 import { show_button, view_button_list } from '@/api/system-setting/auth'
 import Paging from '@/components/common/paging.vue'
-import TableHeader1 from '@/components/common/table_header1.vue'
 import TableHeader2 from '@/components/common/table_header2.vue'
 import { list } from '@/api/wf/manage'
 // import { getOne, childrenDetail } from '@/api/budget/budget_fill'
@@ -104,7 +102,6 @@ import WfDriverBusinessMain from '@/components/wf/wf_driver_business_main.vue'
 export default {
     name: "WfManageIndex",
     components: {
-        TableHeader1,
         TableHeader2,
         Paging,
         WfDriverBusinessMain

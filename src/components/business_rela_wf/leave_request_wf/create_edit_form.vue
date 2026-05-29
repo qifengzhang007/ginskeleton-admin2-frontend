@@ -69,8 +69,6 @@
 import { nextTick, reactive, toRefs, watch } from "vue";
 import commonFunc from '@/libs/common_func'
 import { create, edit, one } from '@/api/business_rela_wf/leave_request'
-import { debounce } from 'es-toolkit'; // 对象变化监听防抖
-
 export default {
   name: "LeaveRequestForm",
   components: {
@@ -114,26 +112,6 @@ export default {
         // 支持子表字段的嵌套控制，请查看文档中的定义示例
       }
     })
-
-    //  根据外部组件传递的id查询单条数据
-    // const fGetOne = debounce((id) => {
-    //   one(parseInt(id)).then(res => {
-    //     if (res.data.code === 200) {
-    //       console.log("单条数据：",res.data)
-    //       // propCreateEdit.value.curdFormData = res.data.data
-    //     }
-    //   }).catch(errResp => {
-    //     console.log("查询单条数据接口异常：",errResp)
-    //   })
-    // }, 500)
-
-    // watch(() => propCreateEdit?.value?.curdFormData?.isShowForWf, (newVal) => {
-    //   if (newVal) {
-    //     fGetOne(propCreateEdit?.value?.curdFormData?.id)
-    //   }
-    // })
-
-
 
     const fCalcRequestRange = () => {
       const { start_datetime, end_datetime } = propCreateEdit.value.curdFormData
@@ -233,7 +211,6 @@ export default {
       fChangeStartDatetime,
       fChangeEndDatetime,
       fConfirm,
-      fGetOne
     }
   }
 }
