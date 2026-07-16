@@ -27,6 +27,10 @@ export const show_button = (hasButtonList, curButtonList) => {
 
 
 /*   ↓↓↓↓↓   权限分配、分析界面相关的接口     ↓↓↓↓↓   */
+// 根据org_path_info 查询垂直岗位名称
+export const user_with_vertical_post_name = (params) => {
+    return axios.get('/auth_analysis/user_with_vertical_post_name', params)
+}
 
 // 为组织机构（部门、岗位）分配菜单、按钮权限
 export const assignMenuToOrg = (data) => {

@@ -172,9 +172,9 @@ export default {
         stateData.rightTree.data = res.data.data
         commonFunc.getNeedExpandTreeNodeForAnalysis(res.data.data, stateData.rightTree.needExpandedKeys)
         // 二次更新用户挂接的垂直岗位名称
-        user_with_vertical_post_name({user_uuid: item.id, org_path_info: item.org_path_info}).then(res => {
+        user_with_vertical_post_name({user_id: item.id, org_path_info: item.org_path_info}).then(res => {
           stateData.tableList.data.map((item, index) => {
-            if (item.id === res.data.data.data.user_uuid) {
+            if (item.id === res.data.data.data.user_id) {
               // console.log((res.data.data.data.vertical_post).replace('|',`\n`))
               stateData.tableList.data[index].post_name = (res.data.data.data.vertical_post).replace('|', `<br/>`)
             }
@@ -190,8 +190,8 @@ export default {
     }
 
     // 模拟普通用户
-    const fAdminMocOtherUser = (targetUserUuid) => {
-      mocOtherUser(targetUserUuid).then(res => {
+    const fAdminMocOtherUser = (targetUserId) => {
+      mocOtherUser(targetUserId).then(res => {
         if (res.data.code === 200 && res.data.data !== "") {
           // console.log("模拟开始- admin- token：", getToken())
           userStore.setUserMocStatus(1, getToken())  // 设置用户处于模拟状态
