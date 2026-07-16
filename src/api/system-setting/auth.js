@@ -46,3 +46,7 @@ export const getAllSystemMenuTree = () => {
 export const getAssignedSystemMenuTree = (orgPostId) => {
     return axios.get('/system_menu/assgined_list', {org_post_id: orgPostId})
 }
+// admin 等系统管理员模拟其他普通用户
+export const mocOtherUser = (targetUserUuid) => {
+    return axios.post('/users/moc_other_user', {target_user_uuid: targetUserUuid})
+}

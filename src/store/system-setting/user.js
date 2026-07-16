@@ -28,6 +28,10 @@ export const useUserStore = defineStore(
                         fullAvatarUrl: '',
                         login_times: 0,
                         phone: '',
+                        fk_auth_organization_post_uuid: '',
+                        fk_auth_organization_post_name: '',
+                        is_moc_status: 0,  // 是否处于模拟状态
+                        mocUserResourceToken: '',  // 模拟别的用户时，原始用户的token
                     },
                     token: {
                         isValid: false,
@@ -39,6 +43,18 @@ export const useUserStore = defineStore(
         getters: {
             getUserInfo() {
                 return this.user.info
+            },
+            /*
+            * 获取用户是否处于模拟状态
+            * */
+            getUserMocStatus() {
+                return this.user.info.is_moc_status
+            },
+            /*
+             * 获取用户是否处于模拟状态
+             * */
+            getUserMocUserResourceToken() {
+                return this.user.info.mocUserResourceToken
             },
         },
         actions: {
@@ -75,6 +91,14 @@ export const useUserStore = defineStore(
                 clearLocalStorageAll()
                 commonFunc.objInit(this.user)
                 useTabStore().destroy()
+            },
+            /*
+            * 设置用户的模拟状态-只有模拟用户时需要设置，普通用户不需要设置
+            *
+            * */
+            setUserMocStatus(status, resourceToken) {
+                this.user.info.is_moc_status = status
+                this.user.info.mocUserResourceToken = resourceToken
             }
         }
     }
