@@ -39,13 +39,13 @@ export default {
     },
     // 组件select options 使用
     SelectStatus: [
-        {value: 1, label: '启用'},
-        {value: 0, label: '禁用'}
+        { value: 1, label: '启用' },
+        { value: 0, label: '禁用' }
     ],
     // 组件是否为=需要渲染外部页面
     IsOutPageStatus: [
-        {value: 1, label: '是'},
-        {value: 0, label: '否'}
+        { value: 1, label: '是' },
+        { value: 0, label: '否' }
     ],
     // 组件是否为=需要渲染外部页面
     IsOutPageStatusMap: {
@@ -84,7 +84,7 @@ export default {
                     duration: duration,
                     center: true,
                     customClass: "elMessageStyle",
-                    offset:30
+                    offset: 30
                 })
                 return false
             }
@@ -97,7 +97,7 @@ export default {
         @condition 修改数据时的验证条件，如果不满足条件就提示
         @duration  提示文本持续毫秒
         */
-        EditCheck(condition, duration = 2000,message='请选中一条数据进行修改！') {
+        EditCheck(condition, duration = 2000, message = '请选中一条数据进行修改！') {
             if (!condition) {
                 ElMessage({
                     message: message,
@@ -106,7 +106,7 @@ export default {
                     duration: duration,
                     center: true,
                     customClass: "elMessageStyle",
-                    offset:30
+                    offset: 30
                 })
                 return false
             }
@@ -127,7 +127,7 @@ export default {
                     duration: duration,
                     center: true,
                     customClass: "elMessageStyle",
-                    offset:30
+                    offset: 30
                 })
                 return false
             }
@@ -147,7 +147,7 @@ export default {
                     duration: duration,
                     center: true,
                     customClass: "elMessageStyle",
-                    offset:30
+                    offset: 30
                 })
                 return false
             }
@@ -167,7 +167,7 @@ export default {
                 duration: duration,
                 center: true,
                 customClass: "elMessageStyle",
-                offset:30
+                offset: 30
             })
         },
 
@@ -184,7 +184,7 @@ export default {
                 duration: duration,
                 center: true,
                 customClass: "elMessageStyle",
-                offset:30
+                offset: 30
             })
         },
 
@@ -333,6 +333,15 @@ export default {
 
         // 格式化为yyyy-mm-dd H:i:s格式
         return date.toLocaleString('zh-CN', options).replace(/\//g, '-');
-    }
+    },
+    /*
+    将 组织机构数据中的 is_leaf 转换为  bool 类型，element就可以识别节点是否为叶子节点
+    */
+    OrgListConv(orgList) {
+        for (let i in orgList) {
+            orgList[i].is_leaf = !!orgList[i].is_leaf;
+        }
+        return orgList
+    },
 
 }
