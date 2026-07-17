@@ -52,6 +52,7 @@ export default {
         0: '否',
         1: '是'
     },
+    YesOrNoList: [{ value: 1, label: '是' }, { value: 0, label: '否' }],
     // table数据中 status 为 0、1 映射为中文
     StatusMap: {
         0: '禁用',

@@ -37,6 +37,13 @@
                 </el-select>
               </el-form-item>
             </el-col>
+            <el-col :span="11">
+              <el-form-item label="设置系统管理员">
+                <el-select v-model="propCreateEdit.curdFormData.is_system_manage" :fit-input-width="true">
+                  <el-option v-for="item in YesOrNoList" :key="item.value" :label="item.label" :value="item.value" />
+                </el-select>
+              </el-form-item>
+            </el-col>
           </el-row>
 
           <el-row justify="space-between">
@@ -47,7 +54,10 @@
               </el-form-item>
             </el-col>
           </el-row>
-
+          <span style="color: red">岗位/角色 扩展数据管理权限,这里配置当前[岗位名称]管理的其他节点，程序代码(sql)中可自行根据配置关系进行数据权限管理.</span>
+          <br />
+          <span style="color: red">注意：相同岗位只需要配置一次，其他岗位的成员自动拥有相同的管理节点,删除也是同理。</span>
+          <ChildrenTable :propChildrenTable="childrenTable" />
         </el-form>
       </template>
 
@@ -67,19 +77,22 @@
 </template>
 
 <script>
-import { reactive, toRefs } from "vue";
+import { reactive, toRefs, watch } from "vue";
 import commonFunc from '@/libs/common_func'
 import SeekbarForDrawer from '@/components/common/seekbar_for_drawer.vue'
 import { create, edit } from '@/api/system-setting/org_post_members'
 import SelectUser from '@/components/common/select_user.vue'
 import SelectOrgPost from '@/components/common/select_org_post.vue'
+import ChildrenTable from '@/components/common/children_table.vue'
+import { debounce } from 'lodash-es'// 导入防抖函数
 
 export default {
   name: "CreateEdit",
   components: {
     SeekbarForDrawer,
     SelectUser,
-    SelectOrgPost
+    SelectOrgPost,
+    ChildrenTable
   },
   props: {
     propCreateEdit: Object,
@@ -105,15 +118,86 @@ export default {
       propSelectOrgPost: {
         isShow: false,
         title: "选择 部门 -> 岗位",
-        mode: 'one'  // 对于树形列表次参数无效
+        mode: 'one'  // 对于树形列表此参数无效
       },
-
+      YesOrNoList: commonFunc.YesOrNoList,
+      // 子表相关的配置
+      childrenTable: {
+        action: propCreateEdit.value.curdFormData.action,
+        allRows: [], // 结果存储数组
+        deleted_ids: '', // 子表 被删除的id存储数组,返回文本格式：1,2,3
+        //定义一行(条)记录所需要的字段
+        rowField: {
+          id: 0,
+          fk_auth_organization_post_id: 0,
+          fk_auth_organization_post_name: '',
+          has_auth_organization_post_id: 0,
+          has_auth_organization_post_name: '',
+          status: 1,
+          remark: ''
+        },
+        // 定义表的一行需要展示的全部字段格式
+        rowFieldFormat: [
+          {
+            name: '数据节点',//表单名称
+            type: "dialog",//类型{弹出框}
+            field: 'has_auth_organization_post_name',//字段名
+            componentPath: './select_org_post.vue',  // 只能使用相对路径，基准路径就是 ChildrenTable 子表的目录
+            width: 6,//宽度,参考 elementPlus 的row、col布局，一个  row 由24个column构成
+            //字段与弹出框组件字段的映射
+            map: {
+              has_auth_organization_post_id: 'id',
+              has_auth_organization_post_name: 'title'
+            },
+            isShow: true,
+            readonly: false
+          },
+          {
+            name: '状态',
+            type: "selectOption",
+            field: 'status',
+            width: 3,
+            options: [
+              {
+                label: "启用",
+                value: 1,
+              },
+              {
+                label: "禁用",
+                value: 0,
+              },
+            ],
+            isShow: true,
+            readonly: false
+          },
+          {
+            name: '备注',
+            type: "string",
+            field: 'remark',
+            width: 14,
+            isShow: true,
+            readonly: false
+          },
+          {
+            name: '删除',
+            type: "action",
+            field: 'action',
+            width: 2,
+          },
+        ],
+        // 新增界面可以设置默认填充的值
+        defaultListForCreate: []
+      }
     })
 
     // 抽屉界面相关的操作
     const fClose = (done) => {
       // 关闭按钮销毁变量
       commonFunc.objInit(propCreateEdit.value.curdFormData)
+      stateData.childrenTable.deleted_ids = ''
+      stateData.childrenTable.allRows = []
+      propCreateEdit.value.curdFormData.del_extra_org_ids = ''
+      propCreateEdit.value.curdFormData.children = []
       done()
     }
 
@@ -122,6 +206,14 @@ export default {
       // 表单参数校验完成后提交
       stateData.formRef.validate((valid, fields) => {
         if (valid) {
+          propCreateEdit.value.curdFormData.children = stateData.childrenTable.allRows
+          propCreateEdit.value.curdFormData.del_extra_org_ids = stateData.childrenTable.deleted_ids
+
+          for (let index in propCreateEdit.value.curdFormData.children) {
+            propCreateEdit.value.curdFormData.children[index].fk_auth_organization_post_id = parseInt(propCreateEdit.value.curdFormData.org_post_id)
+            propCreateEdit.value.curdFormData.children[index].fk_auth_organization_post_name = propCreateEdit.value.curdFormData.org_post_name
+          }
+
           switch (propCreateEdit.value.curdFormData.action) {
             case 'insert':
               create(propCreateEdit.value.curdFormData).then(res => {
@@ -178,6 +270,19 @@ export default {
         propCreateEdit.value.curdFormData.post_name = row.title
       }
     }
+    const fDebounce = debounce((newCurdFormData) => {
+      if (newCurdFormData && newCurdFormData.action === 'update' && newCurdFormData.children) {
+        // console.log("newCurdFormData:", newCurdFormData.children)
+        if (newCurdFormData.children) {
+          stateData.childrenTable.allRows = newCurdFormData.children
+        }
+
+      }
+    }, 300)
+    // 监听表单属性变量变化，修改界面如果子表有数据，需要填充子表
+    watch(() => propCreateEdit.value.curdFormData, (newCurdFormData, oldCurdFormData) => {
+      fDebounce(newCurdFormData)
+    }, { deep: true, immediate: true })
 
     return {
       ...toRefs(stateData),
