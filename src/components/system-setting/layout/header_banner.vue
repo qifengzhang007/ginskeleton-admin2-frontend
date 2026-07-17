@@ -17,7 +17,7 @@
       <img :src="getFullScreenRelaIconPath()" alt="" @click="browserScreenFullEvent()">&nbsp;&nbsp;&nbsp;&nbsp;
 
       <template v-if="userIsMocStatus">
-        <img src="@/assets/images/moc_user.png" width="40px" height="40px" alt="模拟用户头像" />
+        <img src="@/assets/images/moc_user.png" width="30px" height="30px" alt="模拟用户头像" />
       </template>
       <template v-else>
         <el-avatar shape="square" fit="fill" style="background-color: white" :size="40"
