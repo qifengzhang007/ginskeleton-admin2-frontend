@@ -1,7 +1,7 @@
-import {defineStore} from 'pinia'
+import { defineStore } from 'pinia'
 import commonFunc from '@/libs/common_func'
-import {clearCookie, clearLocalStorageAll} from '@/libs/util'
-import {useTabStore} from '@/store/system-setting/tabs'
+import { clearCookie, clearLocalStorageAll } from '@/libs/util'
+import { useTabStore } from '@/store/system-setting/tabs'
 import config from '@/config/index'
 
 export const useUserStore = defineStore(
@@ -93,8 +93,8 @@ export const useUserStore = defineStore(
                 useTabStore().destroy()
             },
             /*
-            * 设置用户的模拟状态-只有模拟用户时需要设置，普通用户不需要设置
-            *
+            * 设置主动模拟者的状态：模拟中，记录原始用户的token
+            * 只有模拟用户时需要设置，普通用户不需要设置 
             * */
             setUserMocStatus(status, resourceToken) {
                 this.user.info.is_moc_status = status

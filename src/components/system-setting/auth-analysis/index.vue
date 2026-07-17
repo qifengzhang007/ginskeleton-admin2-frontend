@@ -1,18 +1,18 @@
 <template>
   <Split :splitRatio="26">
     <template v-slot:left>
-      <div :style="{height:bodyHeight}">
+      <div :style="{ height: bodyHeight }">
         <div class="tableList-area">
           <div class="toolBanner">
             用户姓名:
-            <el-input clearable v-model="tableList.searchKeyWords.name" placeholder="关键词" class="keyWordsInput"/>
+            <el-input clearable v-model="tableList.searchKeyWords.name" placeholder="关键词" class="keyWordsInput" />
             <el-button-group v-if="tableList.buttonGroupIsShow">
               <el-button type="primary" @click="fSearch" icon="Search" v-if="tableList.buttonList.select">查询</el-button>
             </el-button-group>
           </div>
 
-          <el-table :highlight-current-row="true" :style="tableList.style" :height="tableList.style.height" :data="tableList.data" ref="tableRef"
-                    @row-click="fTableRowClick">
+          <el-table :highlight-current-row="true" :style="tableList.style" :height="tableList.style.height"
+            :data="tableList.data" ref="tableRef" @row-click="fTableRowClick">
             <!--            <el-table-column prop="id" label="id" width="160" sortable fixed/>-->
             <!--    ↓↓↓↓   业务字段  ↓↓↓↓   -->
 
@@ -20,8 +20,9 @@
               <template #default="scope">
 
                 <span style="display:block;">{{ scope.row.real_name }}
-                <el-badge value="模拟该用户" :offset="[40, 0]" @click.stop="fAdminMocOtherUser(scope.row.id)" class="moc_user_style">
-                </el-badge>
+                  <el-badge value="模拟该用户" :offset="[40, 0]" @click.stop="fAdminMocOtherUser(scope.row.id)"
+                    class="moc_user_style">
+                  </el-badge>
                 </span>
                 <span class="sub-title" v-html="scope.row.post_name"></span>
               </template>
@@ -30,7 +31,7 @@
           </el-table>
         </div>
         <div class="paging-area">
-          <Paging :propPage="tableList" @fPageCallback="fPageCallback"/>
+          <Paging :propPage="tableList" @fPageCallback="fPageCallback" />
         </div>
 
       </div>
@@ -39,21 +40,22 @@
     <template v-slot:right>
       <el-scrollbar :style="leftTreeContainerFixHeight" :height="leftTreeContainerFixHeight.height">
         <div class="auth-list-title">已分配权限列表</div>
-        <el-tree :expand-on-click-node="false" :highlight-current="true" node-key="id" :current-node-key="1" empty-text="暂无数据"
-                 :props="rightTree.props" :data="rightTree.data" :default-expanded-keys="rightTree.needExpandedKeys">
+        <el-tree :expand-on-click-node="false" :highlight-current="true" node-key="id" :current-node-key="1"
+          empty-text="暂无数据" :props="rightTree.props" :data="rightTree.data"
+          :default-expanded-keys="rightTree.needExpandedKeys">
           <template #default="{ node, data }">
-          <span class="tree-node">
-            <template v-if="data.node_type==='dept'">
-                 <OfficeBuilding style="width: 15px; height: 15px; color: #1178e2"/>
-            </template>
-             <template v-else-if="data.node_type==='menu'">
-                 <Menu style="width: 15px; height: 15px; color: #54a1f6"/>
-            </template>
-              <template v-else-if="data.node_type==='button'">
-                 <SetUp style="width: 15px; height: 15px; color:#045bb4"/>
-            </template>
-          <span class="tree-node-title">  {{ node.label }}</span>
-          </span>
+            <span class="tree-node">
+              <template v-if="data.node_type === 'dept'">
+                <OfficeBuilding style="width: 15px; height: 15px; color: #1178e2" />
+              </template>
+              <template v-else-if="data.node_type === 'menu'">
+                <Menu style="width: 15px; height: 15px; color: #54a1f6" />
+              </template>
+              <template v-else-if="data.node_type === 'button'">
+                <SetUp style="width: 15px; height: 15px; color:#045bb4" />
+              </template>
+              <span class="tree-node-title"> {{ node.label }}</span>
+            </span>
           </template>
         </el-tree>
       </el-scrollbar>
@@ -66,13 +68,13 @@
 <script>
 import Split from '@/components/common/split.vue'
 import commonFunc from '@/libs/common_func'
-import {reactive, toRefs, onMounted} from "vue";
-import {has_auth_list, user_with_vertical_post_name, show_button, user_list_with_post, view_button_list, mocOtherUser} from '@/api/system-setting/auth'
+import { reactive, toRefs, onMounted } from "vue";
+import { has_auth_list, user_with_vertical_post_name, show_button, user_list_with_post, view_button_list, moc_other_user } from '@/api/system-setting/auth'
 import Paging from '@/components/common/paging.vue'
-import {useRouter} from "vue-router";
-import {getToken, setToken} from '@/libs/util'
+import { useRouter } from "vue-router";
+import { getToken, setToken } from '@/libs/util'
 import config from '@/config/index'
-import {useUserStore} from "@/store/system-setting/user";
+import { useUserStore } from "@/store/system-setting/user";
 
 export default {
   name: "AuthAnalysisIndex",
@@ -172,7 +174,7 @@ export default {
         stateData.rightTree.data = res.data.data
         commonFunc.getNeedExpandTreeNodeForAnalysis(res.data.data, stateData.rightTree.needExpandedKeys)
         // 二次更新用户挂接的垂直岗位名称
-        user_with_vertical_post_name({user_id: item.id, org_path_info: item.org_path_info}).then(res => {
+        user_with_vertical_post_name({ user_id: item.id, org_path_info: item.org_path_info }).then(res => {
           stateData.tableList.data.map((item, index) => {
             if (item.id === res.data.data.data.user_id) {
               // console.log((res.data.data.data.vertical_post).replace('|',`\n`))
@@ -191,16 +193,16 @@ export default {
 
     // 模拟普通用户
     const fAdminMocOtherUser = (targetUserId) => {
-      mocOtherUser(targetUserId).then(res => {
-        if (res.data.code === 200 && res.data.data !== "") {
-          // console.log("模拟开始- admin- token：", getToken())
-          userStore.setUserMocStatus(1, getToken())  // 设置用户处于模拟状态
-          setToken(res.data.data)
+      moc_other_user(targetUserId).then(res => {
+        if (res.data.code === 200 && res.data.data) {
+          // 设置用户处于模拟状态
+          userStore.setUserMocStatus(1, getToken())
+          setToken(res.data.data.token)
           window.location.href = config.defaultRoute.loginDefaultRouterName
         }
 
       }).catch(errResp => {
-
+        console.log("模拟普通用户失败：", errResp)
       })
     }
 
@@ -223,7 +225,6 @@ export default {
 </script>
 
 <style scoped>
-
 .tableList-area {
   padding-left: 4px;
 }
@@ -254,6 +255,4 @@ export default {
 .moc_user_style {
   cursor: pointer;
 }
-
-
 </style>
