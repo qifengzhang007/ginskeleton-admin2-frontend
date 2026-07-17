@@ -1,4 +1,4 @@
-import {defineStore} from 'pinia'
+import { defineStore } from 'pinia'
 
 
 export const useMenuStore = defineStore({
@@ -114,6 +114,15 @@ export const useMenuStore = defineStore({
             this.setMenuNavPathList(menuId)
             return this.menu.menuNavPathList.get(menuId)
         },
-
+        /*
+        销毁所有变量，退出系统时使用
+        */
+        destroyMenuInfo() {
+            this.menu.defaultActive = '/';
+            this.menu.currentMenu.id = '';
+            this.menu.tmpPath = '';
+            this.menu.menuNavPathList = new Map();
+            this.menu.menuNavPathListArray = [];
+        }
     }
 })
