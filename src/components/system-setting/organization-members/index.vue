@@ -36,7 +36,7 @@
             <el-table-column prop="user_name" label="用户名" sortable show-overflow-tooltip />
             <el-table-column prop="real_name" label="姓名" sortable show-overflow-tooltip />
             <el-table-column prop="post_name" label="岗位名称" sortable show-overflow-tooltip />
-            <el-table-column prop="is_system_manage" label="是否为预算系统管理员" sortable show-overflow-tooltip width="220"
+            <el-table-column prop="is_system_manage" label="是否为系统管理员" sortable show-overflow-tooltip width="220"
               align="center">
               <template #default="scope">
                 <template v-if="scope.row.is_system_manage === 1">
