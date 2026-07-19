@@ -35,6 +35,16 @@
 
           <el-row justify="space-between">
             <el-col :span="11">
+              <el-form-item label="隶属部门" >
+                <el-input clearable v-model="propCreateEdit.curdFormData.organization_post_name" readonly>
+                  <template #append>
+                    <el-button icon="Search" @click="fSelectOrgPost" />
+                  </template>
+                </el-input>
+              </el-form-item>
+            </el-col>
+
+            <el-col :span="11">
               <el-form-item label="状态">
                 <el-select v-model="propCreateEdit.curdFormData.status" :fit-input-width="true">
                   <el-option v-for="item in selectStatus" :key="item.value" :label="item.label" :value="item.value" />
@@ -73,8 +83,9 @@
           <el-button type="primary" @click="fConfirm">{{ propCreateEdit.drawerTitle }}</el-button>
         </div>
       </template>
-
     </el-drawer>
+        <!--   引入组织机构公共组件  -->
+    <SelectOrgPost :propSelect="propSelectOrgPost" @fSelectedCallback="fSelectedOrgPostCallback" />
   </div>
 </template>
 
@@ -85,7 +96,7 @@ import SeekbarForDrawer from '@/components/common/seekbar_for_drawer.vue'
 import { create, edit } from '@/api/system-setting/user'
 import UploadFile from '@/components/common/upload_file.vue'
 import Image from '@/components/common/image.vue'
-
+import SelectOrgPost from '@/components/common/select_org_post.vue'
 
 export default {
   name: "CreateEdit",
@@ -93,7 +104,7 @@ export default {
     SeekbarForDrawer,
     UploadFile,
     Image,
-
+SelectOrgPost
   },
   props: {
     propCreateEdit: Object,
@@ -119,7 +130,12 @@ export default {
         real_name: { label: '真是姓名', isShow: true, readonly: false },
         status: { label: '状态', isShow: true, readonly: false },
         remark: { label: '备注', isShow: true, readonly: false }
-      }
+      },
+      propSelectOrgPost: {
+        isShow: false,
+        title: "选择 部门",
+        mode: 'one'  // 对于树形列表此参数无效
+      },
     })
 
     // 文件上传组件相关的属性传递
@@ -169,13 +185,27 @@ export default {
         }
       })
     }
+        // 2..选择部门
+    const fSelectOrgPost = () => {
+      stateData.propSelectOrgPost.isShow = true
+    }
+    // 部门岗位公共对象选择结果回调
+    // 树形表格：返回结果是一个对象
+    const fSelectedOrgPostCallback = (row) => {
+      if (row) {
+        propCreateEdit.value.curdFormData.fr_auth_organization_post_id = row.id
+        propCreateEdit.value.curdFormData.organization_post_name = row.title
+      }
+    }
 
     return {
       ...toRefs(stateData),
       propCreateEdit,
       fUploadCallback,
       fClose,
-      fConfirm
+      fConfirm,
+      fSelectOrgPost,
+      fSelectedOrgPostCallback
     }
   }
 }

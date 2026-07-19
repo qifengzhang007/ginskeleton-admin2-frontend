@@ -5,6 +5,8 @@
       <div class="toolBanner">
         用户名:
         <el-input clearable v-model="tableList.searchKeyWords.user_name" placeholder="关键词" class="keyWordsInput"/>
+        隶属部门:
+        <el-input clearable v-model="tableList.searchKeyWords.org_name" placeholder="关键词" class="keyWordsInput"/>
         <el-button-group v-if="tableList.buttonGroupIsShow">
           <el-button type="primary" @click="fSearch" icon="Search" v-if="tableList.buttonList.select">查询</el-button>
           <el-button type="success" @click="fCreateEdit('insert')" icon="Plus" v-if="tableList.buttonList.insert">新增</el-button>
@@ -30,6 +32,7 @@
 
         <!--     ↑↑↑↑   业务字段  ↑↑↑↑   -->
         <el-table-column prop="status" label="状态" sortable show-overflow-tooltip :formatter="fFormatter"/>
+        <el-table-column prop="organization_post_name" label="隶属部门" sortable show-overflow-tooltip/>
         <TableHeader2/>
       </el-table>
     </div>
@@ -77,6 +80,7 @@ export default {
         // 查询相关的关键词
         searchKeyWords: {
           user_name: '',
+          org_name: '',
           page: 1,
           limit: 20
         },
@@ -108,6 +112,8 @@ export default {
           phone: '',
           avatar: '',
           status: 1,
+          fr_auth_organization_post_id: 0,
+          organization_post_name: '',
           remark: '',
         }
       },
