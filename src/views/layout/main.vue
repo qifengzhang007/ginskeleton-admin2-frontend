@@ -211,6 +211,6 @@ export default {
   display: block;
   padding: 4px;
   overflow: hidden;
-  height: calc(100vh - 108px);
+  height: calc(99vh - 108px);
 }
 </style>
