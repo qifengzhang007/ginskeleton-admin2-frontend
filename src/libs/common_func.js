@@ -31,11 +31,11 @@ export default {
     },
     // 获取菜单点击后渲染的内容区域高度
     BodyHeight() {
-        return (document.body.clientHeight - 110) + 'px'
+        return (document.body.clientHeight - 190) + 'px'
     },
     // 获取菜单点击后渲染的内容区域中 table 表格容器的高度
     TableHeight() {
-        return (document.body.clientHeight - 185) + 'px'
+        return (document.body.clientHeight - 190) + 'px'
     },
     // 组件select options 使用
     SelectStatus: [
