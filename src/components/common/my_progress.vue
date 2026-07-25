@@ -24,10 +24,10 @@ export default {
         propNodeList: {
             type: Array,
             default: () => [
-                { code: 'start', name: '起草' },
-                { code: 'fuhe', name: '复核' },
-                { code: 'hedui', name: '核对' },
-                { code: 'finish', name: '完成' }
+                { code: 'start', name: '开始' },
+                { code: 'handing', name: '处理中' },
+                { code: 'end', name: '结束' },
+                { code: 'abort', name: '已终止' }
             ]
         },
         // 当前节点：{ code, name }
@@ -46,27 +46,32 @@ export default {
     },
     setup(props) {
         // 状态 → 图标
+        // 0: 未处理,未经过(unreached)
+        // 1: 完成/已经过(finish)
+        // 2: 进行中(handing)
+        // -1: 已终止(abort)
         const getIcon = (status) => {
             const iconMap = {
                 1: '√',
-                0: '✏',
-                '-1': '×',
                 2: '-',
-                3: '-'
+                '-1': '×',
             }
-            return iconMap[status] ?? '-'
+            return iconMap[status] ?? ''
         }
 
         // 状态 → 类型 class 名
+        // 0: 未处理,未经过(unreached)
+        // 1: 完成/已经过(finish)
+        // 2: 进行中(handing)
+        // -1: 已终止(abort)
         const getStatusKey = (status) => {
             const keyMap = {
                 1: 'finish',
-                0: 'pending',
-                '-1': 'abort',
+                0: 'unreached',
                 2: 'handing',
-                3: 'unreached'
+                '-1': 'abort'
             }
-            return keyMap[status] ?? 'handing'
+            return keyMap[status] ?? 'unreached'
         }
 
         // 拼出最终展示用的节点数组：补全 status
@@ -93,14 +98,14 @@ export default {
                 if (curIndex >= 0 && idx < curIndex) {
                     return { ...node, status: 1 }
                 }
-                // 当前节点之后 → 未到达(灰色)
+                // 当前节点之后 → 未经过(灰色)
                 if (curIndex >= 0 && idx > curIndex) {
-                    return { ...node, status: 3 }
+                    return { ...node, status: 0 }
                 }
                 // 未找到当前节点
                 return {
                     ...node,
-                    status: props.allPending ? 2 : 3
+                    status: props.allPending ? 2 : 0
                 }
             })
         })
@@ -150,7 +155,6 @@ export default {
     align-items: center;
     justify-content: center;
     font-size: 5.5px;
-    font-weight: bold;
     color: #fff;
     background-color: #c0c4cc;
     border: 0.5px solid #fff;
@@ -196,16 +200,6 @@ export default {
 
 .is-finish .step-name {
     color: #3b96f7;
-    font-weight: 600;
-}
-
-.is-pending .step-circle {
-    background-color: #e6a23c;
-    box-shadow: 0 0 0 1px #e6a23c;
-}
-
-.is-pending .step-name {
-    color: #e6a23c;
 }
 
 .is-abort .step-circle {
