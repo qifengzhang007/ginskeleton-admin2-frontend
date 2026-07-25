@@ -17,7 +17,7 @@
 import { computed } from 'vue'
 
 export default {
-    name: 'MyProgress2',
+    name: 'MyProgress',
     props: {
         // 模板数组：节点全集，每项 { code, name }
         // 不传时使用组件内置默认模板
@@ -51,7 +51,8 @@ export default {
                 1: '√',
                 0: '✏',
                 '-1': '×',
-                2: '-'
+                2: '-',
+                3: '-'
             }
             return iconMap[status] ?? '-'
         }
@@ -62,7 +63,8 @@ export default {
                 1: 'finish',
                 0: 'pending',
                 '-1': 'abort',
-                2: 'handing'
+                2: 'handing',
+                3: 'unreached'
             }
             return keyMap[status] ?? 'handing'
         }
@@ -81,25 +83,24 @@ export default {
             }
 
             return list.map((node, idx) => {
-                // 当前节点：使用外部传入的 status，不传则默认 handing(2)
+                // 当前节点：使用外部传入的 name 和 status 覆盖初始值
                 if (idx === curIndex) {
-                    const status = (props.propCurNode && props.propCurNode.status !== undefined)
-                        ? props.propCurNode.status
-                        : 2
-                    return { ...node, status }
+                    const cur = props.propCurNode || {}
+                    const status = cur.status !== undefined ? cur.status : 2
+                    return { ...node, name: cur.name !== undefined ? cur.name : node.name, status }
                 }
                 // 当前节点之前 → 完成
                 if (curIndex >= 0 && idx < curIndex) {
                     return { ...node, status: 1 }
                 }
-                // 当前节点之后 → 未完成
+                // 当前节点之后 → 未到达(灰色)
                 if (curIndex >= 0 && idx > curIndex) {
-                    return { ...node, status: 0 }
+                    return { ...node, status: 3 }
                 }
                 // 未找到当前节点
                 return {
                     ...node,
-                    status: props.allPending ? 2 : 0
+                    status: props.allPending ? 2 : 3
                 }
             })
         })
@@ -129,7 +130,7 @@ export default {
     display: flex;
     align-items: flex-start;
     width: 100%;
-    padding: 2px 0;
+    padding: 1px 0;
     overflow: hidden;
 }
 
@@ -138,38 +139,37 @@ export default {
     flex-direction: column;
     align-items: center;
     flex-shrink: 0;
-    min-width: 48px;
+    min-width: 24px;
 }
 
 .step-circle {
-    width: 20px;
-    height: 20px;
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 11px;
+    font-size: 5.5px;
     font-weight: bold;
     color: #fff;
     background-color: #c0c4cc;
-    border: 1px solid #fff;
-    box-shadow: 0 0 0 1px #c0c4cc;
+    border: 0.5px solid #fff;
+    box-shadow: 0 0 0 0.5px #c0c4cc;
     transition: all 0.2s ease;
     flex-shrink: 0;
 }
 
 .step-icon {
     line-height: 1;
-    transform: translateY(-0.5px);
+    transform: translateY(-0.25px);
 }
 
 .step-name {
-    margin-top: 4px;
-    font-size: 11px;
+    margin-top: 2px;
+    font-size: 10px;
     color: #909399;
     line-height: 1.2;
     text-align: center;
-    max-width: 72px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -177,25 +177,25 @@ export default {
 
 .step-line {
     flex: 1;
-    height: 2px;
-    min-width: 12px;
+    height: 1px;
+    min-width: 6px;
     background-color: #dcdfe6;
-    margin-top: 9px;
+    margin-top: 4.5px;
     transition: background-color 0.2s ease;
 }
 
 .step-line.line-active {
-    background-color: #67a8ec;
+    background-color: #3b96f7;
 }
 
 /* ===== 状态配色 ===== */
 .is-finish .step-circle {
-    background-color: #67a8ec;
-    box-shadow: 0 0 0 1px #67a8ec;
+    background-color: #3b96f7;
+    box-shadow: 0 0 0 1px #3b96f7;
 }
 
 .is-finish .step-name {
-    color: #67a8ec;
+    color: #3b96f7;
     font-weight: 600;
 }
 
@@ -217,6 +217,15 @@ export default {
     color: #f56c6c;
 }
 
+.is-unreached .step-circle {
+    background-color: #c0c4cc;
+    box-shadow: 0 0 0 1px #c0c4cc;
+}
+
+.is-unreached .step-name {
+    color: #909399;
+}
+
 .is-handing .step-circle {
     background-color: #fff;
     color: #409eff;
@@ -229,8 +238,8 @@ export default {
 
 .is-handing .step-circle::after {
     content: '';
-    width: 6px;
-    height: 6px;
+    width: 3px;
+    height: 3px;
     border-radius: 50%;
     background-color: #409eff;
 }

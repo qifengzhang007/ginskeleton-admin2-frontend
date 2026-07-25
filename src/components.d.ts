@@ -21,6 +21,7 @@ declare module 'vue' {
     CommonGroup_panel: typeof import('./components/common/group_panel.vue')['default']
     CommonIframe: typeof import('./components/common/iframe.vue')['default']
     CommonImage: typeof import('./components/common/image.vue')['default']
+    CommonMy_progress: typeof import('./components/common/my_progress.vue')['default']
     CommonPaging: typeof import('./components/common/paging.vue')['default']
     CommonSeekbar_for_drawer: typeof import('./components/common/seekbar_for_drawer.vue')['default']
     CommonSelect_button: typeof import('./components/common/select_button.vue')['default']
