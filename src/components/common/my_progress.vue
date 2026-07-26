@@ -1,5 +1,5 @@
 <template>
-    <div class="my-progress2">
+    <div class="my-progress2" :class="{ 'is-single': displayList.length === 1 }">
         <template v-for="(item, index) in displayList" :key="item.code || index">
             <div class="progress-step" :class="'is-' + getStatusKey(item.status)">
                 <div class="step-circle">
@@ -82,9 +82,11 @@ export default {
             }))
 
             // 优先用 propCurNode.code 定位当前节点
+            // 注意：上游传入的 code 可能是字符串也可能是数字，统一转字符串比较，避免类型不匹配导致定位失败
             let curIndex = -1
-            if (props.propCurNode && props.propCurNode.code) {
-                curIndex = list.findIndex(n => n.code === props.propCurNode.code)
+            if (props.propCurNode && props.propCurNode.code !== undefined && props.propCurNode.code !== null) {
+                const curCode = String(props.propCurNode.code)
+                curIndex = list.findIndex(n => String(n.code) === curCode)
             }
 
             return list.map((node, idx) => {
@@ -112,7 +114,8 @@ export default {
 
         // 连接线高亮：当前节点已完成 / 已过去的节点都已完成
         const isLineActive = (index) => {
-            const curIdx = displayList.value.findIndex(n => n.code === props.propCurNode?.code)
+            const curCode = props.propCurNode && props.propCurNode.code !== undefined ? String(props.propCurNode.code) : ''
+            const curIdx = displayList.value.findIndex(n => String(n.code) === curCode)
             // 当前节点之前的所有连接线视为激活
             if (curIdx >= 0 && index < curIdx) return true
             // 当前节点本身若已完成，则它前面那段线也激活
@@ -135,8 +138,13 @@ export default {
     display: flex;
     align-items: flex-start;
     width: 100%;
-    padding: 1px 0;
     overflow: hidden;
+}
+
+/* 只有一个节点时，整体居中显示 */
+.my-progress2.is-single {
+    justify-content: center;
+    margin: 6px 0 0 0;
 }
 
 .progress-step {
