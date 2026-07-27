@@ -1,5 +1,5 @@
 <template>
-  <div :style="{width:browseWidth}">
+  <div class="login-container">
     <Title></Title>
     <Form></Form>
     <Carouse></Carouse>
@@ -12,13 +12,13 @@ import Title from '_c/system-setting/login-form/title.vue'
 import Carouse from '_c/system-setting/login-form/carouse.vue'
 import Form from '_c/system-setting/login-form/form.vue'
 import CopyRight from '_c/system-setting/login-form/copy_right.vue'
-import commonFunc from '@/libs/common_func'
-import {ref} from "vue"
-
-const browseWidth = ref(commonFunc.GetBrowserWidth() + 'px')
 </script>
 
 <style scoped>
+.login-container {
+  position: relative;
+  width: 100%;
+}
 
 .system_title {
   margin-top: 150px;
@@ -31,9 +31,8 @@ const browseWidth = ref(commonFunc.GetBrowserWidth() + 'px')
 /*表单登陆对话框*/
 #login-form {
   position: absolute;
-  margin-left: calc(100% * 0.7);
+  right: 8%;
   margin-top: 110px;
   z-index: 5;
 }
-
 </style>
