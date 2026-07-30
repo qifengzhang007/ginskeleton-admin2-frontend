@@ -5,6 +5,7 @@ export default {
      */
     loginTitle: '企业项目开发骨架',  // 登陆背景显示的标题
     cmsTitle: '后台管理系统', // 登录后显示的标题
+    release: '版本及发布日期: v2.0.0 2026-07-30', // 版本与发布日期
     copyRight: 'Copyright © 2022 www.ginskeleton.com, All rights reserved.',
     loginParams: {
         userName: 'admin',
@@ -15,19 +16,19 @@ export default {
     *  npm run dev ;
     * npm  run  build:dev   开发调试、以及打包开发环境时有效
     */
-    dev:{
+    dev: {
         serverIp: 'http://127.0.0.1:22001',   // 服务器ip
         apiPre: 'http://127.0.0.1:22001/admin',   // 接口前缀
-        reportServerIp:'http://111.229.104.115:22005',  //报表系统的ip地址
+        reportServerIp: 'http://111.229.104.115:22005',  //报表系统的ip地址
     },
 
     /*
     *  npm run build  生产环境有效
     */
-    pro:{
+    pro: {
         serverIp: 'http://111.229.104.115:22001',
         apiPre: 'http://111.229.104.115:22001/admin',
-        reportServerIp:'http://111.229.104.115:22005',  //报表系统的ip地址
+        reportServerIp: 'http://111.229.104.115:22005',  //报表系统的ip地址
     },
     //  ==============↓↓↓   后面的设置基本上无需改动   ↓↓↓======
 
