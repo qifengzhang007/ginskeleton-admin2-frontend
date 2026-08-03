@@ -246,8 +246,16 @@ div.el-drawer div.el-drawer__body {
     overflow-x: hidden;
 }
 
+div.el-input__wrapper {
+    width: 99% !important;
+}
+
 .el-input-number {
-    width: 98% !important;
+    width: 99% !important;
+}
+
+div.el-input-number {
+    width: 99% !important;
 }
 
 input.el-input__inner {
