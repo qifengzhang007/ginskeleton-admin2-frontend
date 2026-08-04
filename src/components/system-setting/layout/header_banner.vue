@@ -1,57 +1,59 @@
 <template>
-  <div class="header-banner">
-    <div class="header-banner-left">
-      <span class="collapse">
-        <el-icon>
-          <component @click="layoutStore.collapseExpandLeftMenu"
-            :is="layoutStore.layout.leftMenuIsShow ? 'ArrowLeft' : 'ArrowRight'" />
-        </el-icon>
-      </span>
-      <span class="menu-nav">
-        {{ aboutTitle }}
-      </span>
-    </div>
-
-    <div class="header-banner-right">
-
-      <img :src="getFullScreenRelaIconPath()" alt="" @click="browserScreenFullEvent()">&nbsp;&nbsp;&nbsp;&nbsp;
-
-      <template v-if="userIsMocStatus">
-        <img src="@/assets/images/moc_user.png" width="30px" height="30px" alt="模拟用户头像" />
-      </template>
-      <template v-else>
-        <el-avatar shape="square" fit="fill" style="background-color: white" :size="40"
-          :src="userStore.user.info.fullAvatarUrl" />
-      </template>
-
-      <span :style="fMocUserStyle()">{{ userStore.user.info.real_name + userMocSufix }}</span>
-      <el-dropdown size="small" @command="handleCommand">
-        <span class="el-dropdown-link">
-          <el-icon class="el-icon--right">
-            <arrow-down id="arrow-down" />
+  <div>
+    <div class="header-banner">
+      <div class="header-banner-left">
+        <span class="collapse">
+          <el-icon>
+            <component @click="layoutStore.collapseExpandLeftMenu"
+              :is="layoutStore.layout.leftMenuIsShow ? 'ArrowLeft' : 'ArrowRight'" />
           </el-icon>
         </span>
-        <template #dropdown>
-          <el-dropdown-menu>
-            <el-dropdown-item command="about">关于项目</el-dropdown-item>
-            <el-dropdown-item divided command="edit">编辑信息</el-dropdown-item>
-            <el-dropdown-item divided command="loginOut">退出登录</el-dropdown-item>
-            <el-dropdown-item divided command="goOutMocUser" v-if="userIsMocStatus">退出模拟</el-dropdown-item>
-          </el-dropdown-menu>
+        <span class="menu-nav">
+          {{ aboutTitle }}
+        </span>
+      </div>
+
+      <div class="header-banner-right">
+
+        <img :src="getFullScreenRelaIconPath()" alt="" @click="browserScreenFullEvent()">&nbsp;&nbsp;&nbsp;&nbsp;
+
+        <template v-if="userIsMocStatus">
+          <img src="@/assets/images/moc_user.png" width="30px" height="30px" alt="模拟用户头像" />
         </template>
-      </el-dropdown>
+        <template v-else>
+          <el-avatar shape="square" fit="fill" style="background-color: white" :size="40"
+            :src="userStore.user.info.fullAvatarUrl" />
+        </template>
 
+        <span :style="fMocUserStyle()">{{ userStore.user.info.real_name + userMocSufix }}</span>
+        <el-dropdown size="small" @command="handleCommand">
+          <span class="el-dropdown-link">
+            <el-icon class="el-icon--right">
+              <arrow-down id="arrow-down" />
+            </el-icon>
+          </span>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item command="about">关于项目</el-dropdown-item>
+              <el-dropdown-item divided command="edit">编辑信息</el-dropdown-item>
+              <el-dropdown-item divided command="loginOut">退出登录</el-dropdown-item>
+              <el-dropdown-item divided command="goOutMocUser" v-if="userIsMocStatus">退出模拟</el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
+
+      </div>
+      <!--引入个人资料编辑组件-->
+      <Profile :propCreateEdit="curdCreateEdit" />
     </div>
-    <!--引入个人资料编辑组件-->
-    <Profile :propCreateEdit="curdCreateEdit" />
-
-    <el-dialog v-model="aboutAlert" title="" width="450" :draggable="true" top="20vh">
-      <span class="about-style">
-        {{ aboutTitle }} <br />
+    <el-dialog v-model="aboutAlert" title="" width="500" :draggable="true" top="15vh" center>
+      <div style="font-weight:bold;text-align: center;font-size:14px;margin-bottom: 6px;">
+        {{ aboutTitle }}
+      </div>
+      <div class="about-style">
         {{ aboutContent }}
-      </span>
+      </div>
     </el-dialog>
-
   </div>
 </template>
 
@@ -252,6 +254,8 @@ i.el-icon:hover {
 }
 
 .about-style {
-  font-size: 14px;
+  margin-top: 10px;
+  font-size: 13px;
+  min-height: 100px;
 }
 </style>

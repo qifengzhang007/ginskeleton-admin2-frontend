@@ -5,7 +5,7 @@
         <el-input v-model="form.user_name" placeholder="请输入用户名">
           <template #prefix>
             <el-icon class="el-input__icon">
-              <avatar/>
+              <avatar />
             </el-icon>
           </template>
         </el-input>
@@ -15,7 +15,7 @@
         <el-input type="password" v-model="form.pass" placeholder="请输入密码" show-password>
           <template #prefix>
             <el-icon class="el-input__icon">
-              <key/>
+              <key />
             </el-icon>
           </template>
         </el-input>
@@ -25,13 +25,13 @@
         <el-input v-model="form.captcha_value" placeholder="输入验证码" style="width: 230px">
           <template #prefix>
             <el-icon class="el-input__icon">
-              <grid/>
+              <grid />
             </el-icon>
           </template>
         </el-input>
 
-        <img  v-show="captcha.captchaFullUrl.length>0" @click="getCaptcha" style="width:130px;height:30px;float:left;margin-left:20px"
-             :src="captcha.captchaFullUrl" alt="获取验证码出错">
+        <img v-if="captcha.captchaFullUrl.length > 0" @click="getCaptcha"
+          style="width:130px;height:30px;float:left;margin-left:20px" :src="captcha.captchaFullUrl" alt="获取验证码出错">
       </el-form-item>
 
       <el-form-item>
@@ -46,15 +46,15 @@
 </template>
 
 <script>
-import {login} from '@/api/system-setting/user'
-import {getCaptchaInfo} from "@/api/system-setting/captcha"
+import { login } from '@/api/system-setting/user'
+import { getCaptchaInfo } from "@/api/system-setting/captcha"
 import config from '@/config/index'
-import {reactive, ref, toRefs} from "vue";
-import {useRouteStore} from "@/store/system-setting/route";
-import {useUserStore} from "@/store/system-setting/user";
-import {setToken} from '@/libs/util'
+import { reactive, ref, toRefs } from "vue";
+import { useRouteStore } from "@/store/system-setting/route";
+import { useUserStore } from "@/store/system-setting/user";
+import { setToken } from '@/libs/util'
 import commonFunc from '@/libs/common_func'
-import {useReloadStore} from "@/store/system-setting/reload";
+import { useReloadStore } from "@/store/system-setting/reload";
 
 export default {
   name: 'Form',
@@ -80,13 +80,13 @@ export default {
       },
       rules: {
         user_name: [
-          {type: 'string', required: true, message: '账户不能为空', trigger: 'blur'}
+          { type: 'string', required: true, message: '账户不能为空', trigger: 'blur' }
         ],
         pass: [
-          {type: 'string', required: true, message: '密码不能为空', trigger: 'blur'}
+          { type: 'string', required: true, message: '密码不能为空', trigger: 'blur' }
         ],
         captcha_value: [
-          {type: 'string', required: true, len: 4, message: '验证码不能为空', trigger: 'blur'}
+          { type: 'string', required: true, len: 4, message: '验证码不能为空', trigger: 'blur' }
         ]
       },
       loginErr: ""
