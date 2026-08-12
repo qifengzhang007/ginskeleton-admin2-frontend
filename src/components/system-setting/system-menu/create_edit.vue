@@ -1,11 +1,9 @@
 <template>
   <div>
-    <el-drawer v-model="propCreateEdit.isShow" :before-close="fClose" :close-on-click-modal="false" direction="rtl"
-      :title="propCreateEdit.drawerTitle" :size="drawerSize" resizable>
+    <el-drawer v-model="propCreateEdit.isShow" :before-close="fClose" :close-on-click-modal="false" direction="rtl" :title="propCreateEdit.drawerTitle" :size="drawerSize" resizable>
       <template #default>
         <SeekbarForDrawer />
-        <el-form ref="formRef" :inline-message="true" :model="propCreateEdit.curdFormData" :rules="rules"
-          label-position="left" label-width="110px">
+        <el-form ref="formRef" :inline-message="true" :model="propCreateEdit.curdFormData" :rules="rules" label-position="left" label-width="110px">
           <el-row justify="space-between">
             <el-col :span="11">
               <el-form-item label="上级节点">
@@ -47,8 +45,7 @@
             <el-col :span="11">
               <el-form-item label="是否为外部页面">
                 <el-select v-model="propCreateEdit.curdFormData.is_out_page" :fit-input-width="true">
-                  <el-option v-for="item in IsOutPageStatus" :key="item.value" :label="item.label"
-                    :value="item.value" />
+                  <el-option v-for="item in IsOutPageStatus" :key="item.value" :label="item.label" :value="item.value" />
                 </el-select>
               </el-form-item>
             </el-col>
@@ -57,8 +54,7 @@
           <el-row justify="space-between">
             <el-col :span="11">
               <el-form-item label="排序" prop="sort">
-                <el-input-number controls-position="right" clearable v-model.number="propCreateEdit.curdFormData.sort"
-                  placeholder="设置菜单的展示顺序,系统会降序展示" />
+                <el-input-number controls-position="right" clearable v-model.number="propCreateEdit.curdFormData.sort" placeholder="设置菜单的展示顺序,系统会降序展示" />
               </el-form-item>
             </el-col>
             <el-col :span="11">
@@ -73,8 +69,7 @@
           <el-row justify="space-between">
             <el-col :span="24">
               <el-form-item label="备注">
-                <el-input clearable type="textarea" v-model="propCreateEdit.curdFormData.remark" :rows="3"
-                  maxlength="128" show-word-limit />
+                <el-input clearable type="textarea" v-model="propCreateEdit.curdFormData.remark" :rows="3" maxlength="128" show-word-limit />
               </el-form-item>
             </el-col>
           </el-row>
@@ -149,6 +144,7 @@ export default {
           fr_auth_system_menu_id: 0,
           fr_auth_button_cn_en_id: 0,
           button_name: '',
+          button_alias_name: '', // 按钮别名-支持相同按钮id，不同名称
           request_url: '/',
           request_method: "*",
           remark: ''
@@ -165,6 +161,7 @@ export default {
             map: {
               fr_auth_button_cn_en_id: 'id',
               button_name: 'cn_name',
+              // button_alias_name: 'cn_name',
               request_method: 'allow_method'
             },
             isShow: true,
@@ -177,10 +174,18 @@ export default {
             // }
           },
           {
+            name: '按钮别名',
+            type: "string",
+            field: 'button_alias_name',
+            width: 3,
+            isShow: true,
+            readonly: false,
+          },
+          {
             name: '接口地址',
             type: "string",
             field: 'request_url',
-            width: 9,
+            width: 7,
             isShow: true,
             readonly: false,
           },
@@ -188,7 +193,7 @@ export default {
             name: '接口允许请求方式',
             type: "selectOption",
             field: 'request_method',
-            width: 4,
+            width: 3,
             options: [
               {
                 label: "*",
@@ -234,6 +239,7 @@ export default {
             fr_auth_system_menu_id: 0,
             fr_auth_button_cn_en_id: 1,
             button_name: '新增',
+            button_alias_name: '',
             request_url: '/',
             request_method: "POST",
             remark: '',
@@ -243,6 +249,7 @@ export default {
             fr_auth_system_menu_id: 0,
             fr_auth_button_cn_en_id: 2,
             button_name: '删除',
+            button_alias_name: '',
             request_url: '/',
             request_method: "POST",
             remark: '',
@@ -252,6 +259,7 @@ export default {
             fr_auth_system_menu_id: 0,
             fr_auth_button_cn_en_id: 3,
             button_name: '修改',
+            button_alias_name: '',
             request_url: '/',
             request_method: "POST",
             remark: '',
@@ -261,6 +269,7 @@ export default {
             fr_auth_system_menu_id: 0,
             fr_auth_button_cn_en_id: 4,
             button_name: '查询',
+            button_alias_name: '',
             request_url: '/',
             request_method: "GET",
             remark: '',
@@ -317,7 +326,6 @@ export default {
           // 主表单参数校验完成后，继续追加子表参数
           propCreateEdit.value.curdFormData.button_array = stateData.childrenTable.allRows
           propCreateEdit.value.curdFormData.button_delete = stateData.childrenTable.deleted_ids
-
           switch (propCreateEdit.value.curdFormData.action) {
             case 'insert':
             case 'insert_by_copy':
