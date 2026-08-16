@@ -504,7 +504,10 @@ export default {
             } else {
               stateData.wfBackIsDisabled = true
             }
-
+          }else{
+            // 如果 没有上一步的审批记录，那么不允许退回、撤回
+             stateData.wfBackIsDisabled = true  //  true 表示不允许退回
+            stateData.wfRecallIsDisabled = true  //  true 表示不允许撤回
           }
 
           // 当前审批人不是登录人，禁止如下操作
@@ -649,8 +652,8 @@ export default {
             stateData.wfAbortIsShow = false
 
           } else if (stateData.curStepInfo.wf_node_type === 'custom-start') {
-            // 撤回禁止
-            stateData.wfRecallIsDisabled = true
+            // // 撤回禁止
+            // stateData.wfRecallIsDisabled = true
             // 退回禁止
             stateData.wfBackIsDisabled = true
             // 退回到发起人禁止

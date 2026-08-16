@@ -84,7 +84,7 @@ import { create, edit } from '@/api/system-setting/org_post_members'
 import SelectUser from '@/components/common/select_user.vue'
 import SelectOrgPost from '@/components/common/select_org_post.vue'
 import ChildrenTable from '@/components/common/children_table.vue'
-import { debounce } from 'lodash-es'// 导入防抖函数
+import { debounce } from 'es-toolkit'// 导入防抖函数
 
 export default {
   name: "CreateEdit",

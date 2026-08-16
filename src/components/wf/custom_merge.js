@@ -7,7 +7,7 @@ class CustomDiamondView extends DiamondNode {
     getIconShape() {
         const { model } = this.props;
         const { x, y, width, height } = model;
-        const iconSize = 25; // 图标大小
+        const iconSize = 20; // 图标大小
 
         // 计算图标居中时的 x 和 y 坐标
         const iconX = x - iconSize / 2; // 使图标在 x 轴上居中

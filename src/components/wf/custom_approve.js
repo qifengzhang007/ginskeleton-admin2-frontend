@@ -7,7 +7,7 @@ class CustomRectView extends RectNode {
     getIconShape() {
         const { model } = this.props;
         const { x, y, width, height } = model;
-        const iconSize = 25; // 图标大小
+        const iconSize = 20; // 图标大小
 
         return h('image', {
             x: x - width / 2 + 5, // 矩形左上角 x 坐标

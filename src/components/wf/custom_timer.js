@@ -8,7 +8,7 @@ class CustomCircleView extends CircleNode {
     getIconShape() {
         const { model } = this.props;
         const { x, y } = model;
-        const iconSize = 48; // 图标大小
+        const iconSize = 20; // 图标大小
 
         return h('image', {
             x: x - iconSize / 2,

@@ -69,6 +69,23 @@
 import { nextTick, reactive, toRefs, watch } from "vue";
 import commonFunc from '@/libs/common_func'
 import { create, edit, one } from '@/api/business_rela_wf/leave_request'
+
+// getFormFieldsConfigForWFDefault 函数
+// 表单字段默认配置(供工作流设计器读取)：模块级导出，设计器直接从 module 读取，无需调用 setup()
+// 使用工厂函数每次返回全新对象，避免设计器与审批流程修改字段配置时互相污染
+export const getFormFieldsConfigForWFDefault = () => ({
+  // 这里面的字段以对象形式定义， 主要用于控制界面元素的可视性、只读性
+  // label 主要给工作流设计器展示字段使用
+  title: { label: '标题', isShow: true, readonly: false },
+  type: { label: '请假类型', isShow: true, readonly: false },
+  start_datetime: { label: '开始时间', isShow: true, readonly: false },
+  end_datetime: { label: '截止时间', isShow: true, readonly: false },
+  request_range: { label: '请假时长(小时)', isShow: true, readonly: false },
+  reason: { label: '请假事由', isShow: true, readonly: false },
+  remark: { label: '备注', isShow: true, readonly: false },
+  // 支持子表字段的嵌套控制，请查看文档中的定义示例
+})
+
 export default {
   name: "LeaveRequestForm",
   components: {
@@ -99,18 +116,7 @@ export default {
         { value: 5, label: '产假' },
       ],
       // 以下字段用于工作流不同审批节点的动态控制，可以动态控制不同节点显示不同的字段
-      formFieldsConfigForWF: {
-        // 这里面的字段以对象形式定义， 主要用于控制界面元素的可视性、只读性
-        // label 主要给工作流设计器展示字段使用
-        title: { label: '标题', isShow: true, readonly: false },
-        type: { label: '请假类型', isShow: true, readonly: false },
-        start_datetime: { label: '开始时间', isShow: true, readonly: false },
-        end_datetime: { label: '截止时间', isShow: true, readonly: false },
-        request_range: { label: '请假时长(小时)', isShow: true, readonly: false },
-        reason: { label: '请假事由', isShow: true, readonly: false },
-        remark: { label: '备注', isShow: true, readonly: false },
-        // 支持子表字段的嵌套控制，请查看文档中的定义示例
-      }
+      formFieldsConfigForWF: getFormFieldsConfigForWFDefault(),
     })
 
     const fCalcRequestRange = () => {

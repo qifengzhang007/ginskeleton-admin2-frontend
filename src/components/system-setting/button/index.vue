@@ -19,7 +19,12 @@
         :data="tableList.data" ref="tableRef" @row-click="fTableRowClick">
         <TableHeader1 />
         <!--    ↓↓↓↓   业务字段  ↓↓↓↓   -->
-        <el-table-column prop="cn_name" label="按钮名" sortable show-overflow-tooltip />
+        <el-table-column prop="cn_name" label="按钮名" sortable show-overflow-tooltip >
+          <template #default="scope">
+            <span>{{ scope.row.cn_name }}</span> <br/>
+            <MyProgress :propNodeList="nodeList" :propCurNode="curNode" />
+          </template>
+        </el-table-column>
         <el-table-column prop="en_name" label="英文编码" sortable show-overflow-tooltip />
         <el-table-column prop="color" width="130" align="center" label="按钮颜色" sortable show-overflow-tooltip>
           <template #default="scope">
@@ -58,7 +63,7 @@ import TableHeader2 from '@/components/common/table_header2.vue'
 import { destroy, list } from '@/api/system-setting/button'
 // import CreateEdit from './create_edit.vue'
 import CreateEditDrawer from './create_edit_drawer.vue'
-
+import MyProgress from '@/components/common/my_progress.vue'
 export default {
   name: "ButtonIndex",
   components: {
@@ -68,10 +73,38 @@ export default {
     CreateEditDrawer,
     DeleteDataDialog,
     Paging,
+    MyProgress,
   },
   setup() {
     const router = useRouter()
     const stateData = reactive({
+      nodeList: [
+        {
+          code: 'start',
+          name: '起草节点',
+          status: 0,
+        },
+                {
+          code: 'approve',
+          name: '初审',
+          status: 0,
+        },
+                {
+          code: 'final_approve',
+          name: '终审',
+          status: 0,
+        },
+                {
+          code: 'finish',
+          name: '完成',
+          status:0,
+        }
+      ],
+      curNode:    {
+          code: 'final_approve',
+          name: '终审节点',
+          status: -1,
+        },
       bodyHeight: commonFunc.BodyHeight(),
       tableRef: {},
       tableList: {

@@ -257,8 +257,19 @@ export default {
     const fLoadCurNodeViewSet = (curNodeId, pageCode) => {
       if (curNodeId !== "" && pageCode !== "") {
         stateData.wfBaseInfoSet.pageLoad = ((WfApproveDataState.defineApproveFormPages.find(item => item.code === pageCode)))?.loadPage
+        // 防御：页面编码在已注册的审批页面组件中找不到时，友好提示，避免抛出未捕获异常
+        if (typeof stateData.wfBaseInfoSet.pageLoad !== 'function') {
+          commonFunc.Curd.FailTips("绑定的表单页面编码无效，请在右侧基本信息页签重新绑定表单页面")
+          return
+        }
         stateData.wfBaseInfoSet.pageLoad().then((module) => {
-          let originFormFieldsConfigForWF = module.default.setup?.()?.formFieldsConfigForWF?.value
+          // 直接从模块读取表单字段默认配置，不再调用组件的 setup()，避免触发 toRefs 警告和 watcher 泄漏
+          let originFormFieldsConfigForWF = module.getFormFieldsConfigForWFDefault?.()
+          // 防御：注册的表单组件未导出字段默认配置函数时，友好提示，避免后续逻辑抛出未捕获异常
+          if (!originFormFieldsConfigForWF) {
+            commonFunc.Curd.FailTips("表单页面组件未导出 getFormFieldsConfigForWFDefault，无法获取字段默认配置")
+            return
+          }
 
           stateData.wfNodeSet.curNodeViewSet = stateData.wfNodeSet.nodeViewSet.get(curNodeId)
 
@@ -437,10 +448,33 @@ export default {
     }
 
 
+    // 清理已删除元素在节点配置 Map 中的残留数据
+    // 画布上已经删除的节点/连线，其配置信息(nodeViewSet 等 Map)不会被自动删除
+    // 保存时必须以画布实时数据为准，只保留仍然存在的元素对应的配置
+    const fCleanDeletedNodeSet = (graphData) => {
+      const validKeys = new Set()
+      graphData.nodes.forEach(node => validKeys.add(node.type + node.id))
+      graphData.edges.forEach(edge => validKeys.add(edge.type + edge.id))
+
+      const cleanMap = (map) => {
+        for (const key of map.keys()) {
+          if (!validKeys.has(key)) {
+            map.delete(key)
+          }
+        }
+      }
+      cleanMap(stateData.wfNodeSet.nodeViewSet)
+      cleanMap(stateData.wfNodeSet.nodeJoinUsersSet)
+      cleanMap(stateData.wfNodeSet.nodeEventExecSort)
+      cleanMap(stateData.wfNodeSet.nodeEventSet)
+    }
+
     // 保存工作流
     const fWfDesignSaveCallback = () => {
       if (wfRef && wfRef.getGraphData()) {
         let tmpFLogicFlowData = parseLogicFlowData(wfRef.getGraphData())
+        // 清理已删除元素的配置残留，避免保存的数据中包含界面已删除的元素
+        fCleanDeletedNodeSet(tmpFLogicFlowData)
         // console.log("更加完善的logicFlow数据：", tmpFLogicFlowData)
         // 保存工作流-图形设计信息
         const wfGraphDataForSave = JSON.stringify(tmpFLogicFlowData)
@@ -514,6 +548,11 @@ export default {
       stateData.wfNodeSet.excludeUsers = []
       stateData.wfNodeSet.curNodeViewSet = {}
       stateData.wfNodeSet.curNodeViewSetArray = []
+      // 清空所有节点的全量配置 Map，避免本次流程的节点配置残留、污染下一次打开的流程
+      stateData.wfNodeSet.nodeViewSet = new Map()
+      stateData.wfNodeSet.nodeJoinUsersSet = new Map()
+      stateData.wfNodeSet.nodeEventExecSort = new Map()
+      stateData.wfNodeSet.nodeEventSet = new Map()
       commonFunc.objInit(propWfDesign.value)
       done()
     }
@@ -605,12 +644,24 @@ export default {
           strokeWidth: 1, // 对齐线宽度
         },
         // 节点选中样式
+        // 注意：默认主题中 outline 的 strokeWidth 为 0(不显示)，必须显式覆盖为大于 0 的值
         outline: {
           fill: "transparent",
-          stroke: "#005ee8",
+          stroke: "#167de8",
+          strokeWidth: 1,
           strokeDasharray: "10,5",
           hover: {
-            stroke: "#005ee8",
+            stroke: "#167de8",
+          },
+        },
+        // 连线选中样式(LogicFlow 2.x 中边的选中外框使用独立的 edgeOutline 主题)
+        edgeOutline: {
+          fill: "transparent",
+          stroke: "#167de8",
+          strokeWidth: 1,
+          strokeDasharray: "10,5",
+          hover: {
+            stroke: "#167de8",
           },
         },
       })
@@ -630,7 +681,7 @@ export default {
         stateData.wfNodeSet.nodeType = data.data.type
         stateData.wfNodeSet.curSelectedNodeId = data.data.id
         //console.log("节点nodeType：", stateData.wfNodeSet.nodeType, " 节点ID：", stateData.wfNodeSet.curSelectedNodeId, "wfBaseInfoSet.pageCode:", stateData.wfBaseInfoSet.pageCode)
-        if (stateData.wfBaseInfoSet.pageCode === "") {
+        if (!stateData.wfBaseInfoSet.pageCode) {
           // alert("请在右侧基本信息页签绑定表单页面")
           commonFunc.Curd.FailTips("请在右侧基本信息页签绑定表单页面")
         } else {
@@ -697,6 +748,10 @@ export default {
       if (wfGraphData) {
         wf.render(JSON.parse(wfGraphData)) // 数据渲染
         stateData.wfBaseInfoSet = propWfDesign.value.curdFormData.wfBaseInfoSet
+        // 修复bug：整体替换后 prop 对象上没有 pageLoad 属性，导致首次点击审批图标时报
+        // "stateData.wfBaseInfoSet.pageLoad is not a function"
+        // 因此替换后必须立即根据已绑定的页面编码重新初始化页面加载函数
+        stateData.wfBaseInfoSet.pageLoad = (WfApproveDataState.defineApproveFormPages.find(item => item.code === stateData.wfBaseInfoSet.pageCode))?.loadPage
         // let wfNodeSetData = window.localStorage.getItem("wf-node-set")
 
         let wfNodeSetData = fJsonStringClean(propWfDesign.value.curdFormData.wfNodeSet)
@@ -710,6 +765,11 @@ export default {
         }
         // console.log("最后输出大变量：", stateData.wfNodeSet)
       } else {
+        // 新建流程：清空历史残留的节点配置 Map，避免之前编辑过的流程数据污染新流程
+        stateData.wfNodeSet.nodeViewSet = new Map()
+        stateData.wfNodeSet.nodeJoinUsersSet = new Map()
+        stateData.wfNodeSet.nodeEventExecSort = new Map()
+        stateData.wfNodeSet.nodeEventSet = new Map()
         wf.render(stateData.renderData) // 数据渲染
       }
       // 将图形移动到画布中央
@@ -749,6 +809,8 @@ export default {
         stateData.wfBaseInfoSet.wfRemark = wfBaseInfoSetFromProps.wfRemark || ''
         stateData.wfBaseInfoSet.pageName = wfBaseInfoSetFromProps.pageName || ''
         stateData.wfBaseInfoSet.pageCode = wfBaseInfoSetFromProps.pageCode || ''
+        // 同步数据时根据页面编码同步初始化页面加载函数，保证任何数据同步路径下 pageLoad 均可用
+        stateData.wfBaseInfoSet.pageLoad = (WfApproveDataState.defineApproveFormPages.find(item => item.code === stateData.wfBaseInfoSet.pageCode))?.loadPage
       }
       // 更新actionTitle
       stateData.wfBaseInfoSet.actionTitle = (propWfDesign.value.curdFormData.action === 'wf_update') ? '保存' : '新增'
