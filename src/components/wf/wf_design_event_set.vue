@@ -4,11 +4,9 @@
       <el-tag type="primary">当前元素类型：{{ propWfNodeSet.nodeType === 'polyline' ? 'Line' : 'Node ' }}</el-tag>
       <span style="display: inline-block;width: 20px"></span>
       <el-tag type="danger">提交事件优先级:</el-tag>
-      <el-input-number controls-position="right" v-model="propWfNodeSet.tmpShowEventExecSort" size="small" :min="1"
-        :max="9" />
+      <el-input-number controls-position="right" v-model="propWfNodeSet.tmpShowEventExecSort" size="small" :min="1" :max="9" />
     </div>
-    <el-table style="width: 100%" highlight-current-row size="small" max-height="250" :data="propWfNodeSet.actionEvent"
-      :row-class-name="filterRow">
+    <el-table style="width: 100%" highlight-current-row size="small" max-height="250" :data="propWfNodeSet.actionEvent" :row-class-name="filterRow">
       <el-table-column prop="type" label="事件类型" width="120" />
       <el-table-column prop="action" label="触发动作" width="110" />
       <el-table-column prop="isActive" label="状态" width="80">
@@ -29,8 +27,7 @@
         </template>
       </el-table-column>
     </el-table>
-    <WfDesignEventExpr :propWfNodeSet="propWfNodeSet" :propSelect="propSetEventExpr"
-      @fSetApproveEventSaveCallback="fSetApproveEventSaveCallback" />
+    <WfDesignEventExpr :propWfNodeSet="propWfNodeSet" :propSelect="propSetEventExpr" @fSetApproveEventSaveCallback="fSetApproveEventSaveCallback" />
   </div>
 </template>
 
@@ -81,7 +78,11 @@ propFormPage.value.curdFormData.status = 1;`,
     }
 
     const fSetApproveEventSaveCallback = (eventJsExpr, eventSqlExpr) => {
+      let curEleId = propWfNodeSet.value.nodeType + propWfNodeSet.value.curSelectedNodeId
+      console.log("当前选中的节点属性：", propWfNodeSet.value)
+      console.log("curEleId", curEleId)
       if (stateData.setEventRelaCurRowIndex >= 0) {
+        propWfNodeSet.value.actionEvent[stateData.setEventRelaCurRowIndex].eleId = curEleId
         propWfNodeSet.value.actionEvent[stateData.setEventRelaCurRowIndex].jsCode = eventJsExpr
         propWfNodeSet.value.actionEvent[stateData.setEventRelaCurRowIndex].sqlCode = eventSqlExpr
         console.log(propWfNodeSet.value.actionEvent)

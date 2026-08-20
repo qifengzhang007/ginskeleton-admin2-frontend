@@ -238,7 +238,7 @@ export default class WfBusinesRenderOperate {
         let eventRes = false
         switch (action) {
             case 'wfBack':
-                console.log("这里的代码被处罚标记...back")
+                console.log("流程退回操作 - back")
                 if (curNodeItem.type === 'custom-start') {
                     commonFunc.Curd.FailTips("当前流程已经到达开始节点，不允许继续退回")
                     return
@@ -437,11 +437,13 @@ export default class WfBusinesRenderOperate {
                     curNodeBindEleIds.push(tmpItem)
                 }
                 curNodeBindEleIds = this.getCurNodeBindEvents(action, curNodeBindEleIds)
+                console.log("当前节点绑定的元素信息：", curNodeBindEleIds)
                 filterSqlExprItems = []
                 for (let item of curNodeBindEleIds) {
                     eventRes = this.execJsExpr(action, item.actionEvent)
-                    // actionEventForSql
+                    // 将当前节点相关的sql事件先存储到filterSqlExprItems 数组中
                     filterSqlExprItems.push(...item.actionEventForSql)
+                    console.log("线上的sql事件-需要js表达式执行成功才能被添加- js执行结果", eventRes)
                     if (item.type === 'nextLine' && eventRes) {
                         // 【当前节点即将跳转到的下一个节点时，需要判断下一个节点的审批人是否存在】
                         let tmpNextNode = this.getNextNodeInfoByLineId(this.getEleOriginId(item.id))
@@ -637,8 +639,14 @@ export default class WfBusinesRenderOperate {
             curNodeBindEleIds[index].actionEventForSql = this.stateData.wfNodeSet.nodeEventSet.get(curNodeBindEleIds[index].id)?.filter(
                 (item, key) => {
                     if (paramsWfAction === 'wfNext') {
-                        // 如果是下一步操作类型，需要追加节点离开事件，后台会判断在离开时执行相关sql
-                        if (item.isActive && (item.type === paramsWfAction || item.type === 'wfLeave') && item.sqlCode !== '') {
+                        //1、下一步操作类型，需要添加的事件类型：wfNext、wfNextAfter、wfLeave
+                        if (item.isActive && (['wfNext', 'wfNextAfter', 'wfLeave'].includes(item.type)) && item.sqlCode !== '') {
+                            return true
+                        }
+
+                    } else if (paramsWfAction === 'wfBack') {
+                        //1、上一步操作类型，需要添加的事件类型：wfBack、wfLeave
+                        if (item.isActive && (['wfBack', 'wfBeforeNext'].includes(item.type)) && item.sqlCode !== '') {
                             return true
                         }
                     } else {
