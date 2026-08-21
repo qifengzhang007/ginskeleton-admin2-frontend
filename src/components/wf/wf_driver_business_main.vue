@@ -1,15 +1,13 @@
 <template>
   <div class="wf-driver-business-main">
-    <el-drawer v-model="propFormPage.isShowForWf" :close-on-click-modal="false" direction="rtl" @close="fClose"
-      :title="propFormPage.drawerTitle + ' - 编号: ' + propFormPage.curdFormData.approve_no" size="89%" resizable>
+    <el-drawer v-model="propFormPage.isShowForWf" :close-on-click-modal="false" direction="rtl" @close="fClose" :title="propFormPage.drawerTitle + ' - 编号: ' + propFormPage.curdFormData.approve_no" size="89%" resizable>
       <template #default>
         <SeekbarForDrawer />
         <!-- 主页面只需要引入相关子组件即可 -->
         <el-tabs v-model="tabsActiveName" @tab-change="fTabsChange">
           <el-tab-pane label="流程表单" class="tabs-style" name="formPage">
             <div class="approve-formpage">
-              <component v-if="propFormPage.curdFormData.form_page_code" :is="propFormPage.curdFormData.form_page_code"
-                ref="createEditFormRef" :propCreateEdit="propFormPage" @fWfApproveHandler="fWfApproveHandler" />
+              <component v-if="propFormPage.curdFormData.form_page_code" :is="propFormPage.curdFormData.form_page_code" ref="createEditFormRef" :propCreateEdit="propFormPage" @fWfApproveHandler="fWfApproveHandler" />
             </div>
 
             <GroupPanel title="审批操作" :collapse="true" :groupIsShow="true">
@@ -19,8 +17,7 @@
                     <el-col :span="24">
                       <el-form-item label="审批意见">
                         <span style="color: red">*</span>
-                        <el-input clearable type="textarea" v-model="propFormPage.curdFormData.approve_ideas" :rows="5"
-                          maxlength="1024" show-word-limit :disabled="wfApproveIdeasForbin" />
+                        <el-input clearable type="textarea" v-model="propFormPage.curdFormData.approve_ideas" :rows="5" maxlength="1024" show-word-limit :disabled="wfApproveIdeasForbin" />
                       </el-form-item>
                     </el-col>
                   </el-row>
@@ -28,8 +25,7 @@
                   <el-row justify="space-between">
                     <el-col :span="wfFinishShowNotifyBtnRelaCol">
                       <el-form-item label="@ 抄送/知会 人员">
-                        <el-input-tag v-model="wfMentionUsers" placeholder="请选择用户" tag-type="primary" tag-effect="light"
-                          @remove-tag="fRemoveTag">
+                        <el-input-tag v-model="wfMentionUsers" placeholder="请选择用户" tag-type="primary" tag-effect="light" @remove-tag="fRemoveTag">
                           <template #prefix>
                             <el-icon>
                               <Message />
@@ -44,8 +40,7 @@
                     </el-col>
                     <el-col :span="wfFinishShowNotifyBtnRelaCo2">
                       &NonBreakingSpace; &NonBreakingSpace;
-                      <el-button type="primary" v-if="wfFinishShowNotifyBtn" @click="fWfFinishNotify">抄送流程 <el-icon
-                          class="el-icon--right">
+                      <el-button type="primary" v-if="wfFinishShowNotifyBtn" @click="fWfFinishNotify">抄送流程 <el-icon class="el-icon--right">
                           <Position />
                         </el-icon></el-button>
                     </el-col>
@@ -57,12 +52,10 @@
 
           </el-tab-pane>
           <el-tab-pane label="流程图" class="tabs-style" name="wfGraph">
-            <WfDriverBusinessGraph ref="wfDriverBusinessGraphRef" :propFormPage="propFormPage"
-              :selectWfNodeDialogCallback="showSelectWfNodeDialog" />
+            <WfDriverBusinessGraph ref="wfDriverBusinessGraphRef" :propFormPage="propFormPage" :selectWfNodeDialogCallback="showSelectWfNodeDialog" />
           </el-tab-pane>
           <el-tab-pane label="审批详情" class="tabs-style" name="wfStepDetail">
-            <el-table :data="approveStepHisData" style="width: 100%" size="small" border
-              :span-method="fMergeSpanMethod">
+            <el-table :data="approveStepHisData" style="width: 100%" size="small" border :span-method="fMergeSpanMethod">
               <el-table-column type="index" label="序号" width="80" align="center" />
               <el-table-column prop="node_title" label="节点名称" width="150">
                 <template #default="scope">
@@ -102,8 +95,7 @@
               </el-table-column>
               <el-table-column prop="approve_action" label="审核动作" width="150" align="center">
                 <template #default="scope">
-                  <template
-                    v-if="(['wfBack', 'wfBackToStart', 'wfNextAfter', 'wfBeforeNext']).includes(scope.row.approve_action)">
+                  <template v-if="(['wfBack', 'wfBackToStart', 'wfNextAfter', 'wfBeforeNext']).includes(scope.row.approve_action)">
                     <el-tag effect="plain" type="danger" size="small">{{ scope.row.approve_action_name }}</el-tag>
                   </template>
                   <template v-else-if="scope.row.approve_action === '-'">
@@ -140,14 +132,12 @@
       </template>
       <template #footer>
         <div class="drawer-footer">
-          <el-dropdown split-button type="danger" :disabled="wfBackIsDisabled" trigger="click"
-            @click="fCallEditFunctionBack('wfBack')">
+          <el-dropdown split-button type="danger" :disabled="wfBackIsDisabled" trigger="click" @click="fCallEditFunctionBack('wfBack')">
             退回到上一步
             <template #dropdown>
               <el-dropdown-menu>
                 <el-dropdown-item :disabled="wfRecallIsDisabled" @click="fRecall">撤回流程</el-dropdown-item>
-                <el-dropdown-item divided :disabled="wfBackToStartDisabled"
-                  @click="fBackToStart">退回到发起人</el-dropdown-item>
+                <el-dropdown-item divided :disabled="wfBackToStartDisabled" @click="fBackToStart">退回到发起人</el-dropdown-item>
               </el-dropdown-menu>
             </template>
           </el-dropdown>
@@ -155,14 +145,12 @@
           <el-button type="primary" :disabled="wfSaveIsDisabled" @click="fSaveCurStep">
             保&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;存</el-button>
           &nbsp;&nbsp;
-          <el-dropdown split-button type="primary" :disabled="wfNextIsDisabled" trigger="click"
-            @click="fCallEditFunction('wfNext')">
+          <el-dropdown split-button type="primary" :disabled="wfNextIsDisabled" trigger="click" @click="fCallEditFunction('wfNext')">
             提&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;交
             <template #dropdown>
               <el-dropdown-menu>
                 <el-dropdown-item @click="fSelectUser(2)" :disabled="wfBeforeNextIsDisabled">加签审批(前置)</el-dropdown-item>
-                <el-dropdown-item divided :disabled="wfNextIsDisabled"
-                  @click="fSelectUser(3)">提交+加签审批(后置)</el-dropdown-item>
+                <el-dropdown-item divided :disabled="wfNextIsDisabled" @click="fSelectUser(3)">提交+加签审批(后置)</el-dropdown-item>
               </el-dropdown-menu>
             </template>
           </el-dropdown>
@@ -173,17 +161,14 @@
             </el-button>
             <template #dropdown>
               <el-dropdown-menu>
-                <el-dropdown-item :disabled="wfBackBtnCursor === 'not-allowed'"
-                  @click="fCallEditFunctionBack('wfBack')">退回上一步</el-dropdown-item>
+                <el-dropdown-item :disabled="wfBackBtnCursor === 'not-allowed'" @click="fCallEditFunctionBack('wfBack')">退回上一步</el-dropdown-item>
                 <el-dropdown-item :disabled="wfRecallIsDisabled" @click="fRecall">撤回流程</el-dropdown-item>
                 <el-dropdown-item :disabled="wfBackToStartDisabled" @click="fBackToStart">退回发起人</el-dropdown-item>
                 <el-dropdown-item divided :disabled="wfSaveIsDisabled" @click="fSaveCurStep">保存</el-dropdown-item>
-                <el-dropdown-item divided :disabled="wfNextIsDisabled"
-                  @click="fCallEditFunction('wfNext')">提交</el-dropdown-item>
+                <el-dropdown-item divided :disabled="wfNextIsDisabled" @click="fCallEditFunction('wfNext')">提交</el-dropdown-item>
                 <el-dropdown-item :disabled="wfBeforeNextIsDisabled" @click="fSelectUser(2)">加签审批(前置)</el-dropdown-item>
                 <el-dropdown-item :disabled="wfNextIsDisabled" @click="fSelectUser(3)">提交+加签审批(后置）</el-dropdown-item>
-                <el-dropdown-item divided :disabled="!wfFinishShowNotifyBtn"
-                  @click="fWfFinishNotify">抄送/知会</el-dropdown-item>
+                <el-dropdown-item divided :disabled="!wfFinishShowNotifyBtn" @click="fWfFinishNotify">抄送/知会</el-dropdown-item>
                 <el-dropdown-item divided v-if="wfAbortIsShow" @click="fWfAbort">中止流程</el-dropdown-item>
               </el-dropdown-menu>
             </template>
@@ -354,6 +339,7 @@ export default {
         rows.forEach(item => {
           propFormPage.value.curdFormData.addition_user_ids += item.id + ','
         })
+        // 提交加签(前置) 操作
         wfDriverBusinessGraphRef.value.fWfAction('wfBeforeNext')
         wfFinishClosePage()
         // console.log("输出：", propFormPage.value.curdFormData.addition_user_ids)
@@ -362,7 +348,8 @@ export default {
         rows.forEach(item => {
           propFormPage.value.curdFormData.addition_user_ids += item.id + ','
         })
-        wfDriverBusinessGraphRef.value.fWfAction('wfNext')
+        // 提交加签(后置) 操作
+        wfDriverBusinessGraphRef.value.fWfAction('wfNextAfter')
         wfFinishClosePage()
         context.emit('fCreateEditCallback')
       }
@@ -504,9 +491,9 @@ export default {
             } else {
               stateData.wfBackIsDisabled = true
             }
-          }else{
+          } else {
             // 如果 没有上一步的审批记录，那么不允许退回、撤回
-             stateData.wfBackIsDisabled = true  //  true 表示不允许退回
+            stateData.wfBackIsDisabled = true  //  true 表示不允许退回
             stateData.wfRecallIsDisabled = true  //  true 表示不允许撤回
           }
 
