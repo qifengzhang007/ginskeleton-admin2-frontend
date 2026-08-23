@@ -376,8 +376,13 @@ export default {
       fLoadNodeEventExecSort(curNodeId)
       let tmpCurNodeEvent = stateData.wfNodeSet.nodeEventSet.get(curNodeId)
       if (!tmpCurNodeEvent) {
+        // 当前元素没有保存过事件配置时，必须完整重置所有事件项(isActive、sqlCode、jsCode、eleId)
+        // 否则上一个选中元素的事件配置会残留在 actionEvent 中，切换元素后被 watch 自动保存，污染当前元素的事件配置
         for (let index in stateData.wfNodeSet.actionEvent) {
+          stateData.wfNodeSet.actionEvent[index].isActive = false
+          stateData.wfNodeSet.actionEvent[index].sqlCode = ''
           stateData.wfNodeSet.actionEvent[index].jsCode = ''
+          stateData.wfNodeSet.actionEvent[index].eleId = ''
         }
       } else {
         // stateData.wfNodeSet.actionEvent = stateData.wfNodeSet.nodeEventSet.get(curNodeId)
@@ -386,6 +391,12 @@ export default {
           let matchedEvent = tmpCurNodeEvent.find(e => e.type === defaultEvent.type)
           if (matchedEvent) {
             Object.assign(defaultEvent, matchedEvent)
+          } else {
+            // 已保存配置中不存在的事件类型，同样需要重置，避免残留上一个元素的同类型事件配置
+            defaultEvent.isActive = false
+            defaultEvent.sqlCode = ''
+            defaultEvent.jsCode = ''
+            defaultEvent.eleId = ''
           }
         }
       }

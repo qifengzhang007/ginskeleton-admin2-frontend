@@ -185,10 +185,10 @@ export default class WfBusinesRenderOperate {
 
                         const func = new Function('propFormPage', processedCode)
                         const result = func(this.propFormPage)
-
-                        console.log("JS表达式执行结果:", result)
-
-                        finalResult = result === undefined ? false : Boolean(result)
+                        // 只要js代码执行没有抛出异常，就视为执行成功返回true；
+                        // 如果代码显式return了值，则按该值的布尔结果判断（如 return false 可拦截）
+                        finalResult = result === undefined ? true : Boolean(result)
+                        console.log("JS表达式执行结果:", finalResult)
 
                     } catch (error) {
                         console.error("执行JS表达式时出错:", error)
@@ -372,7 +372,7 @@ export default class WfBusinesRenderOperate {
                 break
 
             case 'wfSave':
-                console.log("当前登录用户基本信息：", this.curLoginUserInfo)
+                // console.log("当前登录用户基本信息：", this.curLoginUserInfo)
                 // 保存功能：
                 // 1.表单数据  + 当前审批意见
                 // WfSave
@@ -400,6 +400,7 @@ export default class WfBusinesRenderOperate {
                     addition_user_ids: this.propFormPage.value.curdFormData.addition_user_ids,
                     page_code: this.propFormPage.value.curdFormData.form_page_code,
                     mention_user_ids: this.propFormPage.value.curdFormData.mention_user_ids,
+                    sql_code:  this.getCurNodeBindSql(action, curNodeBindEleIds),
                 }
                 // return
                 WfSave(saveParams).then(res => {
@@ -417,7 +418,8 @@ export default class WfBusinesRenderOperate {
                     wf_approve_step_current_id: this.stateData.wfNodeSet.wfApproveStepCurrentId,
                     wf_approve_no: this.propFormPage.value.curdFormData.approve_no,
                     addition_user_ids: this.propFormPage.value.curdFormData.addition_user_ids,
-                    wf_approve_ideas: this.propFormPage.value.curdFormData.approve_ideas
+                    wf_approve_ideas: this.propFormPage.value.curdFormData.approve_ideas,
+                    sql_code:  this.getCurNodeBindSql(action, curNodeBindEleIds),
                 }
                 WfAddApproveUser(addApproveUserParams).then(res => {
                     if (res.data.code === 200) {
@@ -606,6 +608,23 @@ export default class WfBusinesRenderOperate {
         console.log("提交前端界面数据到后端、后台保存")
 
     }
+    // 获取当前节点绑定过的sql语句
+    getCurNodeBindSql(action, curNodeBindEleIds) {
+        curNodeBindEleIds = this.getCurNodeBindEvents(action, curNodeBindEleIds)
+        let filterSqlExprItems = []
+        let eventRes = false
+        for (let item of curNodeBindEleIds) {
+            eventRes = this.execJsExpr(action, item.actionEvent)
+            // js表达式执行成功，才收集当前节点相关的sql事件，否则会导致拼接结果出现undefined
+            if (eventRes) {
+                for (let sqlItem of item.actionEventForSql) {
+                    sqlItem.sqlCodeReplaced = this.replaceSqlExprVar(sqlItem.sqlCode)
+                    filterSqlExprItems.push(sqlItem)
+                }
+            }
+        }
+        return filterSqlExprItems.map(item => item.sqlCodeReplaced).join(';')
+    }
     // 提交工作流
     commitWf(finalSendParams) {
         // console.log("【流程同意提交给后台commitWf参数 - finalSendParams】：", finalSendParams)
@@ -628,6 +647,11 @@ export default class WfBusinesRenderOperate {
         for (let index in curNodeBindEleIds) {
             curNodeBindEleIds[index].actionEvent = this.stateData.wfNodeSet.nodeEventSet.get(curNodeBindEleIds[index].id)?.filter(
                 (item, key) => {
+                    // 过滤历史版本残留的脏数据：事件配置的 eleId 与其所属元素 id 不一致，
+                    // 说明该项是从其他元素残留(拷贝)来的无效配置(例如节点事件残留在连线上)，直接丢弃
+                    if (item.eleId && item.eleId !== curNodeBindEleIds[index].id) {
+                        return false
+                    }
                     if (item.isActive && item.type === paramsWfAction && item.jsCode !== '') {
                         return true
                     }
@@ -635,6 +659,11 @@ export default class WfBusinesRenderOperate {
             ) || []
             curNodeBindEleIds[index].actionEventForSql = this.stateData.wfNodeSet.nodeEventSet.get(curNodeBindEleIds[index].id)?.filter(
                 (item, key) => {
+                    // 过滤历史版本残留的脏数据：事件配置的 eleId 与其所属元素 id 不一致，
+                    // 说明该项是从其他元素残留(拷贝)来的无效配置(例如节点事件残留在连线上)，直接丢弃
+                    if (item.eleId && item.eleId !== curNodeBindEleIds[index].id) {
+                        return false
+                    }
                     // 提交+ 后置加签
                     if (paramsWfAction === 'wfNextAfter') {
                         //1、下一步之后操作类型，需要添加的事件类型：wfNext、wfNextAfter、wfLeave
