@@ -154,6 +154,8 @@ export default {
         // 节点事件配置
         tmpShowEventExecSort: 9, // 当前元素排序，用于相关事件的执行顺序判断，取值范围：[1-9]
         nodeEventExecSort: new Map(),
+        tmpDelayMinutes: 1, // 延时分钟数，默认为 1 分钟
+        nodeDelayMinutes: new Map(), // 所有延时节点(custom-timer)设置的延时分钟数全量信息
         tempShowEventJsExpr: '', // 临时展示js事件表达式，用于在事件设置弹窗中展示
         tempShowEventSqlExpr: '', // 临时展示sql事件表达式，用于在事件设置弹窗中展示
         actionEvent: [
@@ -352,21 +354,50 @@ export default {
     }
 
     // 节点事件相关的逻辑保存
-    //1. 保存节点事件执行排序
+    //1. 保存节点事件执行排序(提交事件优先级，只针对连接线生效)
     const fSaveNodeEventExecSort = (curNodeId) => {
+      // 只有连接线(polyline)才保存优先级，其他元素类型不保存
+      if (stateData.wfNodeSet.nodeType !== 'polyline') {
+        return
+      }
       stateData.wfNodeSet.nodeEventExecSort.set(curNodeId, stateData.wfNodeSet.tmpShowEventExecSort);
     }
     const fLoadNodeEventExecSort = (curNodeId) => {
-      let tmpCurNodeEventExecSort = stateData.wfNodeSet.nodeEventExecSort.get(curNodeId)
+      // 只有连接线(polyline)才读取已保存的优先级，其他元素类型一律显示默认值(防止历史脏数据回显)
+      let tmpCurNodeEventExecSort = ''
+      if (stateData.wfNodeSet.nodeType === 'polyline') {
+        tmpCurNodeEventExecSort = stateData.wfNodeSet.nodeEventExecSort.get(curNodeId)
+      }
       if (!tmpCurNodeEventExecSort) {
         stateData.wfNodeSet.tmpShowEventExecSort = 9
       } else {
         stateData.wfNodeSet.tmpShowEventExecSort = tmpCurNodeEventExecSort
       }
     }
+    //1.2 保存延时节点(custom-timer)设置的延时分钟数
+    const fSaveNodeDelayMinutes = (curNodeId) => {
+      // 只有延时节点(custom-timer)才保存延时分钟数，其他元素类型不保存
+      if (stateData.wfNodeSet.nodeType !== 'custom-timer') {
+        return
+      }
+      stateData.wfNodeSet.nodeDelayMinutes.set(curNodeId, stateData.wfNodeSet.tmpDelayMinutes);
+    }
+    const fLoadNodeDelayMinutes = (curNodeId) => {
+      // 只有延时节点(custom-timer)才读取已保存的延时分钟数，其他元素类型一律显示默认值(防止历史脏数据回显)
+      let tmpCurNodeDelayMinutes = ''
+      if (stateData.wfNodeSet.nodeType === 'custom-timer') {
+        tmpCurNodeDelayMinutes = stateData.wfNodeSet.nodeDelayMinutes.get(curNodeId)
+      }
+      if (!tmpCurNodeDelayMinutes) {
+        stateData.wfNodeSet.tmpDelayMinutes = 1
+      } else {
+        stateData.wfNodeSet.tmpDelayMinutes = tmpCurNodeDelayMinutes
+      }
+    }
     //2. 保存节点事件配置
     const fSaveNodeEvent = (curNodeId) => {
       fSaveNodeEventExecSort(curNodeId)
+      fSaveNodeDelayMinutes(curNodeId)
       // 使用深拷贝来保存事件配置，避免引用共享问题
       const deepCopyActionEvent = JSON.parse(JSON.stringify(stateData.wfNodeSet.actionEvent));
       stateData.wfNodeSet.nodeEventSet.set(curNodeId, deepCopyActionEvent);
@@ -374,6 +405,7 @@ export default {
     // 节点事件加载
     const fLoadNodeEvent = (curNodeId) => {
       fLoadNodeEventExecSort(curNodeId)
+      fLoadNodeDelayMinutes(curNodeId)
       let tmpCurNodeEvent = stateData.wfNodeSet.nodeEventSet.get(curNodeId)
       if (!tmpCurNodeEvent) {
         // 当前元素没有保存过事件配置时，必须完整重置所有事件项(isActive、sqlCode、jsCode、eleId)
@@ -462,21 +494,25 @@ export default {
     // 清理已删除元素在节点配置 Map 中的残留数据
     // 画布上已经删除的节点/连线，其配置信息(nodeViewSet 等 Map)不会被自动删除
     // 保存时必须以画布实时数据为准，只保留仍然存在的元素对应的配置
+    // typePrefix：限定配置只对特定元素类型生效，类型不匹配的残留数据(含历史脏数据)一并清理
     const fCleanDeletedNodeSet = (graphData) => {
       const validKeys = new Set()
       graphData.nodes.forEach(node => validKeys.add(node.type + node.id))
       graphData.edges.forEach(edge => validKeys.add(edge.type + edge.id))
 
-      const cleanMap = (map) => {
+      const cleanMap = (map, typePrefix = '') => {
         for (const key of map.keys()) {
-          if (!validKeys.has(key)) {
+          if (!validKeys.has(key) || (typePrefix !== '' && !key.startsWith(typePrefix))) {
             map.delete(key)
           }
         }
       }
       cleanMap(stateData.wfNodeSet.nodeViewSet)
       cleanMap(stateData.wfNodeSet.nodeJoinUsersSet)
-      cleanMap(stateData.wfNodeSet.nodeEventExecSort)
+      // 提交事件优先级：只保留连接线(polyline)的配置
+      cleanMap(stateData.wfNodeSet.nodeEventExecSort, 'polyline')
+      // 延时分钟数：只保留延时节点(custom-timer)的配置
+      cleanMap(stateData.wfNodeSet.nodeDelayMinutes, 'custom-timer')
       cleanMap(stateData.wfNodeSet.nodeEventSet)
     }
 
@@ -500,6 +536,7 @@ export default {
             nodeViewSet: Array.from(stateData.wfNodeSet.nodeViewSet.entries()),
             nodeJoinUsersSet: Array.from(stateData.wfNodeSet.nodeJoinUsersSet.entries()),
             nodeEventExecSort: Array.from(stateData.wfNodeSet.nodeEventExecSort.entries()),
+            nodeDelayMinutes: Array.from(stateData.wfNodeSet.nodeDelayMinutes.entries()),
             nodeEventSet: Array.from(stateData.wfNodeSet.nodeEventSet.entries())
           }
         };
@@ -563,6 +600,7 @@ export default {
       stateData.wfNodeSet.nodeViewSet = new Map()
       stateData.wfNodeSet.nodeJoinUsersSet = new Map()
       stateData.wfNodeSet.nodeEventExecSort = new Map()
+      stateData.wfNodeSet.nodeDelayMinutes = new Map()
       stateData.wfNodeSet.nodeEventSet = new Map()
       commonFunc.objInit(propWfDesign.value)
       done()
@@ -606,6 +644,9 @@ export default {
         edgeTextDraggable: true, // 允许连线文本可以拖动
         snapToGrid: false,
         adjustEdge: true,
+        // 允许拖动已有连接线的起点/终点，实现不删除连线的情况下重新指向新节点
+        // 拖动后边的 id 不变，保存在 nodeEventSet 等 Map 中的事件配置不会丢失
+        adjustEdgeStartAndEnd: true,
         keyboard: {
           enabled: true,
           shortcuts: [
@@ -677,8 +718,6 @@ export default {
         },
       })
 
-      // 官方事件类型api地址：https://site.logic-flow.cn/api/event-center
-      // 常用事件类型：node:click、node:mouseleave（鼠标离开）、node:delete（删除节点）、node:dragstart（节点拖拽开始）、node:drop（节点拖拽结束）
       wf.on('node:click,edge:click', (data) => {
         // console.log("节点、连线点击事件：", data)
         // 根据节点类型，可以自定设置属性
@@ -757,6 +796,11 @@ export default {
       }
       // console.log("还原wfGraphData:", wfGraphData)
       if (wfGraphData) {
+        // TODO 调试：确认后台返回的 custom-text 坐标是否正确
+        try {
+          console.log("[加载调试] 后台返回的 custom-text 节点数据：",
+            JSON.parse(wfGraphData).nodes.filter(n => n.type === 'custom-text'))
+        } catch (e) { /* 调试代码，解析失败不影响主流程 */ }
         wf.render(JSON.parse(wfGraphData)) // 数据渲染
         stateData.wfBaseInfoSet = propWfDesign.value.curdFormData.wfBaseInfoSet
         // 修复bug：整体替换后 prop 对象上没有 pageLoad 属性，导致首次点击审批图标时报
@@ -772,6 +816,8 @@ export default {
           stateData.wfNodeSet.nodeViewSet = new Map(parsedData.wfNodeSet.nodeViewSet);
           stateData.wfNodeSet.nodeJoinUsersSet = new Map(parsedData.wfNodeSet.nodeJoinUsersSet);
           stateData.wfNodeSet.nodeEventExecSort = new Map(parsedData.wfNodeSet.nodeEventExecSort);
+          // 兼容历史数据：早期保存的工作流中没有 nodeDelayMinutes 字段
+          stateData.wfNodeSet.nodeDelayMinutes = new Map(parsedData.wfNodeSet.nodeDelayMinutes || []);
           stateData.wfNodeSet.nodeEventSet = new Map(parsedData.wfNodeSet.nodeEventSet);
         }
         // console.log("最后输出大变量：", stateData.wfNodeSet)
@@ -780,6 +826,7 @@ export default {
         stateData.wfNodeSet.nodeViewSet = new Map()
         stateData.wfNodeSet.nodeJoinUsersSet = new Map()
         stateData.wfNodeSet.nodeEventExecSort = new Map()
+        stateData.wfNodeSet.nodeDelayMinutes = new Map()
         stateData.wfNodeSet.nodeEventSet = new Map()
         wf.render(stateData.renderData) // 数据渲染
       }

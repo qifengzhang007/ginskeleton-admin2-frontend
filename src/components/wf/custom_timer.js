@@ -46,7 +46,7 @@ class CustomCircleModel extends CircleNodeModel {
             // 自定义文本坐标：向下移动 40px
             value: textValue,
             x: data.x,
-            y: data.y
+            y: data.y+46
         };
         // 自定义业务需要的属性字段
         data.properties = {

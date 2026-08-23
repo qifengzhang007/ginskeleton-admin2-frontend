@@ -39,7 +39,7 @@ class CustomTextModel extends TextNodeModel {
     // 设置节点样式
     getNodeStyle() {
         const style = super.getNodeStyle();
-        style.stroke = '#424242';
+        style.stroke = '#9ba2b0ff';
         style.fill = '#ffffff';
         style.strokeWidth = 1;
         return style;

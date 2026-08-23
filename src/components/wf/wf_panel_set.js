@@ -21,22 +21,26 @@ export default {
             },
             {
                 type: 'custom-approve',
+                text: '审批节点',
                 label: '审批节点',
                 icon: panelApproveIcon
             },
             {
                 type: 'custom-diverge',
+                text: '分支节点',
                 label: '分支节点',
                 icon: panelDivergeIcon
             },
             {
                 type: 'custom-merge',
+                text: '合并节点',
                 label: '合并节点',
                 icon: panelMergeIcon
             },
             {
                 type: 'custom-timer',
-                label: '定时任务',
+                text: '延时处理',
+                label: '延时节点',
                 icon: panelTimerIcon
             },
             {
