@@ -1,26 +1,25 @@
 <template>
   <div>
-    <el-dialog v-model="propSelect.isShow" :title="propSelect.title.length > 1 ? propSelect.title : 'JavaScript 事件表达式'"
-      width="50%" draggable top="10vh" @close="fClose">
+    <el-dialog v-model="propSelect.isShow" :title="propSelect.title.length > 1 ? propSelect.title : 'JavaScript 事件表达式'" width="50%" draggable top="10vh" @close="fClose">
       <template #header>
         <div>
           <el-icon>
             <Search color="#606060FF" />
           </el-icon>
           {{ propSelect.title.length > 1 ? propSelect.title : 'JavaScript 事件表达式' }}
+          <br />
+          {{ propWfNodeSet.nodeType }}
         </div>
       </template>
       <el-tabs v-model="tabActiveName" @tab-click="fTabsClick">
         <el-tab-pane label="javaScript 表达式" name="jsCode">
           <div style="margin-bottom: 10px">
-            <el-input type="textarea" :rows="10" v-model="propWfNodeSet.tempShowEventJsExpr" style="width:calc(100%)"
-              :placeholder="eventJsExprExample" />
+            <el-input type="textarea" :rows="10" v-model="propWfNodeSet.tempShowEventJsExpr" style="width:calc(100%)" :placeholder="eventJsExprExample" />
           </div>
         </el-tab-pane>
         <el-tab-pane label="sql 表达式" name="sqlCode">
           <div style="margin-bottom: 10px">
-            <el-input type="textarea" :rows="10" v-model="propWfNodeSet.tempShowEventSqlExpr" style="width:calc(100%)"
-              :placeholder="eventSqlExprExample" />
+            <el-input type="textarea" :rows="10" v-model="propWfNodeSet.tempShowEventSqlExpr" style="width:calc(100%)" :placeholder="eventSqlExprExample" />
           </div>
         </el-tab-pane>
       </el-tabs>

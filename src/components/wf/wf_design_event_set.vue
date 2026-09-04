@@ -4,11 +4,9 @@
       <el-tag type="primary">当前元素类型：{{ propWfNodeSet.nodeType === 'polyline' ? 'Line' : 'Node ' }}</el-tag>
       <span style="display: inline-block;width: 20px"></span>
       <el-tag type="danger">提交事件优先级:</el-tag>
-      <el-input-number controls-position="right" v-model="propWfNodeSet.tmpShowEventExecSort" size="small" :min="1"
-        :max="9" />
+      <el-input-number controls-position="right" v-model="propWfNodeSet.tmpShowEventExecSort" size="small" :min="1" :max="9" />
     </div>
-    <el-table style="width: 100%" highlight-current-row size="small" max-height="250" :data="propWfNodeSet.actionEvent"
-      :row-class-name="filterRow">
+    <el-table style="width: 100%" highlight-current-row size="small" max-height="250" :data="propWfNodeSet.actionEvent" :row-class-name="filterRow">
       <el-table-column prop="type" label="事件类型" width="120" />
       <el-table-column prop="action" label="触发动作" width="110" />
       <el-table-column prop="isActive" label="状态" width="80">
@@ -30,16 +28,17 @@
       </el-table-column>
     </el-table>
 
-    <div style="margin-top: 20px;">
-      <el-tag type="warning">延时节点配置(只有延时节点才生效)：</el-tag>
+    <div style="margin-top: 20px;" v-if="propWfNodeSet.nodeType === 'custom-timer'">
+      <div style="display: block;height: 10px;border-bottom: 1px solid lightgray;margin-bottom: 20px;"></div>
+      <el-tag type="primary">延时节点配置：</el-tag>
       <span style="display: inline-block;width: 20px"></span>
-      <el-tag type="danger">延时分钟:</el-tag>
-      <el-input-number controls-position="right" v-model="propWfNodeSet.tmpDelayMinutes" size="small" :min="1"
-        :max="9" />
+      <el-tag type="danger">延时分钟:</el-tag> &nbsp;&nbsp;
+      <el-input-number controls-position="right" v-model="propWfNodeSet.tmpDelayMinutes" size="small" :min="1" :max="9" />
+      <span style="display:block;height: 10px;"></span>
+      <el-tag type="warning">注意：延时节点事件是后台驱动，只支持sql表达式，不支持js表达式。</el-tag>
     </div>
 
-    <WfDesignEventExpr :propWfNodeSet="propWfNodeSet" :propSelect="propSetEventExpr"
-      @fSetApproveEventSaveCallback="fSetApproveEventSaveCallback" />
+    <WfDesignEventExpr :propWfNodeSet="propWfNodeSet" :propSelect="propSetEventExpr" @fSetApproveEventSaveCallback="fSetApproveEventSaveCallback" />
   </div>
 </template>
 
@@ -97,7 +96,7 @@ propFormPage.value.curdFormData.status = 1;`,
         propWfNodeSet.value.actionEvent[stateData.setEventRelaCurRowIndex].eleId = curEleId
         propWfNodeSet.value.actionEvent[stateData.setEventRelaCurRowIndex].jsCode = eventJsExpr
         propWfNodeSet.value.actionEvent[stateData.setEventRelaCurRowIndex].sqlCode = eventSqlExpr
-        console.log(propWfNodeSet.value.actionEvent)
+        // console.log(propWfNodeSet.value.actionEvent)
       } else {
         console.log("当前没有关联行")
       }
@@ -118,7 +117,19 @@ propFormPage.value.curdFormData.status = 1;`,
       if (needHideNodeType.includes(propWfNodeSet.value.nodeType)) {
         return 'hide-row'
       }
+
+      //针对定时节点 - 只保留提交事件即可
+      needHideNodeType = ['custom-timer']
+      if (needHideNodeType.includes(propWfNodeSet.value.nodeType)) {
+        if (!(row.row.type === "wfNext" || row.row.type === "wfLeave" || row.row.type === "wfBack")) {
+          return 'hide-row'
+        }
+      }
       return ''
+    }
+
+    const fTest = () => {
+      console.log("测试数据-propWfNodeSet：", propWfNodeSet.value)
     }
 
     return {
@@ -127,7 +138,8 @@ propFormPage.value.curdFormData.status = 1;`,
       fSetApproveEvent,
       fSetApproveEventSaveCallback,
       propWfNodeSet,
-      filterRow
+      filterRow,
+      fTest
     }
   }
 }

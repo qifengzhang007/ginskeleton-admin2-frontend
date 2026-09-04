@@ -1,7 +1,6 @@
 <template>
   <div>
-    <el-drawer v-model="propWfDesign.isShow" :before-close="fClose" :close-on-click-modal="false" direction="rtl"
-      :title="propWfDesign.drawerTitle" :size="drawerSize" resizable>
+    <el-drawer v-model="propWfDesign.isShow" :before-close="fClose" :close-on-click-modal="false" direction="rtl" :title="propWfDesign.drawerTitle" :size="drawerSize" resizable>
       <template #default>
         <SeekbarForDrawer />
         <Split :splitRatio="70">
@@ -12,8 +11,7 @@
             <div>
               <el-tabs v-model="activeTabName" @tab-click="fTabClick">
                 <el-tab-pane label="基本信息" name="first">
-                  <WfDesignBaseInfoSet :propWfBaseInfoSet="wfBaseInfoSet" @fWfDesignSaveCallback="fWfDesignSaveCallback"
-                    @fFormPageChange="fFormPageChange" />
+                  <WfDesignBaseInfoSet :propWfBaseInfoSet="wfBaseInfoSet" @fWfDesignSaveCallback="fWfDesignSaveCallback" @fFormPageChange="fFormPageChange" />
                 </el-tab-pane>
                 <el-tab-pane label="页面属性设置" name="second">
                   <WfDesignFormPageSet :propWfNodeSet="wfNodeSet" />
@@ -719,7 +717,7 @@ export default {
       })
 
       wf.on('node:click,edge:click', (data) => {
-        // console.log("节点、连线点击事件：", data)
+        console.log("节点、连线点击事件：", data)
         // 根据节点类型，可以自定设置属性
         // data.data.properties.startAtTime = '2025-07-08 00:00:00'
         // data.data.properties.startAfterSecond = '3600'
@@ -796,11 +794,6 @@ export default {
       }
       // console.log("还原wfGraphData:", wfGraphData)
       if (wfGraphData) {
-        // TODO 调试：确认后台返回的 custom-text 坐标是否正确
-        try {
-          console.log("[加载调试] 后台返回的 custom-text 节点数据：",
-            JSON.parse(wfGraphData).nodes.filter(n => n.type === 'custom-text'))
-        } catch (e) { /* 调试代码，解析失败不影响主流程 */ }
         wf.render(JSON.parse(wfGraphData)) // 数据渲染
         stateData.wfBaseInfoSet = propWfDesign.value.curdFormData.wfBaseInfoSet
         // 修复bug：整体替换后 prop 对象上没有 pageLoad 属性，导致首次点击审批图标时报
@@ -904,11 +897,10 @@ export default {
 
     // 使用防抖函数处理对象的数据状态变化 - 减少频繁触发的次数
     const fDebounceSaveNodeEvent = debounce((newVal) => {
-      const waitSaveNodeArray = ['custom-approve', 'custom-start', 'custom-stop', 'custom-diverge', 'custom-merge']
+      const waitSaveNodeArray = ['custom-approve', 'custom-start', 'custom-stop', 'custom-diverge', 'custom-merge', 'custom-timer']
       if (waitSaveNodeArray.includes(newVal.nodeType)) {
         // console.log("审批节点type：", newVal.nodeType )
         // console.log("审批节点Id：",  newVal.curSelectedNodeId)
-        // 暂停 watch 监听，避免保存操作触发循环
         pauseWatch.value = true
         //1.保存节点页面可视化配置参数
         fSaveCurNodeViewSet(newVal.nodeType + newVal.curSelectedNodeId)
