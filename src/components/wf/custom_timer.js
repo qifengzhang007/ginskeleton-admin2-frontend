@@ -46,7 +46,7 @@ class CustomCircleModel extends CircleNodeModel {
             // 自定义文本坐标：向下移动 40px
             value: textValue,
             x: data.x,
-            y: data.y+46
+            y: data.y + 46
         };
         // 自定义业务需要的属性字段
         data.properties = {
@@ -70,6 +70,16 @@ class CustomCircleModel extends CircleNodeModel {
 
         // 半径：控制圆形大小
         this.r = 35;
+        // 添加校验规则：定时节点不能主动连接到分支节点和合并节点
+        const noConnectToSpecialNodes = {
+            message: '定时节点不能连接到 [分支节点] 或 [合并节点]',
+            validate: (sourceNode, targetNode) => {
+                // 当目标节点是分支节点或合并节点时返回false，禁止连接
+                return !(targetNode.type === 'custom-diverge' || targetNode.type === 'custom-merge');
+            }
+        };
+        // 定时节点不能主动连接到分支节点和合并节点
+        this.sourceRules.push(noConnectToSpecialNodes);
     }
 }
 

@@ -100,6 +100,7 @@ declare module 'vue' {
     SystemSettingLoginFormCopy_right: typeof import('./components/system-setting/login-form/copy_right.vue')['default']
     SystemSettingLoginFormForm: typeof import('./components/system-setting/login-form/form.vue')['default']
     SystemSettingLoginFormTitle: typeof import('./components/system-setting/login-form/title.vue')['default']
+    SystemSettingOperatelog: typeof import('./components/system-setting/operate_log/index.vue')['default']
     SystemSettingOrganization: typeof import('./components/system-setting/organization/index.vue')['default']
     SystemSettingOrganizationCreate_edit: typeof import('./components/system-setting/organization/create_edit.vue')['default']
     SystemSettingOrganizationMembers: typeof import('./components/system-setting/organization-members/index.vue')['default']

@@ -35,7 +35,7 @@
       <el-tag type="danger">延时分钟:</el-tag> &nbsp;&nbsp;
       <el-input-number controls-position="right" v-model="propWfNodeSet.tmpDelayMinutes" size="small" :min="1" :max="9" />
       <span style="display:block;height: 10px;"></span>
-      <el-tag type="warning">注意：延时节点事件是后台驱动，只支持sql表达式，不支持js表达式。</el-tag>
+      <el-tag type="warning">注意：延时节点事件是后台驱动，只支持sql表达式，不支持js表达式(js代码会被忽略)。</el-tag>
     </div>
 
     <WfDesignEventExpr :propWfNodeSet="propWfNodeSet" :propSelect="propSetEventExpr" @fSetApproveEventSaveCallback="fSetApproveEventSaveCallback" />
@@ -118,10 +118,10 @@ propFormPage.value.curdFormData.status = 1;`,
         return 'hide-row'
       }
 
-      //针对定时节点 - 只保留提交事件即可
+      //针对定时节点 - 只保留提交事件即可，离开+退回事件不需要 || row.row.type === "wfLeave" || row.row.type === "wfBack"
       needHideNodeType = ['custom-timer']
       if (needHideNodeType.includes(propWfNodeSet.value.nodeType)) {
-        if (!(row.row.type === "wfNext" || row.row.type === "wfLeave" || row.row.type === "wfBack")) {
+        if (!(row.row.type === "wfNext")) {
           return 'hide-row'
         }
       }
