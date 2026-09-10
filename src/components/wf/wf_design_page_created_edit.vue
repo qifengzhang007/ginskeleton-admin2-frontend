@@ -640,7 +640,11 @@ export default {
         edgeCreateOnClick: false,
         nodeTextDraggable: true, // 允许节点文本可以拖动
         edgeTextDraggable: true, // 允许连线文本可以拖动
-        snapToGrid: false,
+        // 开启网格吸附：拖动节点时坐标自动对齐到 grid.size (12px) 的整数倍，
+        // 同尺寸节点 x 坐标一致即垂直对齐，连线不会产生折痕
+        snapToGrid: true,
+        // 对齐参考线的容差（默认 1px），调大后节点接近对齐位置时更易显示参考线
+        snaplineEpsilon: 5,
         adjustEdge: true,
         // 允许拖动已有连接线的起点/终点，实现不删除连线的情况下重新指向新节点
         // 拖动后边的 id 不变，保存在 nodeEventSet 等 Map 中的事件配置不会丢失
