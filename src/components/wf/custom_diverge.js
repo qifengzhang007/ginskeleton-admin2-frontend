@@ -78,6 +78,17 @@ class CustomDiamondModel extends DiamondNodeModel {
         // 设置菱形的宽度、高度
         this.rx = 40
         this.ry = 50
+        // 添加校验规则：分支节点(custom-diverge)的出线不能直接连接到分支节点和合并节点
+        // 分支为无条件全量分叉，其出线需一次性批量提交到真实审批节点；
+        // 若出线直接指向分支/合并节点(自动节点)，将无法并入批量提交，故在设计模板时即禁止
+        const noConnectToSpecialNodes = {
+            message: '分支节点的出线不能连接到 [分支节点] 或 [合并节点]',
+            validate: (sourceNode, targetNode) => {
+                // 当目标节点是分支节点或合并节点时返回false，禁止连接
+                return !(targetNode.type === 'custom-diverge' || targetNode.type === 'custom-merge');
+            }
+        };
+        this.sourceRules.push(noConnectToSpecialNodes);
     }
 }
 

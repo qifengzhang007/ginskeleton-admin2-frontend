@@ -15,8 +15,13 @@
                 <div>
                   <el-row justify="space-between">
                     <el-col :span="24">
-                      <el-form-item label="审批意见">
-                        <span style="color: red">*</span>
+                      <el-form-item label="审批意见(快速选择)">
+                        <div style="display: block;height: 30px;margin-bottom: 10px;">
+                          <el-select v-model="propFormPage.curdFormData.selectedApproveIdeas" placeholder="快速审批意见" style="width: 180px" :disabled="wfApproveIdeasForbin" @change="fSelectApproveIdesChange" size="small">
+                            <el-option v-for="item in approveIdeasList" :key="item.value" :label="item.label" :value="item.value" />
+                          </el-select>
+                          <span style="color: red;margin-left: 10px;">*</span>
+                        </div>
                         <el-input clearable type="textarea" v-model="propFormPage.curdFormData.approve_ideas" :rows="5" maxlength="1024" show-word-limit :disabled="wfApproveIdeasForbin" />
                       </el-form-item>
                     </el-col>
@@ -288,6 +293,23 @@ export default {
       wfFinishShowNotifyBtnRelaCol: 24,
       wfFinishShowNotifyBtnRelaCo2: 0,
       wfAbortIsShow: false,
+      // 审批意见快速选择列表
+      approveIdeasList: [
+        {
+          label: '同意',
+          value: '同意'
+        },
+        {
+          label: '保存',
+          value: '保存'
+        },
+        {
+          label: '退回',
+          value: '退回'
+        },
+      ],
+      // 已经选择的审批意见
+      selectedApproveIdeas: ''
     })
 
     const fTabsChange = (tabName) => {
@@ -990,6 +1012,25 @@ export default {
       }
     }
 
+    const fSelectApproveIdesChange = (item) => {
+      console.log("选择的审批意见：", item)
+      const currentIdeas = propFormPage.value.curdFormData.approve_ideas
+      // 已存在自定义审批意见(长度>5)时，需用户确认后才能覆盖
+      if (currentIdeas && currentIdeas.length > 5) {
+        ElMessageBox.confirm('已经存在自定义审批意见，是否覆盖？', '提示', {
+          confirmButtonText: '确认',
+          cancelButtonText: '取消',
+          type: 'warning',
+        }).then(() => {
+          propFormPage.value.curdFormData.approve_ideas = item
+        }).catch(() => {
+          // 用户取消，不覆盖已有的自定义审批意见
+        })
+      } else {
+        propFormPage.value.curdFormData.approve_ideas = item
+      }
+    }
+
     // 调试函数
     const fDebug = () => {
       // console.log("流程图组件变量-wfNodeSet：", wfDriverBusinessGraphRef.value.wfNodeSet)
@@ -1020,7 +1061,8 @@ export default {
       fClose,
       fMergeSpanMethod,
       fWfFinishNotify,
-      fWfAbort
+      fWfAbort,
+      fSelectApproveIdesChange
     }
   }
 }

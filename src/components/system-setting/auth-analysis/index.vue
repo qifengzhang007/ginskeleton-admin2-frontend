@@ -5,14 +5,13 @@
         <div class="tableList-area">
           <div class="toolBanner">
             用户姓名:
-            <el-input clearable v-model="tableList.searchKeyWords.name" placeholder="关键词" class="keyWordsInput" />
+            <el-input clearable v-model="tableList.searchKeyWords.real_name" placeholder="关键词" class="keyWordsInput" />
             <el-button-group v-if="tableList.buttonGroupIsShow">
               <el-button type="primary" @click="fSearch" icon="Search" v-if="tableList.buttonList.select">查询</el-button>
             </el-button-group>
           </div>
 
-          <el-table :highlight-current-row="true" :style="tableList.style" :height="tableList.style.height"
-            :data="tableList.data" ref="tableRef" @row-click="fTableRowClick">
+          <el-table :highlight-current-row="true" :style="tableList.style" :height="tableList.style.height" :data="tableList.data" ref="tableRef" @row-click="fTableRowClick">
             <!--            <el-table-column prop="id" label="id" width="160" sortable fixed/>-->
             <!--    ↓↓↓↓   业务字段  ↓↓↓↓   -->
 
@@ -20,8 +19,7 @@
               <template #default="scope">
 
                 <span style="display:block;">{{ scope.row.real_name }}
-                  <el-badge value="模拟该用户" :offset="[40, 0]" @click.stop="fAdminMocOtherUser(scope.row.id)"
-                    class="moc_user_style">
+                  <el-badge value="模拟该用户" :offset="[40, 0]" @click.stop="fAdminMocOtherUser(scope.row.id)" class="moc_user_style">
                   </el-badge>
                 </span>
                 <span class="sub-title" v-html="scope.row.post_name"></span>
@@ -40,9 +38,7 @@
     <template v-slot:right>
       <el-scrollbar :style="leftTreeContainerFixHeight" :height="leftTreeContainerFixHeight.height">
         <div class="auth-list-title">已分配权限列表</div>
-        <el-tree :expand-on-click-node="false" :highlight-current="true" node-key="id" :current-node-key="1"
-          empty-text="暂无数据" :props="rightTree.props" :data="rightTree.data"
-          :default-expanded-keys="rightTree.needExpandedKeys">
+        <el-tree :expand-on-click-node="false" :highlight-current="true" node-key="id" :current-node-key="1" empty-text="暂无数据" :props="rightTree.props" :data="rightTree.data" :default-expanded-keys="rightTree.needExpandedKeys">
           <template #default="{ node, data }">
             <span class="tree-node">
               <template v-if="data.node_type === 'dept'">
@@ -111,7 +107,7 @@ export default {
       tableList: {
         // 查询相关的关键词
         searchKeyWords: {
-          name: '',
+          real_name: '',
           page: 1,
           limit: 20
         },

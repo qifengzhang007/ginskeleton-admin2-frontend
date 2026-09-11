@@ -17,7 +17,9 @@
                   <WfDesignFormPageSet :propWfNodeSet="wfNodeSet" />
                 </el-tab-pane>
                 <el-tab-pane label="参与人设置" name="third">
-                  <WfDesignJoinUsersSet :propWfNodeSet="wfNodeSet" />
+                  <!-- 审批人只针对流程节点(含分支、合并节点)，连接线不设置任何审批人 -->
+                  <el-empty v-if="wfNodeSet.nodeType === 'polyline'" description="连接线不设置审批人，审批人仅针对流程节点(含分支、合并节点)" :image-size="80" />
+                  <WfDesignJoinUsersSet v-else :propWfNodeSet="wfNodeSet" />
                 </el-tab-pane>
                 <el-tab-pane label="事件设置" name="fourth">
                   <WfDesignEventSet :propWfNodeSet="wfNodeSet" />
@@ -352,6 +354,17 @@ export default {
       console.log("当前节点加载的审批人信息：", nodeJoinUsersSet)
     }
 
+    // 重置节点审批人配置为默认空值
+    // 连接线(polyline)不设置任何审批人，选中连接线时需清空审批人状态，避免上一个审批节点的数据残留显示
+    const fResetNodeApproveUsers = () => {
+      stateData.wfNodeSet.approveMethod = 1
+      stateData.wfNodeSet.approveUsers.setUserList = []
+      stateData.wfNodeSet.approveUsers.setPostList = []
+      stateData.wfNodeSet.approveUsers.findUserBySqlExpr = ''
+      stateData.wfNodeSet.approveUsers.findUserBySqlExprReplace = ''
+      stateData.wfNodeSet.excludeUsers = []
+    }
+
     // 节点事件相关的逻辑保存
     //1. 保存节点事件执行排序(提交事件优先级，只针对连接线生效)
     const fSaveNodeEventExecSort = (curNodeId) => {
@@ -507,7 +520,8 @@ export default {
         }
       }
       cleanMap(stateData.wfNodeSet.nodeViewSet)
-      cleanMap(stateData.wfNodeSet.nodeJoinUsersSet)
+      // 审批人(参与人)：只针对流程节点(custom-*)，连接线(polyline)不设置任何审批人，防御性剔除
+      cleanMap(stateData.wfNodeSet.nodeJoinUsersSet, 'custom-')
       // 提交事件优先级：只保留连接线(polyline)的配置
       cleanMap(stateData.wfNodeSet.nodeEventExecSort, 'polyline')
       // 延时分钟数：只保留延时节点(custom-timer)的配置
@@ -754,6 +768,9 @@ export default {
             fLoadCurNodeViewSet(stateData.wfNodeSet.nodeType + data.data.id, stateData.wfBaseInfoSet.pageCode)
             // 2. 加载节点审批人配置参数
             fLoadNodeApproveUsers(stateData.wfNodeSet.nodeType + data.data.id)
+          } else {
+            // 连线不设置审批人：清空审批人状态，避免上一个审批节点的数据残留显示
+            fResetNodeApproveUsers()
           }
           // 3. 加载节点事件配置参数
           fLoadNodeEvent(stateData.wfNodeSet.nodeType + data.data.id)
