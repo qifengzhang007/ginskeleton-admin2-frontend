@@ -6,22 +6,17 @@
         <el-input clearable v-model="tableList.searchKeyWords.title" placeholder="关键词" class="keyWordsInput" />
         <el-button-group v-if="tableList.buttonGroupIsShow">
           <el-button type="primary" @click="fSearch" icon="Search" v-if="tableList.buttonList.select">查询</el-button>
-          <el-button type="success" @click="fCreateEdit('insert')" icon="Plus"
-            v-if="tableList.buttonList.insert">新增</el-button>
-          <el-button type="primary" @click="fCreateEdit('update')" icon="Edit"
-            v-if="tableList.buttonList.update">修改</el-button>
-          <el-button type="danger" @click="fDelete('delete')" icon="Delete"
-            v-if="tableList.buttonList.delete">批量删除</el-button>
-          <el-button type="success" @click="fStartApprove" icon="Plus"
-            v-if="tableList.buttonList.insert">启动审批</el-button>
+          <el-button type="success" @click="fCreateEdit('insert')" icon="Plus" v-if="tableList.buttonList.insert">新增</el-button>
+          <el-button type="primary" @click="fCreateEdit('update')" icon="Edit" v-if="tableList.buttonList.update">修改</el-button>
+          <el-button type="danger" @click="fDelete('delete')" icon="Delete" v-if="tableList.buttonList.delete">批量删除</el-button>
+          <el-button type="success" @click="fStartApprove" icon="Plus" v-if="tableList.buttonList.insert">启动审批</el-button>
 
         </el-button-group>
       </div>
 
-      <el-table border :highlight-current-row="true" :style="tableList.style" :height="tableList.style.height"
-        :data="tableList.data" ref="tableRef" @row-click="fTableRowClick">
+      <el-table border :highlight-current-row="true" :style="tableList.style" :height="tableList.style.height" :data="tableList.data" ref="tableRef" @row-click="fTableRowClick">
         <TableHeader1 />
-        <el-table-column prop="approve_no" label="流程审批信息" sortable show-overflow-tooltip width="200" align="center">
+        <el-table-column prop="approve_no" label="流程审批信息" sortable show-overflow-tooltip width="250" align="center">
           <template #default="scope">
             <template v-if="scope.row.wf_is_started === 0">
               <el-link type="danger" @click="fStartApprove(scope.row)" underline="never">启动审批 / 修改</el-link>
@@ -30,6 +25,8 @@
             </template>
             <template v-else>
               <el-link type="primary" @click="fStartApprove(scope.row)" underline="never">流程追踪/审批</el-link>
+              <br />
+              <span style="color: #b3b3b3ff;"> {{ scope.row.approve_no }}</span>
             </template>
           </template>
         </el-table-column>
@@ -133,7 +130,7 @@ export default {
           // 工作流需要的字段（必须在表单添加）
           form_id_uuid: '',  // 业务表单的id（uuid）, 文本类型， 用于后台统一存储业务表单的唯一id
           wf_commit_user_id: userStore.getUserInfo.id,  // 流程发起人userid - 表单中必须存储(可以是当前登录人或者表单中的创建人字段)
-          wf_commit_user_info:  'xxxx部门' + '/ ' + userStore.getUserInfo.real_name, // 流程发起人部门岗位信息
+          wf_commit_user_info: 'xxxx部门' + '/ ' + userStore.getUserInfo.real_name, // 流程发起人部门岗位信息
           approve_no: '',  //wf-buttonCreateEdit-000013
           form_page_code: 'LeaveRequestForm', //该值保持与 create_edit_form.vue 中的 name 名称一致
           approve_ideas: '',  //审核意见， 默认值为空字符串即可
