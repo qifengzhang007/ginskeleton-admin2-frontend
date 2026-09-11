@@ -105,6 +105,12 @@ propFormPage.value.curdFormData.status = 1;`,
 
     // 根据条件，隐藏部分元素
     const filterRow = (row, rowIndex) => {
+      // 分支节点(custom-diverge)分叉出的连线，不允许设置任何事件表达式
+      // 一旦表达式出错，分支后的流程没有审批人继续处理，故隐藏全部事件行
+      if (propWfNodeSet.value.nodeType === 'polyline' && propWfNodeSet.value.isLineFromDiverge) {
+        return 'hide-row'
+      }
+
       let needHideNodeType = ['polyline']
       // 如果是连接线，只允许编写提交、退回相关的事件设置
       if (needHideNodeType.includes(propWfNodeSet.value.nodeType)) {

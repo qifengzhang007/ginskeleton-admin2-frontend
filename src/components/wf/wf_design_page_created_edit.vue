@@ -127,6 +127,7 @@ export default {
         nodeType: '', // 节点类型：node=审批节点，line = 节点连接线
         // 配置页面的可视性
         curSelectedNodeId: '',  //记录当前选中的节点ID
+        isLineFromDiverge: false, // 当前选中的连线是否由分支节点(custom-diverge)分叉产生
         curNodeViewSet: {},  //记录当前节点关于页面可视化设置数组列表
         curNodeViewSetArray: [],  //用于渲染界面数据(属于临时展示性数据)
         nodeViewSet: new Map(),  // 所有节点关于页面可视化、只读性配置全量信息
@@ -591,6 +592,7 @@ export default {
       // 关闭按钮销毁变量
       stateData.wfNodeSet.nodeType = ''
       stateData.wfNodeSet.curSelectedNodeId = ''
+      stateData.wfNodeSet.isLineFromDiverge = false
       stateData.wfNodeSet.excludeUsers = []
       stateData.wfNodeSet.curNodeViewSet = {}
       stateData.wfNodeSet.curNodeViewSetArray = []
@@ -732,6 +734,14 @@ export default {
 
         stateData.wfNodeSet.nodeType = data.data.type
         stateData.wfNodeSet.curSelectedNodeId = data.data.id
+        // 判断当前选中的连线是否由分支节点(custom-diverge)分叉产生
+        // 分支后的连线不允许设置事件表达式，避免表达式出错后没有审批人继续处理
+        let isLineFromDiverge = false
+        if (data.data.type === 'polyline' && data.data.sourceNodeId) {
+          const sourceNodeModel = wf.getNodeModelById(data.data.sourceNodeId)
+          isLineFromDiverge = sourceNodeModel?.type === 'custom-diverge'
+        }
+        stateData.wfNodeSet.isLineFromDiverge = isLineFromDiverge
         //console.log("节点nodeType：", stateData.wfNodeSet.nodeType, " 节点ID：", stateData.wfNodeSet.curSelectedNodeId, "wfBaseInfoSet.pageCode:", stateData.wfBaseInfoSet.pageCode)
         if (!stateData.wfBaseInfoSet.pageCode) {
           // alert("请在右侧基本信息页签绑定表单页面")
