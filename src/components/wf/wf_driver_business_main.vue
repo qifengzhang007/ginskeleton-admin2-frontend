@@ -373,7 +373,6 @@ export default {
         // 提交加签(后置) 操作
         wfDriverBusinessGraphRef.value.fWfAction('wfNextAfter')
         wfFinishClosePage()
-        context.emit('fCreateEditCallback')
       }
 
     }
@@ -726,12 +725,10 @@ export default {
       stateData.isSubmitting = false
       // 每一次渲染流程图后，都需要控制节点元素的动态显示、编辑性
       fControlNodeEleDynamicShow()
-      // 操作操作完毕 - 刷新主界面数据
-      // 流程追踪页面总是被流程管理弹出页面或者业务表单的弹出页面嵌套，所有流程弹界面继续刷新数据展示主界面
-      context.emit('fCreateEditCallback')
-      // 关闭弹出页面
+      // 操作操作完毕 - 关闭弹出页面（由 fClose 统一刷新主界面数据）
       wfFinishClosePage()
     }
+
 
 
     // (退回)上一步：调用子组件的fWfAction函数
@@ -757,9 +754,7 @@ export default {
       await wfDriverBusinessGraphRef.value.fWfAction(wfAction)
       // 每一次渲染流程图后，都需要控制节点元素的动态显示、编辑性
       fControlNodeEleDynamicShow()
-      // 操作操作完毕 - 刷新主界面数据
-      context.emit('fCreateEditCallback')
-      // 关闭弹出页面
+      // 操作操作完毕 - 关闭弹出页面（由 fClose 统一刷新主界面数据）
       wfFinishClosePage()
     }
 
@@ -949,6 +944,8 @@ export default {
       // 业务表单字段重置
       commonFunc.objInit(propFormPage.value.curdFormData)
       propFormPage.value.isShowForWf = false
+      // 流程追踪页面-被关闭，也刷新主页面-让已读消息消失
+      context.emit('fCreateEditCallback')
     }
     // 表格行数据相同 - 合并（根据 node_title 字段值进行合并）
     const fMergeSpanMethod = ({ row, column, rowIndex, columnIndex }) => {

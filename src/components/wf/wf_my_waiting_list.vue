@@ -18,8 +18,7 @@
                     <span class="wait-item-sub-title">
                         {{ item.wf_sub_title }}
                         &NonBreakingSpace;
-                        <template v-if="item.wf_handler_flag === '4'"> <el-tag type="info"
-                                size="small">抄送/知会</el-tag></template>
+                        <template v-if="item.wf_handler_flag === '4'"> <el-tag type="info" size="small">抄送/知会</el-tag></template>
                         <template v-else>
                             <el-tag type="primary" size="small">待处理</el-tag>
                         </template>
@@ -34,7 +33,7 @@
 </template>
 <script>
 import { reactive, toRefs, onMounted } from "vue";
-import { myWaitList, getOne } from '@/api/wf/manage'
+import { myWaitList, getOne, setNoticeReaded } from '@/api/wf/manage'
 // 导入工作流组件 - 开
 import WfDriverBusinessMain from '@/components/wf/wf_driver_business_main.vue'
 import { useRouteStore } from "@/store/system-setting/route";
@@ -73,6 +72,14 @@ export default {
                     stateData.curdCreateEditForBudget.curdFormData.action = 'approve'
                     stateData.curdCreateEditForBudget.drawerTitle = '业务审批'
                     stateData.curdCreateEditForBudget.isShowForWf = true
+
+                    // 知会消息设置为已读
+                    setNoticeReaded(item.wf_approve_no).then(res => {
+                        if (res.data.code === 200) {
+                            console.log("知会消息设置为已读成功")
+                        }
+                    })
+
                 }
 
             }).catch(errResp => {

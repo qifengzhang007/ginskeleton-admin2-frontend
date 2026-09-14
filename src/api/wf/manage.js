@@ -11,3 +11,8 @@ export const getOne = (params) => {
 export const myWaitList = (params) => {
   return axios.get('wf_manage/my_wait_list', params)
 }
+
+// 待办 - 知会消息设置为已读
+export const setNoticeReaded = (wfApproveNo) => {
+  return axios.post('wf_approve/read_mention_msg', { wf_approve_no: wfApproveNo })
+}
