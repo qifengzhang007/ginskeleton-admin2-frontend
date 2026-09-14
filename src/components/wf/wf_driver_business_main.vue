@@ -929,6 +929,11 @@ export default {
     }
 
     const fClose = () => {
+      // 守卫：通过 @close 事件二次触发时，isShowForWf 已为 false，跳过以避免重复刷新
+      // 仅在抽屉从打开→关闭的第一次调用时执行清理与 emit
+      if (!propFormPage.value.isShowForWf) {
+        return
+      }
       // 关闭弹窗时，中止流程按钮不显示
       stateData.wfAbortIsShow = false
       // 流程完成后，才显示流程抄送按钮，默认不显示

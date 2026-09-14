@@ -16,13 +16,11 @@
                 </el-checkbox-group>
                 &nbsp;&nbsp;
                 <el-button-group v-if="tableList.buttonGroupIsShow">
-                    <el-button type="primary" @click="fSearch" icon="Search"
-                        v-if="tableList.buttonList.select">查询</el-button>
+                    <el-button type="primary" @click="fSearch" icon="Search" v-if="tableList.buttonList.select">查询</el-button>
                 </el-button-group>
             </div>
 
-            <el-table border :highlight-current-row="true" :style="tableList.style" :height="tableList.style.height"
-                :data="tableList.data" ref="tableRef" @row-click="fTableRowClick">
+            <el-table border :highlight-current-row="true" :style="tableList.style" :height="tableList.style.height" :data="tableList.data" ref="tableRef" @row-click="fTableRowClick">
                 <!--    ↓↓↓↓   业务字段  ↓↓↓↓   -->
                 <el-table-column prop="wf_title" label="业务标题" sortable show-overflow-tooltip width="320" align="center">
                     <template #default="scope">
@@ -32,8 +30,7 @@
                     </template>
                 </el-table-column>
 
-                <el-table-column prop="wf_approve_no" label="审批编号" sortable show-overflow-tooltip width="310"
-                    align="center">
+                <el-table-column prop="wf_approve_no" label="审批编号" sortable show-overflow-tooltip width="310" align="center">
                     <template #default="scope">
                         <el-link type="primary" @click="fClickTrace(scope.row)">追踪流程</el-link>
                         <el-icon color="#0179f9" class="wf-trace-icon">
@@ -66,7 +63,7 @@
                         </template>
                     </template>
                 </el-table-column>
-                <el-table-column prop="wf_handler_flag" label="审批标签" sortable show-overflow-tooltip width="400">
+                <el-table-column prop="wf_handler_flag" label="审批标签" sortable show-overflow-tooltip width="300">
                     <template #default="scope">
                         <!--  1= wait 待办  2 = boot 发起  3= join 参与   -->
                         <template v-for="tag in scope.row.wf_handler_flag.split(',')">
@@ -77,6 +74,7 @@
                         </template>
                     </template>
                 </el-table-column>
+                <el-table-column prop="updated_at" label="更新时间" sortable show-overflow-tooltip />
             </el-table>
         </div>
         <div class="paging-area">
@@ -94,7 +92,7 @@ import { reactive, toRefs } from 'vue'
 import { show_button, view_button_list } from '@/api/system-setting/auth'
 import Paging from '@/components/common/paging.vue'
 import TableHeader2 from '@/components/common/table_header2.vue'
-import { list, getOne } from '@/api/wf/manage'
+import { list, getOne, setNoticeReaded } from '@/api/wf/manage'
 // 导入工作流组件 - 开
 import WfDriverBusinessMain from '@/components/wf/wf_driver_business_main.vue'
 
@@ -190,6 +188,14 @@ export default {
                     stateData.curdCreateEditForBudget.curdFormData.action = 'approve'
                     stateData.curdCreateEditForBudget.drawerTitle = '业务审批'
                     stateData.curdCreateEditForBudget.isShowForWf = true
+
+                    // 知会消息设置为已读
+                    setNoticeReaded(row.wf_approve_no).then(res => {
+                        if (res.data.code === 200) {
+                            console.log("知会消息设置为已读成功")
+                        }
+                    })
+
                 }
 
             }).catch(errResp => {
