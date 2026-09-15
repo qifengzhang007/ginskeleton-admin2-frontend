@@ -108,7 +108,7 @@ export default {
       // 左侧树形列表相关的变量
       leftTreeContainerFixHeight: {
         overflowX: "hidden",
-        height: (commonFunc.GetBrowserHeight() - 140) + 'px',
+        height: (commonFunc.GetBrowserHeight() - 160) + 'px',
         marginTop: "6px"
       },
       leftTree: {
