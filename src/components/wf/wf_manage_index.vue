@@ -81,7 +81,7 @@
                         </template>
                     </template>
                 </el-table-column>
-                <el-table-column prop="updated_at" label="更新时间" sortable show-overflow-tooltip />
+                <el-table-column prop="updated_at" label="更新时间" sortable show-overflow-tooltip  width="160"/>
             </el-table>
         </div>
         <div class="paging-area">
