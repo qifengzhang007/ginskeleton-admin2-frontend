@@ -17,7 +17,7 @@
                     <el-col :span="24">
                       <el-form-item label="审批意见(快速选择)">
                         <div style="display: block;height: 30px;margin-bottom: 10px;">
-                          <el-select v-model="propFormPage.curdFormData.selectedApproveIdeas" placeholder="快速审批意见" style="width: 180px" :disabled="wfApproveIdeasForbin" @change="fSelectApproveIdesChange" size="small">
+                          <el-select v-model="propFormPage.curdFormData.selectedApproveIdeas" placeholder="快速审批意见" style="width: 180px" :class="{ 'wf-approve-ideas-disabled': wfApproveIdeasForbin }" :disabled="wfApproveIdeasForbin" @change="fSelectApproveIdesChange" size="small">
                             <el-option v-for="item in approveIdeasList" :key="item.value" :label="item.label" :value="item.value" />
                           </el-select>
                           <span style="color: red;margin-left: 10px;">*</span>
@@ -1119,5 +1119,11 @@ div.el-drawer__footer,
 :deep(.el-dropdown:first-child button:first-child) {
   background-color: v-bind('wfBackBtnBgColor');
   cursor: v-bind('wfBackBtnCursor');
+}
+
+/* 审批意见禁止时 - select 主框背景色为浅灰色
+   全局 index.css 中 .el-select__wrapper.is-disabled 用了 !important 强制白色，此处需更高优先级覆盖 */
+:deep(.wf-approve-ideas-disabled .el-select__wrapper.is-disabled) {
+  background-color: #e4e7ed !important;
 }
 </style>
