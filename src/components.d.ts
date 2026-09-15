@@ -126,6 +126,8 @@ declare module 'vue' {
     WfWf_driver_business_main: typeof import('./components/wf/wf_driver_business_main.vue')['default']
     WfWf_loop_select_node: typeof import('./components/wf/wf_loop_select_node.vue')['default']
     WfWf_manage_index: typeof import('./components/wf/wf_manage_index.vue')['default']
+    WfWf_manage_inter: typeof import('./components/wf/wf_manage_inter.vue')['default']
+    WfWf_manage_intervention: typeof import('./components/wf/wf_manage_intervention.vue')['default']
     WfWf_my_waiting_list: typeof import('./components/wf/wf_my_waiting_list.vue')['default']
   }
 }

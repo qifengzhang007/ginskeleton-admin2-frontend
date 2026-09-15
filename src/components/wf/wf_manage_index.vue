@@ -17,10 +17,17 @@
                 &nbsp;&nbsp;
                 <el-button-group v-if="tableList.buttonGroupIsShow">
                     <el-button type="primary" @click="fSearch" icon="Search" v-if="tableList.buttonList.select">查询</el-button>
+                    <el-button type="primary" @click="fInterventionConfirm" icon="Position" v-if="tableList.buttonList.select">流程干预</el-button>
                 </el-button-group>
             </div>
 
-            <el-table border :highlight-current-row="true" :style="tableList.style" :height="tableList.style.height" :data="tableList.data" ref="tableRef" @row-click="fTableRowClick">
+            <el-table border :highlight-current-row="true" :style="tableList.style" :height="tableList.style.height" :data="tableList.data" @row-click="fTableRowClick">
+                <el-table-column label="" width="55" align="center">
+                    <template #default="scope">
+                        <!-- 注意：列表接口返回的数据无 id 字段，单选比较键使用流程编号 -->
+                        <el-radio :model-value="curRow.wf_approve_no" :value="scope.row.wf_approve_no" @click="fTableRowClick(scope.row)">&nbsp;</el-radio>
+                    </template>
+                </el-table-column>
                 <!--    ↓↓↓↓   业务字段  ↓↓↓↓   -->
                 <el-table-column prop="wf_title" label="业务标题" sortable show-overflow-tooltip width="320" align="center">
                     <template #default="scope">
@@ -82,6 +89,8 @@
         </div>
         <!--工作流组件做为子组件，用于控制(操作)表单界面的数据状态-->
         <WfDriverBusinessMain :propFormPage="curdCreateEditForBudget" @fCreateEditCallback="fCreateEditCallback" />
+        <!--流程干预(节点跳转)弹窗组件-->
+        <WfManageIntervention :propIntervention="interventionDialog" @fInterventionCallback="fInterventionCallback" />
     </div>
 </template>
 
@@ -91,23 +100,29 @@ import { useRouter } from 'vue-router'
 import { reactive, toRefs } from 'vue'
 import { show_button, view_button_list } from '@/api/system-setting/auth'
 import Paging from '@/components/common/paging.vue'
+import TableHeader1 from '@/components/common/table_header1.vue'
 import TableHeader2 from '@/components/common/table_header2.vue'
 import { list, getOne, setNoticeReaded } from '@/api/wf/manage'
 // 导入工作流组件 - 开
 import WfDriverBusinessMain from '@/components/wf/wf_driver_business_main.vue'
+// 流程干预(节点跳转)弹窗组件
+import WfManageIntervention from '@/components/wf/wf_manage_intervention.vue'
 
 export default {
     name: "WfManageIndex",
     components: {
+        TableHeader1,
         TableHeader2,
         Paging,
-        WfDriverBusinessMain
+        WfDriverBusinessMain,
+        WfManageIntervention
     },
     setup() {
         const router = useRouter()
         const stateData = reactive({
             bodyHeight: commonFunc.BodyHeight(),
-            tableRef: {},
+            // 表格单选选中的流程行数据
+            curRow: {},
             tableList: {
                 // 查询相关的关键词
                 searchKeyWords: {
@@ -139,6 +154,12 @@ export default {
                 isShowForWf: false,  // 表单审批时控制相关的工作流界面是否显示
                 curdFormData: {}
             },
+            // 流程干预(节点跳转)弹窗控制
+            interventionDialog: {
+                isShow: false,
+                title: '流程干预(节点跳转)',
+                wfApproveNo: ''
+            },
         })
 
         //界面元素鉴权后显示
@@ -158,9 +179,11 @@ export default {
             list(stateData.tableList.searchKeyWords).then(res => {
                 stateData.tableList.data = res.data.data.data
                 stateData.tableList.total = res.data.data.count
+                stateData.curRow = {}  // 数据集已变化，重置单选选中行
             }).catch(res => {
                 stateData.tableList.data = []
                 stateData.tableList.total = 0
+                stateData.curRow = {}
             })
         }
         // 分页组件回调函数
@@ -172,8 +195,9 @@ export default {
         const fFormatter = (row, column) => {
             return commonFunc.StatusMap[row.status]
         }
-        const fTableRowClick = (row, column, event) => {
-            stateData.tableRef.toggleRowSelection(row, undefined)
+        // 表格单选一行流程数据(radio 点击、行点击均可触发)
+        const fTableRowClick = (row) => {
+            stateData.curRow = row
         }
 
         // 点击流程编号 - 追踪流程详情
@@ -206,6 +230,21 @@ export default {
             fSearch()
         }
 
+        // 流程干预（本质就是节点自有跳转）- 打开流程干预弹窗，具体的步骤选择、审批人设置在弹窗组件内完成
+        const fInterventionConfirm = () => {
+            if (!stateData.curRow.wf_approve_no) {
+                commonFunc.Curd.FailTips('请先在表格中选中一条流程数据')
+                return
+            }
+            stateData.interventionDialog.wfApproveNo = stateData.curRow.wf_approve_no
+            stateData.interventionDialog.isShow = true
+        }
+
+        // 流程干预成功回调 - 刷新流程列表
+        const fInterventionCallback = () => {
+            fSearch()
+        }
+
         // 导出变量、函数
         return {
             ...toRefs(stateData),
@@ -214,7 +253,9 @@ export default {
             fFormatter,
             fTableRowClick,
             fClickTrace,
-            fCreateEditCallback
+            fCreateEditCallback,
+            fInterventionConfirm,
+            fInterventionCallback
         }
     }
 }
