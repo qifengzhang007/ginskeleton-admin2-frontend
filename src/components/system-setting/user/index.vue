@@ -115,7 +115,8 @@ export default {
           avatar: '',
           status: 1,
           wf_priority: 1,
-          wf_proxy_user_id: 0,
+          wf_pre_proxy_user_id: 0, // 前一个流程代理人userId
+          wf_proxy_user_id: 0,  // 最新的流程代理人userId
           wf_proxy_user_name: '',
           fr_auth_organization_post_id: 0,
           organization_post_name: '',
@@ -174,6 +175,7 @@ export default {
             stateData.curdCreateEdit.curdFormData.pass = '####*****####'  // 密码掩码，该掩码表示不对密码做任何操作
             delete stateData.curdCreateEdit.curdFormData['created_at']  // 去除更新无关的字段
             delete stateData.curdCreateEdit.curdFormData['updated_at']
+            console.log("更新操作")
           } else {
             return
           }

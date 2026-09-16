@@ -4,8 +4,7 @@
       <div class="header-banner-left">
         <span class="collapse">
           <el-icon>
-            <component @click="layoutStore.collapseExpandLeftMenu"
-              :is="layoutStore.layout.leftMenuIsShow ? 'ArrowLeft' : 'ArrowRight'" />
+            <component @click="layoutStore.collapseExpandLeftMenu" :is="layoutStore.layout.leftMenuIsShow ? 'ArrowLeft' : 'ArrowRight'" />
           </el-icon>
         </span>
         <span class="menu-nav">
@@ -21,8 +20,7 @@
           <img src="@/assets/images/moc_user.png" width="30px" height="30px" alt="模拟用户头像" />
         </template>
         <template v-else>
-          <el-avatar shape="square" fit="fill" style="background-color: white" :size="40"
-            :src="userStore.user.info.fullAvatarUrl" />
+          <el-avatar shape="square" fit="fill" style="background-color: white" :size="40" :src="userStore.user.info.fullAvatarUrl" />
         </template>
 
         <span :style="fMocUserStyle()">{{ userStore.user.info.real_name + userMocSufix }}</span>
@@ -43,9 +41,11 @@
         </el-dropdown>
 
       </div>
-      <!--引入个人资料编辑组件-->
-      <Profile :propCreateEdit="curdCreateEdit" />
     </div>
+    <!--引入个人资料编辑组件
+        注意：必须放在 .header-banner 容器外，因为 .header-banner 的 line-height: 64px 会被继承到
+        Profile 内部的抽屉以及 SelectUser 弹出框，导致弹窗内部(如关键词输入区域)行高变大、布局变形-->
+    <Profile :propCreateEdit="curdCreateEdit" />
     <el-dialog v-model="aboutAlert" title="" width="500" :draggable="true" top="15vh" center>
       <div style="font-weight:bold;text-align: center;font-size:14px;margin-bottom: 6px;">
         {{ aboutTitle }}
@@ -106,6 +106,8 @@ export default {
           phone: '',
           avatar: '',
           status: 1,
+          wf_pre_proxy_user_id: 0,
+          wf_proxy_user_id: 0,
           remark: '',
         }
       },
@@ -161,6 +163,9 @@ export default {
               stateData.curdCreateEdit.curdFormData.action = "update"
               stateData.curdCreateEdit.curdFormData = Object.assign({}, res.data.data)
               stateData.curdCreateEdit.curdFormData.pass = '####*****####'  // 密码使用功能掩码代替
+              // 
+              stateData.curdCreateEdit.curdFormData.wf_pre_proxy_user_id = stateData.curdCreateEdit.curdFormData.wf_proxy_user_id
+              console.log("item：", stateData.curdCreateEdit.curdFormData)
             }
           }).catch(errRes => {
             commonFunc.Curd.FailTips("获取个人信息出错：" + errRes.response.data.msg)
