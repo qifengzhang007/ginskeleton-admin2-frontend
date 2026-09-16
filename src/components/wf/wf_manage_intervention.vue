@@ -69,10 +69,10 @@
                 <div class="user-account">{{ user.user_name }} · 优先级 {{ user.wf_priority }}</div>
               </div>
               <el-select v-model="user.status" size="small" class="user-status-select">
-                  <!-- 审批人表 status 语义：0=待审批(未审核)，1=已审批(与步骤表相反) -->
-                  <el-option label="待审批" :value="0" />
-                  <el-option label="已审批" :value="1" />
-                </el-select>
+                <!-- 审批人表 status 语义：0=待审批(未审核)，1=已审批(与步骤表相反) -->
+                <el-option label="待审批" :value="0" />
+                <el-option label="已审批" :value="1" />
+              </el-select>
             </div>
           </div>
         </div>
@@ -80,9 +80,9 @@
     </div>
 
     <template #footer>
-        <div style="color: red;text-align: center;margin-bottom: 16px;">
-        <span >特别提示：流程干预的目的是修复个别审批步骤中极小的小问题，干预(跳转)——保存 后，请继续跳转到原始节点，回复流程状态!</span>
-        </div>
+      <div style="color: red;text-align: center;margin-bottom: 16px;">
+        <span>特别提示：流程干预的目的是修复个别审批步骤中极小的小问题，干预(跳转) ——> 保存 后，请继续跳转到原始节点，恢复流程状态!</span>
+      </div>
       <div class="dialog-footer">
         <el-button @click="fClose">取 消</el-button>
         <el-button type="primary" icon="Check" @click="fConfirm">确认干预</el-button>

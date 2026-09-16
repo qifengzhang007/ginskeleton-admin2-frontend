@@ -17,7 +17,7 @@
                 &nbsp;&nbsp;
                 <el-button-group v-if="tableList.buttonGroupIsShow">
                     <el-button type="primary" @click="fSearch" icon="Search" v-if="tableList.buttonList.select">查询</el-button>
-                    <el-button type="primary" @click="fInterventionConfirm" icon="Position" v-if="tableList.buttonList.select">流程干预</el-button>
+                    <el-button type="warning" @click="fInterventionConfirm" icon="Position" v-if="tableList.buttonList.intervention_confirm">流程干预</el-button>
                 </el-button-group>
             </div>
 
@@ -81,7 +81,7 @@
                         </template>
                     </template>
                 </el-table-column>
-                <el-table-column prop="updated_at" label="更新时间" sortable show-overflow-tooltip  width="160"/>
+                <el-table-column prop="updated_at" label="更新时间" sortable show-overflow-tooltip width="160" />
             </el-table>
         </div>
         <div class="paging-area">
@@ -142,6 +142,7 @@ export default {
                     delete: 'delete',
                     update: 'update',
                     select: 'select',
+                    intervention_confirm: 'intervention_confirm',
                 },
                 style: {
                     width: '100%',
