@@ -1,12 +1,12 @@
 <template>
-  <div :style="{height:bodyHeight}">
+  <div :style="{ height: bodyHeight }">
 
     <div class="tableList-area">
       <div class="toolBanner">
         用户名:
-        <el-input clearable v-model="tableList.searchKeyWords.user_name" placeholder="关键词" class="keyWordsInput"/>
+        <el-input clearable v-model="tableList.searchKeyWords.user_name" placeholder="关键词" class="keyWordsInput" />
         隶属部门:
-        <el-input clearable v-model="tableList.searchKeyWords.org_name" placeholder="关键词" class="keyWordsInput"/>
+        <el-input clearable v-model="tableList.searchKeyWords.org_name" placeholder="关键词" class="keyWordsInput" />
         <el-button-group v-if="tableList.buttonGroupIsShow">
           <el-button type="primary" @click="fSearch" icon="Search" v-if="tableList.buttonList.select">查询</el-button>
           <el-button type="success" @click="fCreateEdit('insert')" icon="Plus" v-if="tableList.buttonList.insert">新增</el-button>
@@ -16,44 +16,46 @@
       </div>
 
       <el-table border :highlight-current-row="true" :style="tableList.style" :height="tableList.style.height" :data="tableList.data" ref="tableRef" @row-click="fTableRowClick">
-        <TableHeader1/>
+        <TableHeader1 />
         <!--    ↓↓↓↓   业务字段  ↓↓↓↓   -->
 
-        <el-table-column prop="user_name" label="用户名" sortable show-overflow-tooltip/>
-        <el-table-column prop="real_name" label="姓名" sortable show-overflow-tooltip/>
-        <el-table-column prop="phone" label="联系方式" sortable show-overflow-tooltip/>
-        <el-table-column prop="login_times" label="登陆次数" sortable show-overflow-tooltip/>
-        <el-table-column prop="last_login_ip" label="最近登陆ip" sortable show-overflow-tooltip/>
-        <el-table-column prop="avatar" label="头像"  width="100" >
+        <el-table-column prop="user_name" label="用户名" sortable show-overflow-tooltip width="120" />
+        <el-table-column prop="real_name" label="姓名" sortable show-overflow-tooltip width="120" />
+        <el-table-column prop="phone" label="联系方式" sortable show-overflow-tooltip width="120" />
+        <el-table-column prop="wf_priority" label="流程审批优先级" sortable show-overflow-tooltip width="150" />
+        <el-table-column prop="wf_proxy_user_name" label="流程审批代理用户" sortable show-overflow-tooltip width="150" />
+        <el-table-column prop="login_times" label="登陆次数" sortable show-overflow-tooltip width="120" />
+        <el-table-column prop="last_login_ip" label="最近登陆ip" sortable show-overflow-tooltip width="150" />
+        <el-table-column prop="avatar" label="头像" width="100">
           <template #default="scope">
-            <Image width="40px" height="40px" :propImgShortPath="scope.row.avatar"/>
+            <Image width="40px" height="40px" :propImgShortPath="scope.row.avatar" />
           </template>
         </el-table-column>
 
         <!--     ↑↑↑↑   业务字段  ↑↑↑↑   -->
-        <el-table-column prop="status" label="状态" sortable show-overflow-tooltip :formatter="fFormatter"/>
-        <el-table-column prop="organization_post_name" label="隶属部门" sortable show-overflow-tooltip/>
-        <TableHeader2/>
+        <el-table-column prop="status" label="状态" sortable show-overflow-tooltip :formatter="fFormatter" width="120" />
+        <el-table-column prop="organization_post_name" label="隶属部门" sortable show-overflow-tooltip width="150" />
+        <TableHeader2 />
       </el-table>
     </div>
     <div class="paging-area">
-      <Paging :propPage="tableList" @fPageCallback="fPageCallback"/>
+      <Paging :propPage="tableList" @fPageCallback="fPageCallback" />
     </div>
 
     <!--    新增、修改组件： 需要两个必传参数：1.属性变量、2.新增或者修改后的回调函数 -->
-    <CreateEdit :propCreateEdit="curdCreateEdit" @fCreateEditCallback="fCreateEditCallback"/>
+    <CreateEdit :propCreateEdit="curdCreateEdit" @fCreateEditCallback="fCreateEditCallback" />
     <!--    删除组件 : 需要两个必传参数：1.属性变量、2.删除后的回调函数  -->
-    <DeleteDataDialog :propDelete="curdDelete" @fDeleteCallback="fDeleteCallback"/>
+    <DeleteDataDialog :propDelete="curdDelete" @fDeleteCallback="fDeleteCallback" />
 
   </div>
 </template>
 
 <script>
 import commonFunc from '@/libs/common_func'
-import {useRouter} from 'vue-router'
-import {reactive, toRefs} from 'vue'
-import {destroy, list} from '@/api/system-setting/user'
-import {show_button, view_button_list} from '@/api/system-setting/auth'
+import { useRouter } from 'vue-router'
+import { reactive, toRefs } from 'vue'
+import { destroy, list } from '@/api/system-setting/user'
+import { show_button, view_button_list } from '@/api/system-setting/auth'
 import DeleteDataDialog from '@/components/common/delete_data_dialog.vue'
 import TableHeader1 from '@/components/common/table_header1.vue'
 import TableHeader2 from '@/components/common/table_header2.vue'
@@ -112,6 +114,9 @@ export default {
           phone: '',
           avatar: '',
           status: 1,
+          wf_priority: 1,
+          wf_proxy_user_id: 0,
+          wf_proxy_user_name: '',
           fr_auth_organization_post_id: 0,
           organization_post_name: '',
           remark: '',
@@ -155,7 +160,7 @@ export default {
       fSearch()
     }
 
-// 新增、修改相关
+    // 新增、修改相关
     const fCreateEdit = (action) => {
       switch (action) {
         case 'insert':
@@ -233,11 +238,9 @@ export default {
 </script>
 
 <style scoped>
-
 .keyWordsInput {
   width: 150px;
   margin-left: 4px;
   margin-right: 10px;
 }
-
 </style>

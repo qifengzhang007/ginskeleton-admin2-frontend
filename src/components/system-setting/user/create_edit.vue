@@ -1,11 +1,9 @@
 <template>
   <div>
-    <el-drawer v-model="propCreateEdit.isShow" :before-close="fClose" :close-on-click-modal="false" direction="rtl"
-      :title="propCreateEdit.drawerTitle" :size="drawerSize" resizable>
+    <el-drawer v-model="propCreateEdit.isShow" :before-close="fClose" :close-on-click-modal="false" direction="rtl" :title="propCreateEdit.drawerTitle" :size="drawerSize" resizable>
       <template #default>
         <SeekbarForDrawer />
-        <el-form ref="formRef" :inline-message="true" :model="propCreateEdit.curdFormData" :rules="rules"
-          label-position="left" label-width="110px">
+        <el-form ref="formRef" :inline-message="true" :model="propCreateEdit.curdFormData" :rules="rules" label-position="left" label-width="110px">
           <el-row justify="space-between">
             <el-col :span="11">
               <el-form-item label="用户名" prop="user_name">
@@ -22,8 +20,7 @@
           <el-row justify="space-between">
             <el-col :span="11">
               <el-form-item label="密码" prop="pass">
-                <el-input clearable type="password" v-model="propCreateEdit.curdFormData.pass" placeholder=""
-                  show-password />
+                <el-input clearable type="password" v-model="propCreateEdit.curdFormData.pass" placeholder="" show-password />
               </el-form-item>
             </el-col>
             <el-col :span="11">
@@ -35,7 +32,7 @@
 
           <el-row justify="space-between">
             <el-col :span="11">
-              <el-form-item label="隶属部门" >
+              <el-form-item label="隶属部门">
                 <el-input clearable v-model="propCreateEdit.curdFormData.organization_post_name" readonly>
                   <template #append>
                     <el-button icon="Search" @click="fSelectOrgPost" />
@@ -49,6 +46,23 @@
                 <el-select v-model="propCreateEdit.curdFormData.status" :fit-input-width="true">
                   <el-option v-for="item in selectStatus" :key="item.value" :label="item.label" :value="item.value" />
                 </el-select>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row justify="space-between">
+            <el-col :span="11">
+              <el-form-item label="流程审批优先级">
+                <el-input-number v-model="propCreateEdit.curdFormData.wf_priority" :min="1" :max="99" controls-position="right" />
+              </el-form-item>
+            </el-col>
+            <el-col :span="11">
+              <el-form-item label="流程代理人">
+                <el-input clearable v-model="propCreateEdit.curdFormData.wf_proxy_user_name" @input="fProxyUserNameInput">
+                  <template #append>
+                    <el-button icon="Search" @click="fSelectUser" />
+                  </template>
+                </el-input>
+                <el-input type="hidden" clearable v-model="propCreateEdit.curdFormData.wf_proxy_user_id" />
               </el-form-item>
             </el-col>
           </el-row>
@@ -69,8 +83,7 @@
           <el-row justify="space-between">
             <el-col :span="24">
               <el-form-item label="备注">
-                <el-input clearable type="textarea" v-model="propCreateEdit.curdFormData.remark" :rows="3"
-                  maxlength="128" show-word-limit />
+                <el-input clearable type="textarea" v-model="propCreateEdit.curdFormData.remark" :rows="3" maxlength="128" show-word-limit />
               </el-form-item>
             </el-col>
           </el-row>
@@ -84,7 +97,9 @@
         </div>
       </template>
     </el-drawer>
-        <!--   引入组织机构公共组件  -->
+    <!--   引入用户公共组件  -->
+    <SelectUser :propSelect="propSelectUser" @fSelectedCallback="fSelectedUserCallback" />
+    <!--   引入组织机构公共组件  -->
     <SelectOrgPost :propSelect="propSelectOrgPost" @fSelectedCallback="fSelectedOrgPostCallback" />
   </div>
 </template>
@@ -96,6 +111,7 @@ import SeekbarForDrawer from '@/components/common/seekbar_for_drawer.vue'
 import { create, edit } from '@/api/system-setting/user'
 import UploadFile from '@/components/common/upload_file.vue'
 import Image from '@/components/common/image.vue'
+import SelectUser from '@/components/common/select_user.vue'
 import SelectOrgPost from '@/components/common/select_org_post.vue'
 
 export default {
@@ -104,7 +120,8 @@ export default {
     SeekbarForDrawer,
     UploadFile,
     Image,
-SelectOrgPost
+    SelectUser,
+    SelectOrgPost
   },
   props: {
     propCreateEdit: Object,
@@ -135,6 +152,11 @@ SelectOrgPost
         isShow: false,
         title: "选择 部门",
         mode: 'one'  // 对于树形列表此参数无效
+      },
+      propSelectUser: {
+        isShow: false,
+        title: "选择 流程代理人",
+        mode: 'one'  // 数据选择模式： one=单选（选择后返回的结果只有一条），more(允许选择多条数据)，选择结果是一个数组
       },
     })
 
@@ -185,7 +207,7 @@ SelectOrgPost
         }
       })
     }
-        // 2..选择部门
+    // 2..选择部门
     const fSelectOrgPost = () => {
       stateData.propSelectOrgPost.isShow = true
     }
@@ -198,6 +220,25 @@ SelectOrgPost
       }
     }
 
+    // 3.选择流程代理用户
+    const fSelectUser = () => {
+      stateData.propSelectUser.isShow = true
+    }
+    // 流程代理用户选择结果回调
+    // 水平表格：单选模式（one）返回一行对象类型的数据
+    const fSelectedUserCallback = (row) => {
+      if (row) {
+        propCreateEdit.value.curdFormData.wf_proxy_user_id = row.id
+        propCreateEdit.value.curdFormData.wf_proxy_user_name = row.real_name
+      }
+    }
+    // 代理人输入框内容变化时，若被清空则同步重置代理用户id
+    const fProxyUserNameInput = (val) => {
+      if (!val) {
+        propCreateEdit.value.curdFormData.wf_proxy_user_id = 0
+      }
+    }
+
     return {
       ...toRefs(stateData),
       propCreateEdit,
@@ -205,7 +246,10 @@ SelectOrgPost
       fClose,
       fConfirm,
       fSelectOrgPost,
-      fSelectedOrgPostCallback
+      fSelectedOrgPostCallback,
+      fSelectUser,
+      fSelectedUserCallback,
+      fProxyUserNameInput
     }
   }
 }
