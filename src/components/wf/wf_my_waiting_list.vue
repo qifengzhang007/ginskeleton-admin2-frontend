@@ -157,7 +157,7 @@ li {
 }
 
 .wait-item-title {
-    font-size: 15px;
+    font-size: 14px;
     color: #088af5;
     cursor: pointer;
     vertical-align: middle;
