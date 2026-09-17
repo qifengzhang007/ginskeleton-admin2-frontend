@@ -49,7 +49,7 @@
                 </el-col>
                 <el-col :span="11">
                   <el-form-item label="流程代理人">
-                    <el-input clearable v-model="propCreateEdit.curdFormData.wf_proxy_user_name" @change="fChangeCall" placeholder="单次选择后及时确认,禁止多次选择!">
+                    <el-input clearable v-model="propCreateEdit.curdFormData.wf_proxy_user_name" @change="fChangeCall">
                       <template #append>
                         <el-button icon="Search" @click="fSelectUser" />
                       </template>

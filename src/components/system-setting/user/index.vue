@@ -173,6 +173,9 @@ export default {
           if (commonFunc.Curd.EditCheck(selectedArray.length === 1)) {
             stateData.curdCreateEdit.curdFormData = Object.assign({}, selectedArray[0])
             stateData.curdCreateEdit.curdFormData.pass = '####*****####'  // 密码掩码，该掩码表示不对密码做任何操作
+            // 上次设置的代理人，使用首次从后台查询到的代理人id
+            stateData.curdCreateEdit.curdFormData.wf_pre_proxy_user_id = stateData.curdCreateEdit.curdFormData.wf_proxy_user_id
+
             delete stateData.curdCreateEdit.curdFormData['created_at']  // 去除更新无关的字段
             delete stateData.curdCreateEdit.curdFormData['updated_at']
             console.log("更新操作")

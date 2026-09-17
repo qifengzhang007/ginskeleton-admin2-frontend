@@ -57,7 +57,7 @@
             </el-col>
             <el-col :span="11">
               <el-form-item label="流程代理人">
-                <el-input clearable v-model="propCreateEdit.curdFormData.wf_proxy_user_name" @input="fProxyUserNameInput">
+                <el-input clearable v-model="propCreateEdit.curdFormData.wf_proxy_user_name" @change="fChangeCall">
                   <template #append>
                     <el-button icon="Search" @click="fSelectUser" />
                   </template>
@@ -196,6 +196,8 @@ export default {
                   commonFunc.Curd.SuccessTips(res.data.msg)
                   // 刷新主界面数据
                   context.emit('fCreateEditCallback')
+                  // 更新成功后关闭抽屉
+                  propCreateEdit.value.isShow = false
                 }
               }).catch(errResponse => {
                 commonFunc.Curd.FailTips(errResponse.response.data.msg)
@@ -233,7 +235,7 @@ export default {
       }
     }
     // 代理人输入框内容变化时，若被清空则同步重置代理用户id
-    const fProxyUserNameInput = (val) => {
+    const fChangeCall = (val) => {
       if (!val) {
         propCreateEdit.value.curdFormData.wf_proxy_user_id = 0
       }
@@ -249,7 +251,7 @@ export default {
       fSelectedOrgPostCallback,
       fSelectUser,
       fSelectedUserCallback,
-      fProxyUserNameInput
+      fChangeCall
     }
   }
 }

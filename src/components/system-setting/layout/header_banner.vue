@@ -163,7 +163,7 @@ export default {
               stateData.curdCreateEdit.curdFormData.action = "update"
               stateData.curdCreateEdit.curdFormData = Object.assign({}, res.data.data)
               stateData.curdCreateEdit.curdFormData.pass = '####*****####'  // 密码使用功能掩码代替
-              // 
+              // 上次设置的代理人，使用首次从后台查询到的代理人id
               stateData.curdCreateEdit.curdFormData.wf_pre_proxy_user_id = stateData.curdCreateEdit.curdFormData.wf_proxy_user_id
               console.log("item：", stateData.curdCreateEdit.curdFormData)
             }
