@@ -528,7 +528,8 @@ export default {
           // 上一步的审批信息：倒序循环，查找最新一条已完成（wf_status=0）的历史审批步骤
           stateData.prevStepInfo = undefined
           for (let i = stateData.approveStepHisData.length - 1; i >= 0; i--) {
-            if (stateData.approveStepHisData[i].wf_status === 0) {
+            // 前一步审批信息获取的条件： 已审批 + 审批人=当前登录人
+            if (stateData.approveStepHisData[i].wf_status === 0 && userStore.getUserInfo.id === stateData.approveStepHisData[i].fk_approve_user_id) {
               stateData.prevStepInfo = stateData.approveStepHisData[i]
               break
             }

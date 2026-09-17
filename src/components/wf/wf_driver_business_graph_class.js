@@ -725,10 +725,6 @@ export default class WfBusinesRenderOperate {
 
                 break
             case 'wfRecall':
-                // if (curNodeItem.type === 'custom-start') {
-                //     commonFunc.Curd.FailTips("开始节点不允许执行撤回操作")
-                //     return
-                // }
                 // 撤回流程
                 let recallParams = {
                     back_to: 1,   //1= 撤回一步；0=退回到发起节点
