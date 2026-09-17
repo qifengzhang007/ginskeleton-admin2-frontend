@@ -525,9 +525,14 @@ export default {
 
           // 审批历史数据
           stateData.approveStepHisData = res.data.data.data.history_approve_step_detail || []
-          // 获取历史步骤-倒数第二条记录属于当前人审批——则有条件撤回，倒数第一条为最新的审批人
-          //上一步的审批信息
-          stateData.prevStepInfo = stateData.approveStepHisData[stateData.approveStepHisData.length - 2]
+          // 上一步的审批信息：倒序循环，查找最新一条已完成（wf_status=0）的历史审批步骤
+          stateData.prevStepInfo = undefined
+          for (let i = stateData.approveStepHisData.length - 1; i >= 0; i--) {
+            if (stateData.approveStepHisData[i].wf_status === 0) {
+              stateData.prevStepInfo = stateData.approveStepHisData[i]
+              break
+            }
+          }
           if (stateData.prevStepInfo) {
             // !（上一步的审批人== 当前登录人），允许撤回
             stateData.wfRecallIsDisabled = !(stateData.prevStepInfo.fk_approve_user_id === userStore.getUserInfo.id)
