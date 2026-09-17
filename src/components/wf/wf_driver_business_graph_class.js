@@ -300,6 +300,9 @@ export default class WfBusinesRenderOperate {
                 // 原实现每处理一条分支连线就提交一次后端，会把同一次操作拆成多次提交、状态相互覆盖；
                 // 这里改为先累积所有分支的最新状态，循环结束后统一提交一次(F10)
                 let mergeBackCommitParams = null
+                // 合并节点多选退回：退回目标可能同时存在多个，需要把每个目标节点的审批信息
+                // 累积到 next_node_approve_params_list 中，最终随本次提交一次性提交给后端(F11)
+                let mergeBackNextNodeParamsList = []
                 for (let item of curNodeBindEleIds) {
                     eventRes = this.execJsExpr(action, item.actionEvent)
                     console.log("开始执行元素绑定事件：", item, "执行结果：", eventRes)
@@ -367,6 +370,7 @@ export default class WfBusinesRenderOperate {
                             approve_action: approveAction,
                             sql_expr: sqlExprSnapshot,
                             next_node_approve_params: filterNextNodeParams,
+                            next_node_approve_params_list:[],  // 合并节点多选退回时，在循环结束后统一填充全部退回目标节点(F11)
                             current_wf_graph_data: this.fWfGetCurrentGraphData(),
                             node_line_change_params: []
                         }
@@ -394,6 +398,8 @@ export default class WfBusinesRenderOperate {
                             if (curNodeItem.type === 'custom-merge') {
                                 // 合并节点多选退回：暂存本次分支参数，待所有选中分支处理完再统一提交(F10)
                                 mergeBackCommitParams = finalSendParams
+                                // 累积本次退回的目标节点审批信息(用户选中的每一个分支节点各一条)(F11)
+                                mergeBackNextNodeParamsList.push(filterNextNodeParams)
                             } else {
                                 // 快照隔离：提交当前已累积的状态，后续分支的变更不会影响本次已提交内容(F4)
                                 finalSendParams.node_line_change_params = [...this.stateData.wfNodeSet.nodeLineChangeParams]
@@ -411,6 +417,10 @@ export default class WfBusinesRenderOperate {
                         ...sqlItem,
                         sqlCodeReplaced: this.replaceSqlExprVar(sqlItem.sqlCode)
                     }))
+                    // 合并节点多选退回：把用户选中的所有退回目标节点审批信息通过列表提交，
+                    // 由后端在同一流程内为每个目标各创建一条进行中的当前步骤(F11)
+                    mergeBackCommitParams.next_node_approve_params_list = mergeBackNextNodeParamsList
+                    mergeBackCommitParams.next_node_approve_params = mergeBackNextNodeParamsList[mergeBackNextNodeParamsList.length - 1] || mergeBackCommitParams.next_node_approve_params
                     mergeBackCommitParams.node_line_change_params = [...this.stateData.wfNodeSet.nodeLineChangeParams]
                     mergeBackCommitParams.current_wf_graph_data = this.fWfGetCurrentGraphData()
                     await this.commitWf(mergeBackCommitParams)
