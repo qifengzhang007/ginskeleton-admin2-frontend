@@ -120,7 +120,9 @@
               <el-table-column prop="approve_ideas" label="审核意见" />
               <el-table-column prop="mention_users" label="抄送/知会">
                 <template #default="scope">
-                  <span style="color: #3386dd;"> {{ scope.row.mention_users }}</span>
+                  <span v-for="(user, index) in fParseMentionUsers(scope.row.mention_users)" :key="index" :style="{ color: user.isRead ? '#3386dd' : '#718ca9' }">
+                    {{ user.name }}{{ user.isLast ? '' : ', ' }}
+                  </span>
                 </template>
               </el-table-column>
               <el-table-column prop="created_at" label="开始 / 结束时间" width="360">
@@ -389,6 +391,29 @@ export default {
         stateData.wfMentionUserIds.push(item[1])
       }
       propFormPage.value.curdFormData.mention_user_ids = stateData.wfMentionUserIds.join(',')
+    }
+
+    /*
+    解析抄送/知会人员字符串
+    后台使用", "拼接多个用户，格式如：@系统账号(执行工作流)/未读, @博士002/已读
+    按逗号分割后，根据每个用户的状态关键词"已读"判断是否已查阅：
+    已读 = 蓝色(#3386dd)，其他(未读等) = 灰色
+    */
+    const fParseMentionUsers = (mentionUsers) => {
+      if (!mentionUsers || typeof mentionUsers !== 'string') {
+        return []
+      }
+      const users = mentionUsers.split(',').map(item => item.trim()).filter(item => item)
+      return users.map((item, index) => {
+        // 取最后一个"/"后的部分作为状态关键词，避免用户名中恰好包含"已读"字样造成误判
+        const lastSlashIdx = item.lastIndexOf('/')
+        const statusPart = lastSlashIdx >= 0 ? item.slice(lastSlashIdx + 1).trim() : ''
+        return {
+          name: item,
+          isRead: statusPart.includes('已读'),
+          isLast: index === users.length - 1
+        }
+      })
     }
 
     /*
@@ -1060,6 +1085,7 @@ export default {
       fSelectedUserCallback,
       fRemoveTag,
       fCoastTimeFormat,
+      fParseMentionUsers,
       fClose,
       fMergeSpanMethod,
       fWfFinishNotify,
