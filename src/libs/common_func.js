@@ -5,9 +5,18 @@ import config from '@/config/index'
 
 export default {
     name: 'commonFunc',
-    // 获取当前环境名称：dev=开发环境；pro=编译后环境
+    /*
+    getEnvName
+    获取当前环境名称：直接返回 import.meta.env.MODE 的值
+    npm run dev        => 'dev'
+    npm run build:dev  => 'dev'
+    npm run build:test => 'test'
+    npm run build      => 'pro'
+    注意：不要用 process.env.NODE_ENV 判断环境——它在 vite build 时固定被替换为 'production'，
+    无法区分 dev / test / pro 三种打包产物
+    */
     getEnvName() {
-        return process.env.NODE_ENV === 'development' ? 'dev' : 'pro'
+        return import.meta.env.MODE
     },
     // 获取配置项中的服务器ip（也可能是域名）
     getServerIp() {
