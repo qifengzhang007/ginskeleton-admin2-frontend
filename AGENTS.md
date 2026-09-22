@@ -1,6 +1,6 @@
 ###  项目概述
 - 1、项目名称：gin-skeleton-admin2-frontend ，属于 gin-skeleton-admin2 企业项目(CMS管理系统)开发骨架的前端部分。
-- 2、项目描述：本项目开发技术组合为 vue3.x + vite8.x+ javascript + elementPlus + pinia + vue-router4.x + axios  + yarn(管理项目依赖包)。
+- 2、项目描述：本项目开发技术组合为 vue3.x + vite8.x+ javascript + elementPlus + pinia + vue-router4.x + axios  + yarn(管理项目依赖包),有关技术栈语法请通过 mcp context7 自行阅读。
 - 3、项目结构介绍：
 ```code
 /
