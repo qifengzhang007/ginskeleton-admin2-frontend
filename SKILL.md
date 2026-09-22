@@ -1,0 +1,57 @@
+---
+name: 前端页面开发/编写
+description: 当用户需要开发前端页面或者修改、升级页面，都需要检查本技能提供的步骤是否全部都检查合格。
+---
+# 前端页面组件开发、编写
+## 1、开发、编写前端页面组件(components)、接口文件(api)、视图(view)时必须的条件
+从用户提供的需求中，如果没有出现明确的业务功能页面英文名，必须弹出对话框，提示用户输入业务页面的英文名称，才能为业务功能创建独立文件夹，进行后续开发。
+
+
+## 2、基本的curd页面组件(components)开发与导出(view)步骤
+```code
+// 以按钮(button)前端 curd 操作页面为示例，主要的开发流程如下：
+// 路径 src/api/system-setting 存储的是系统已经集成的通用、基础功能页面，凡是业务功能页面必须创建独立的文件夹。
+1.检查按钮页面的后端接口文件是否存在，例如： src/api/system-setting/button.js ,文件内容是否定义了 curd 相关的接口，如果文件不存在或者内容为空，必须提示用户主动创建接口文件，才能执行后续步骤，业务接口实际示例路径：src/api/xxxx/xxx.js 。
+2.编写按钮组件(components)部分，主要是用户 curd 操作，语法参见： src/components/system-setting/button/*.vue ,每个业务组件的 index.vue 一般是组件的入口文件。业务组件界面实际示例路径：src/components/xxxx/index.vue 、created_edit.vue 。
+3.编写按钮视图(view)导出给后端的页面代码，语法参见：src\views\system-setting\button_cn_en.vue，实际示例路径： src\views\xxxx\xxxx_view.vue 。
+
+// 重点与难点介绍
+组件(components)开发部分是最复杂的，该部分也是业务操作的核心：
+1、对于简单的页面的 curd 参考按钮组件提供的以上三步骤基本可以开发出完整的界面。
+2、关于复杂页面有以下几种形态：
+ 2.1 开发左右布局的页面，组件开发请参考组织机构开发方式：src\components\system-setting\organization
+ 2.2 开发主表、子表布局的页面，组件开发请参考系统菜单开发方式：src\components\system-setting\system-menu ，凡是涉及到子表开发，必然涉及到公共子表组件(src\components\common\children_table_plus.vue)的使用，请参考系统菜单新增/修改组件的语法(src\components\system-setting\system-menu\create_edit.vue),children_table_plus 更多面向业务场景子表，支持多的字段呈现。children_table 一般用于显示10个字段以内的子表。
+ 2.3 开发组件时，可能涉及到一些公共组件需要被当前业务组件引用，请参考公共用户组件(src\components\common\select_user.vue)被岗位成员组件（src\components\system-setting\organization-members\create_edit.vue）引用的语法。
+ 2.4 总之，实际开发时，请参考系统已经集成的组件代码、语法方式，依次为基础，结合新的业务需求，加灵活提取需要的语法组合、进行优化，编写出新的组件即可。
+ 3、组件（components）中调用的后端api接口，返回的数据格式绝大部分都是固定的形式： 
+ {
+    "code": 200,
+    "msg": "success",
+    "data": {
+        "total": 100,
+        "list": [
+            {
+                "id": 1,
+                "name": "张三",
+                "age": 18
+            }
+        ]
+    }
+ }
+
+```
+
+## 3.检查整个组件的三个步骤是否完整
+1、请按照 "2、基本的curd页面组件(components)开发与导出(view)步骤" 定义的三个步骤，开发时，开发顺序为 api——>component——>view,最终检查时,请倒序检查文件被引用的顺序是否正确：view——>component——>api。
+2、请重点检查页面组件部分(components),当前代码语法是否正确，被引用的接口文件路径是否正确，引用的其他组件导入路径是否正确。
+
+## 4、结果反馈
+1、新页面开发完毕后，以表格的形式反馈编写完毕的页面组件相关的文件路径，以及是否全部通过了语法检查。
+2、示例格式：
+- 本次新编写的组件名称： XXXX
+
+|文件类型 | 文件路径 | 是否通过语法检查 |
+| --- | --- | --- |
+|接口文件| src/api/xxxx /button.js | ✅️ |
+|组件(components)|  src/components/xxxx/button/*.vue | ✅️ |
+|视图(view)|  src/views/xxxx/xxxx_view.vue| ✅️ |
