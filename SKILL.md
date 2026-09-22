@@ -7,7 +7,7 @@ description: 当用户需要开发前端页面或者修改、升级页面，都�
 从用户提供的需求中，如果没有出现明确的业务功能页面英文名，必须弹出对话框，提示用户输入业务页面的英文名称，才能为业务功能创建独立文件夹，进行后续开发。
 
 
-## 2、基本的curd页面组件(components)开发与导出(view)步骤
+## 2、基本的页面组件(components)开发与导出(view)步骤
 ```code
 // 以按钮(button)前端 curd 操作页面为示例，主要的开发流程如下：
 // 路径 src/api/system-setting 存储的是系统已经集成的通用、基础功能页面，凡是业务功能页面必须创建独立的文件夹。
@@ -41,11 +41,22 @@ description: 当用户需要开发前端页面或者修改、升级页面，都�
 
 ```
 
-## 3.检查整个组件的三个步骤是否完整
-1、请按照 "2、基本的curd页面组件(components)开发与导出(view)步骤" 定义的三个步骤，开发时，开发顺序为 api——>component——>view,最终检查时,请倒序检查文件被引用的顺序是否正确：view——>component——>api。
+## 3、开发流程审批页面参考示例
+```code
+3.1 流程审批页面总体的开发步骤仍然遵循 "2、基本的页面组件(components)开发与导出(view)步骤" 定义的三个步骤。
+3.2 以下是流程审批页面开发时参考的具体文件：
+ 请以请假流程的表单组件为参考示例： src\components\business_rela_wf\leave_request_wf\index.vue(数据展示入口组件)、create_edit_form.vue（新增/修改表单组件，可以被多种父组件嵌套使用）、create_edit_drawer.vue（新增/修改抽屉组件），需要说明的是，流程审批组件必须按照三个文件的形式创建，create_edit_form.vue 除了在 curd 界面被嵌套之外，还需要被流程审批页面嵌套用于审批。
+3.3 当被审批的业务组件开发完毕后，还需要再流程审批执行页面中注册、加载，需要参考以下代码：
+src\components\wf\wf_busyness_data.js   // 定义需要被流程审批的业务组件信息，例如：LeaveRequestForm。
+src\components\wf\wf_driver_business_main.vue  // 这里只需要关注2步骤：导入组件、注册组件。例如：LeaveRequestForm。
+
+```
+
+## 4.检查整个页面的三个步骤是否完整
+1、请按照 "2、基本的页面组件(components)开发与导出(view)步骤" 定义的三个步骤，开发时，开发顺序为 api——>component——>view,最终检查时,请倒序检查文件被引用的顺序是否正确：view——>component——>api。
 2、请重点检查页面组件部分(components),当前代码语法是否正确，被引用的接口文件路径是否正确，引用的其他组件导入路径是否正确。
 
-## 4、结果反馈
+## 5、结果反馈
 1、新页面开发完毕后，以表格的形式反馈编写完毕的页面组件相关的文件路径，以及是否全部通过了语法检查。
 2、示例格式：
 - 本次新编写的组件名称： XXXX
