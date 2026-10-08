@@ -1,17 +1,14 @@
 <template>
-  <el-form ref="formRef" :inline-message="true" :model="propCreateEdit.curdFormData" :rules="rules"
-    label-position="left" label-width="110px">
+  <el-form ref="formRef" :inline-message="true" :model="propCreateEdit.curdFormData" :rules="rules" label-position="left" label-width="110px">
     <el-row justify="space-between">
       <el-col :span="11" v-show="formFieldsConfigForWF.title.isShow">
         <el-form-item label="请假标题" prop="title">
-          <el-input clearable v-model="propCreateEdit.curdFormData.title"
-            :readonly="formFieldsConfigForWF.title.readonly" />
+          <el-input clearable v-model="propCreateEdit.curdFormData.title" :readonly="formFieldsConfigForWF.title.readonly" />
         </el-form-item>
       </el-col>
       <el-col :span="11" v-show="formFieldsConfigForWF.type.isShow">
         <el-form-item label="请假类型" prop="type">
-          <el-select v-model.number="propCreateEdit.curdFormData.type" clearable
-            :disabled="formFieldsConfigForWF.type.readonly">
+          <el-select v-model.number="propCreateEdit.curdFormData.type" clearable :disabled="formFieldsConfigForWF.type.readonly">
             <el-option v-for="item in selectLeaveType" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
@@ -21,16 +18,12 @@
     <el-row justify="space-between">
       <el-col :span="11" v-show="formFieldsConfigForWF.start_datetime.isShow">
         <el-form-item label="开始时间" prop="start_datetime">
-          <el-date-picker type="datetime" clearable v-model="propCreateEdit.curdFormData.start_datetime"
-            placeholder="yyyy-mm-dd HH:mm:ss" value-format="YYYY-MM-DD HH:mm:ss" @change="fChangeStartDatetime"
-            :readonly="formFieldsConfigForWF.start_datetime.readonly" />
+          <el-date-picker type="datetime" clearable v-model="propCreateEdit.curdFormData.start_datetime" placeholder="yyyy-mm-dd HH:mm:ss" value-format="YYYY-MM-DD HH:mm:ss" @change="fChangeStartDatetime" :readonly="formFieldsConfigForWF.start_datetime.readonly" />
         </el-form-item>
       </el-col>
       <el-col :span="11" v-show="formFieldsConfigForWF.end_datetime.isShow">
         <el-form-item label="截止时间" prop="end_datetime">
-          <el-date-picker type="datetime" clearable v-model="propCreateEdit.curdFormData.end_datetime"
-            placeholder="yyyy-mm-dd HH:mm:ss" value-format="YYYY-MM-DD HH:mm:ss" @change="fChangeEndDatetime"
-            :readonly="formFieldsConfigForWF.end_datetime.readonly" />
+          <el-date-picker type="datetime" clearable v-model="propCreateEdit.curdFormData.end_datetime" placeholder="yyyy-mm-dd HH:mm:ss" value-format="YYYY-MM-DD HH:mm:ss" @change="fChangeEndDatetime" :readonly="formFieldsConfigForWF.end_datetime.readonly" />
         </el-form-item>
       </el-col>
     </el-row>
@@ -38,8 +31,7 @@
     <el-row justify="space-between">
       <el-col :span="11" v-show="formFieldsConfigForWF.request_range.isShow">
         <el-form-item label="请假时长(小时)" prop="request_range">
-          <el-input type="number" clearable v-model.number="propCreateEdit.curdFormData.request_range" disabled
-            :readonly="formFieldsConfigForWF.request_range.readonly" />
+          <el-input type="number" clearable v-model.number="propCreateEdit.curdFormData.request_range" disabled :readonly="formFieldsConfigForWF.request_range.readonly" />
         </el-form-item>
       </el-col>
     </el-row>
@@ -47,8 +39,7 @@
     <el-row justify="space-between">
       <el-col :span="24" v-show="formFieldsConfigForWF.reason.isShow">
         <el-form-item label="请假事由" prop="reason">
-          <el-input clearable type="textarea" v-model="propCreateEdit.curdFormData.reason" :rows="3" maxlength="256"
-            show-word-limit :readonly="formFieldsConfigForWF.reason.readonly" />
+          <el-input clearable type="textarea" v-model="propCreateEdit.curdFormData.reason" :rows="3" maxlength="256" show-word-limit :readonly="formFieldsConfigForWF.reason.readonly" />
         </el-form-item>
       </el-col>
     </el-row>
@@ -56,8 +47,7 @@
     <el-row justify="space-between">
       <el-col :span="24" v-show="formFieldsConfigForWF.remark.isShow">
         <el-form-item label="备注">
-          <el-input clearable type="textarea" v-model="propCreateEdit.curdFormData.remark" :rows="3" maxlength="128"
-            show-word-limit :readonly="formFieldsConfigForWF.remark.readonly" />
+          <el-input clearable type="textarea" v-model="propCreateEdit.curdFormData.remark" :rows="3" maxlength="128" show-word-limit :readonly="formFieldsConfigForWF.remark.readonly" />
         </el-form-item>
       </el-col>
     </el-row>
@@ -70,7 +60,7 @@ import { nextTick, reactive, toRefs, watch } from "vue";
 import commonFunc from '@/libs/common_func'
 import { create, edit, one } from '@/api/business_rela_wf/leave_request'
 
-// getFormFieldsConfigForWFDefault 函数
+// getFormFieldsConfigForWFDefault 函数返回的字段用于流程审批界面动态改变组件的可视性、只读性
 // 表单字段默认配置(供工作流设计器读取)：模块级导出，设计器直接从 module 读取，无需调用 setup()
 // 使用工厂函数每次返回全新对象，避免设计器与审批流程修改字段配置时互相污染
 export const getFormFieldsConfigForWFDefault = () => ({
