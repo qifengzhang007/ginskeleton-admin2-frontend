@@ -48,11 +48,14 @@ description: 当用户需要开发前端页面或者修改、升级页面，都�
 ## 3、开发流程审批页面参考示例
 ```code
 3.1 流程审批页面总体的开发步骤仍然遵循 "2、基本的页面组件(components)开发与导出视图(view)步骤" 定义的三个步骤。
-3.2 以下是流程审批页面开发时参考的具体文件：
- 请以请假流程的表单组件为参考示例： src\components\business_rela_wf\leave_request_wf\index.vue(数据展示入口组件)、create_edit_form.vue（新增/修改表单组件，可以被多种父组件嵌套使用）、create_edit_drawer.vue（新增/修改抽屉组件），需要说明的是，流程审批组件必须按照三个文件的形式创建，create_edit_form.vue 除了在 curd 界面被嵌套之外，还需要被流程审批页面嵌套用于审批。
-3.3 当被审批的业务组件开发完毕后，还需要在流程审批执行页面中注册、加载，需要参考以下代码：
-src\components\wf\wf_busyness_data.js   // 定义需要被流程审批的业务组件信息，例如：LeaveRequestForm。
-src\components\wf\wf_driver_business_main.vue  // 这里只需要关注2步骤：导入组件、注册组件。例如：LeaveRequestForm。
+3.2 以下是开发流程审批组件时需要参考的具体文件(以请假审批流程为例)：
+ 请以请假流程的表单组件为参考示例： 
+ 3.2.1 src\components\business_rela_wf\leave_request_wf\index.vue(数据展示入口组件)。
+ 3.2.2 create_edit_form.vue（新增/修改表单组件，可以被多种父组件嵌套使用）。
+ 3.2.3 create_edit_drawer.vue（新增/修改抽屉组件），需要说明的是，流程审批组件必须按照三个文件的形式创建，create_edit_form.vue 除了在 curd 界面被嵌套之外，还需要被流程审批页面嵌套使用。
+3.3 当被审批的业务组件开发完毕后，还需要对接流程审批页面，流程审批组件嵌入业务表单组件以后才能执行完整的流程操作，请参考以下代码：
+  3.3.1 src\components\wf\wf_busyness_data.js   //注册需要被流程审批的业务组件信息，例如：LeaveRequestForm。
+  3.3.2 src\components\wf\wf_driver_business_main.vue  // 这里只需要关注2步骤：导入组件、注册组件。例如：LeaveRequestForm。
 
 ```
 
