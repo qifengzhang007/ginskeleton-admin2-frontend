@@ -8,10 +8,7 @@
         </div>
       </div>
       <el-menu
-          background-color="#1d1e23"
-          text-color="#d3d3d4"
           :router="true"
-          active-text-color="#fefefe"
           :unique-opened="true"
           :collapse-transition="false"
           :default-active='menuStore.menu.defaultActive'
@@ -125,7 +122,7 @@ export default {
 
 .aside {
   width: 225px !important;
-  background-color: #1d1e23;
+  background-color: var(--cms-menu-bg);
   overflow: hidden;
   overflow-y: auto;
 }

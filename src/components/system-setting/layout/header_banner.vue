@@ -13,7 +13,20 @@
       </div>
 
       <div class="header-banner-right">
-
+        <div class="theme-switch">
+          <span
+              class="theme-block theme-block--black"
+              :class="{ 'is-active': themeStore.getTheme === 'black' }"
+              title="黑色主题"
+              @click="themeStore.setTheme('black')"
+          ></span>
+          <span
+              class="theme-block theme-block--blue"
+              :class="{ 'is-active': themeStore.getTheme === 'blue' }"
+              title="蓝色主题"
+              @click="themeStore.setTheme('blue')"
+          ></span>
+        </div>
         <img :src="getFullScreenRelaIconPath()" alt="" @click="browserScreenFullEvent()">&nbsp;&nbsp;&nbsp;&nbsp;
 
         <template v-if="userIsMocStatus">
@@ -63,6 +76,7 @@ import { useMenuStore } from '@/store/system-setting/menu'
 import { useTabStore } from '@/store/system-setting/tabs'
 import { useRouteStore } from '@/store/system-setting/route'
 import { useUserStore } from '@/store/system-setting/user'
+import { useThemeStore } from '@/store/system-setting/theme'
 import screenfull from 'screenfull'
 import { reactive, toRefs } from 'vue'
 import { personalInfo } from '@/api/system-setting/user'
@@ -82,6 +96,7 @@ export default {
     const tabsStore = useTabStore()
     const routerStore = useRouteStore()
     const userStore = useUserStore()
+    const themeStore = useThemeStore()   // 颜色主题切换
     // console.log("登录后用户信息：", userStore.user)
 
     const stateData = reactive({
@@ -190,6 +205,7 @@ export default {
       tabsStore,
       menuStore,
       userStore,
+      themeStore,
       handleCommand,
       browserScreenFullEvent,
       getFullScreenRelaIconPath,
@@ -248,6 +264,36 @@ i.el-icon:hover {
   vertical-align: middle;
   align-items: center;
   justify-content: flex-end;
+}
+
+/* 主题色块切换区：黑色主题/蓝色主题 */
+.theme-switch {
+  display: inline-block;
+  margin-right: 10px;
+}
+
+.theme-block {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-radius: 2px;
+}
+
+.theme-block--black {
+  background-color: #000f2e;
+}
+
+.theme-block--blue {
+  background-color: #055c96;
+  margin-left: 5px;
+}
+
+/* 当前生效的主题色块加高亮边框 */
+.theme-block.is-active {
+  border-color: #409eff;
 }
 
 #arrow-down:hover {

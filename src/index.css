@@ -22,11 +22,11 @@ body,
 
 /*各个子菜单之间的分割线颜色*/
 .el-sub-menu:not(.menu-level2) {
-    border-top: 1px solid #404141;
+    border-top: 1px solid var(--cms-menu-border);
 }
 
 .el-sub-menu:last-child:not(.menu-level2) {
-    border-bottom: 1px solid #404141;
+    border-bottom: 1px solid var(--cms-menu-border);
 }
 
 .el-sub-menu .el-sub-menu__icon-arrow {
@@ -40,7 +40,7 @@ body,
     height: 40px !important;
     line-height: 40px !important;
     vertical-align: middle !important;
-    color: #f3f6fb !important;
+    color: var(--cms-menu-title-text) !important;
 }
 
 /*菜单item的样式：最底层可被点击打开的菜单样式*/
@@ -49,18 +49,18 @@ li.el-menu-item:not(.menu-level1) {
     height: 34px !important;
     line-height: 34px !important;
     vertical-align: middle !important;
-    background-color: #292a2d;
+    background-color: var(--cms-menu-item-bg);
+    color: var(--cms-menu-item-text);
 }
 
 /*菜单item的样式: 当只有一级菜单时在最外层的样式*/
 li.el-menu-item.menu-level1 {
     font-size: 13px !important;
-    ;
     height: 40px !important;
     line-height: 40px !important;
     vertical-align: middle !important;
-    background-color: #1d1e23;
-    border-top: solid 1px #404141;
+    background-color: var(--cms-menu-level1-bg);
+    border-top: solid 1px var(--cms-menu-border);
 }
 
 .el-sub-menu [class^="el-icon-"] {
@@ -69,33 +69,33 @@ li.el-menu-item.menu-level1 {
 
 /*二级子菜单的背景样式*/
 li.el-sub-menu.menu-level2 div {
-    background-color: #232427 !important;
+    background-color: var(--cms-menu-submenu-bg) !important;
 }
 
 /*二级背景鼠标热点样式*/
 div.el-sub-menu__title:hover {
-    background-color: #20242a !important;
-    color: #d0d0d6 !important;
+    background-color: var(--cms-menu-hover-bg) !important;
+    color: var(--cms-menu-hover-text) !important;
 }
 
 /*一级背景鼠标热点样式*/
 li.el-sub-menu.menu-level2 div:hover {
-    background-color: #20242a !important;
+    background-color: var(--cms-menu-hover-bg) !important;
 }
 
 li.el-sub-menu.menu-level2 div {
-    border-top: #404141 solid 1px;
+    border-top: var(--cms-menu-border) solid 1px;
 }
 
 /*菜单选中样式*/
 li .is-active {
-    background-color: #2d8cf0 !important;
-    color: white;
+    background-color: var(--cms-menu-active-bg) !important;
+    color: var(--cms-menu-active-text);
 }
 
 /*菜单热点背景颜色  */
 li.el-menu-item:hover {
-    background-color: #38404a;
+    background-color: var(--cms-menu-item-hover-bg);
 }
 
 

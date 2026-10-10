@@ -13,7 +13,6 @@ declare module 'vue' {
   export interface GlobalComponents {
     BusinessrelawfLeaverequestwf: typeof import('./components/business_rela_wf/leave_request_wf/index.vue')['default']
     BusinessrelawfLeaverequestwfCreate_edit_drawer: typeof import('./components/business_rela_wf/leave_request_wf/create_edit_drawer.vue')['default']
-    BusinessrelawfLeaverequestwfCreate_edit_drawer_form: typeof import('./components/business_rela_wf/leave_request_wf/create_edit_drawer_form.vue')['default']
     BusinessrelawfLeaverequestwfCreate_edit_form: typeof import('./components/business_rela_wf/leave_request_wf/create_edit_form.vue')['default']
     CommonChildren_table: typeof import('./components/common/children_table.vue')['default']
     CommonChildren_table_plus: typeof import('./components/common/children_table_plus.vue')['default']
@@ -39,8 +38,6 @@ declare module 'vue' {
     ElAside: typeof import('element-plus/es')['ElAside']
     ElAvatar: typeof import('element-plus/es')['ElAvatar']
     ElBadge: typeof import('element-plus/es')['ElBadge']
-    ElBreadcrumb: typeof import('element-plus/es')['ElBreadcrumb']
-    ElBreadcrumbItem: typeof import('element-plus/es')['ElBreadcrumbItem']
     ElButton: typeof import('element-plus/es')['ElButton']
     ElButtonGroup: typeof import('element-plus/es')['ElButtonGroup']
     ElCarousel: typeof import('element-plus/es')['ElCarousel']
@@ -93,7 +90,6 @@ declare module 'vue' {
     SystemSettingButtonCreate_edit: typeof import('./components/system-setting/button/create_edit.vue')['default']
     SystemSettingButtonCreate_edit_drawer: typeof import('./components/system-setting/button/create_edit_drawer.vue')['default']
     SystemSettingButtonCreate_edit_drawer_form: typeof import('./components/system-setting/button/create_edit_drawer_form.vue')['default']
-    SystemSettingButtonCreate_edit_form: typeof import('./components/system-setting/button/create_edit_form.vue')['default']
     SystemSettingLayoutHeader_banner: typeof import('./components/system-setting/layout/header_banner.vue')['default']
     SystemSettingLayoutLeft_menu: typeof import('./components/system-setting/layout/left_menu.vue')['default']
     SystemSettingLayoutTabs: typeof import('./components/system-setting/layout/tabs.vue')['default']
@@ -126,7 +122,6 @@ declare module 'vue' {
     WfWf_driver_business_main: typeof import('./components/wf/wf_driver_business_main.vue')['default']
     WfWf_loop_select_node: typeof import('./components/wf/wf_loop_select_node.vue')['default']
     WfWf_manage_index: typeof import('./components/wf/wf_manage_index.vue')['default']
-    WfWf_manage_inter: typeof import('./components/wf/wf_manage_inter.vue')['default']
     WfWf_manage_intervention: typeof import('./components/wf/wf_manage_intervention.vue')['default']
     WfWf_my_waiting_list: typeof import('./components/wf/wf_my_waiting_list.vue')['default']
   }

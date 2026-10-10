@@ -1,0 +1,93 @@
+/* =====================================================================
+ * 全局颜色主题（CSS 变量）统一规范
+ * ---------------------------------------------------------------------
+ * 实现原理：
+ *   1. 所有与主题相关的颜色都在本文件以 CSS 变量（统一使用 --cms- 前缀）集中定义；
+ *   2. 主题之间通过 <html data-theme="主题名"> 属性进行切换，页面无需刷新；
+ *   3. 组件、样式文件里只引用 var(--cms-xxx)，不要再写死具体色值。
+ *
+ * 如何新增一套主题（示例：绿色主题 green）：
+ *   1. 复制下方 html[data-theme="blue"] { ... } 代码块；
+ *   2. 选择器改成 html[data-theme="green"]；
+ *   3. 只修改块内所有 --cms-* 变量的色值（--el-menu-* 的映射行无需改动）；
+ *   4. 在 src/components/system-setting/layout/header_banner.vue 中新增一个
+ *      对应颜色的色块，@click 调用 themeStore.setTheme('green')；
+ *   5. 其余组件代码一行都不用改。
+ *
+ * 变量命名规范：--cms-<区域>-<用途>[-<状态>]
+ *   例：--cms-menu-bg（菜单背景）、--cms-menu-item-hover-bg（叶子菜单悬停背景）
+ * ===================================================================== */
+
+/* ---------------------------------------------------------------------
+ * 默认主题：黑色主题
+ * 说明：同时作为不设置 data-theme 属性时的兜底值，色值需与“黑色主题”保持一致
+ * ------------------------------------------------------------------- */
+:root {
+    /* ---------------- 后台整体布局 ---------------- */
+    --cms-layout-left-bg: #1d1e23;      /* 登录后左侧整块背景(views/layout/main.vue #layout-left) */
+
+    /* ---------------- 左侧菜单 ---------------- */
+    --cms-menu-bg: #1d1e23;             /* 菜单整体背景(.aside / .el-menu) */
+    --cms-menu-level1-bg: #1d1e23;      /* 一级菜单项背景 */
+    --cms-menu-submenu-bg: #232427;     /* 二级子菜单容器背景 */
+    --cms-menu-item-bg: #292a2d;        /* 最底层叶子菜单项背景 */
+    --cms-menu-border: #404141;         /* 菜单分隔线颜色 */
+    --cms-menu-title-text: #f3f6fb;     /* 菜单标题文字颜色 */
+    --cms-menu-item-text: #d3d3d4;      /* 叶子菜单文字颜色 */
+    --cms-menu-hover-bg: #20242a;       /* 菜单标题悬停背景 */
+    --cms-menu-item-hover-bg: #38404a;  /* 叶子菜单悬停背景 */
+    --cms-menu-hover-text: #d0d0d6;     /* 菜单悬停文字颜色 */
+    --cms-menu-active-bg: #2d8cf0;      /* 菜单选中背景 */
+    --cms-menu-active-text: #ffffff;    /* 菜单选中文字颜色 */
+
+    /* ---------------- 登录页(轮播图之外的背景色) ---------------- */
+    --cms-login-carousel-bg1: #000030;  /* 第1屏背景 */
+    --cms-login-carousel-bg2: #000002;  /* 第2屏背景 */
+    --cms-login-carousel-bg3: #000f2d;  /* 第3屏背景 */
+}
+
+/* ---------------------------------------------------------------------
+ * 黑色主题：仅需把自定义变量映射到 elementPlus 菜单组件自身的变量，
+ * 这样 el-menu 无需再使用 background-color / text-color / active-text-color 等 props
+ * ------------------------------------------------------------------- */
+html[data-theme="black"] {
+    --el-menu-bg-color: var(--cms-menu-bg);
+    --el-menu-text-color: var(--cms-menu-item-text);
+    --el-menu-hover-bg-color: var(--cms-menu-hover-bg);
+    --el-menu-hover-text-color: var(--cms-menu-hover-text);
+    --el-menu-active-color: var(--cms-menu-active-text);
+}
+
+/* ---------------------------------------------------------------------
+ * 蓝色主题
+ * ------------------------------------------------------------------- */
+html[data-theme="blue"] {
+    /* ---------------- 后台整体布局 ---------------- */
+    --cms-layout-left-bg: #026bb2;
+
+    /* ---------------- 左侧菜单 ---------------- */
+    --cms-menu-bg: #055c96;
+    --cms-menu-level1-bg: #055c96;
+    --cms-menu-submenu-bg: #05619e;
+    --cms-menu-item-bg: #0d4469;
+    --cms-menu-border: #558cb1;
+    --cms-menu-title-text: #ffffff;
+    --cms-menu-item-text: #e3f1fb;
+    --cms-menu-hover-bg: #0768a5;
+    --cms-menu-item-hover-bg: #1a7dbc;
+    --cms-menu-hover-text: #ffffff;
+    --cms-menu-active-bg: #4fa3fd;
+    --cms-menu-active-text: #ffffff;
+
+    /* ---------------- 登录页(轮播图之外的背景色) ---------------- */
+    --cms-login-carousel-bg1: #000f2e;
+    --cms-login-carousel-bg2: #00030f;
+    --cms-login-carousel-bg3: #001a3d;
+
+    /* elementPlus 菜单组件变量映射 */
+    --el-menu-bg-color: var(--cms-menu-bg);
+    --el-menu-text-color: var(--cms-menu-item-text);
+    --el-menu-hover-bg-color: var(--cms-menu-hover-bg);
+    --el-menu-hover-text-color: var(--cms-menu-hover-text);
+    --el-menu-active-color: var(--cms-menu-active-text);
+}

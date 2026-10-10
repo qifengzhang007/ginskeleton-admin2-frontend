@@ -1,110 +1,72 @@
 <template>
-  <div :style="{ height: bodyHeight }">
+  <div :style="{height:bodyHeight}">
     <div class="tableList-area">
       <div class="toolBanner">
         按钮名称:
-        <el-input clearable v-model="tableList.searchKeyWords.button_name" placeholder="关键词" class="keyWordsInput" />
+        <el-input clearable v-model="tableList.searchKeyWords.button_name" placeholder="关键词" class="keyWordsInput"/>
         <el-button-group v-if="tableList.buttonGroupIsShow">
           <el-button type="primary" @click="fSearch" icon="Search" v-if="tableList.buttonList.select">查询</el-button>
-          <el-button type="success" @click="fCreateEdit('insert')" icon="Plus"
-            v-if="tableList.buttonList.insert">新增</el-button>
-          <el-button type="primary" @click="fCreateEdit('update')" icon="Edit"
-            v-if="tableList.buttonList.update">修改</el-button>
-          <el-button type="danger" @click="fDelete('delete')" icon="Delete"
-            v-if="tableList.buttonList.delete">批量删除</el-button>
+          <el-button type="success" @click="fCreateEdit('insert')" icon="Plus" v-if="tableList.buttonList.insert">新增</el-button>
+          <el-button type="primary" @click="fCreateEdit('update')" icon="Edit" v-if="tableList.buttonList.update">修改</el-button>
+          <el-button type="danger" @click="fDelete('delete')" icon="Delete" v-if="tableList.buttonList.delete">删除</el-button>
         </el-button-group>
       </div>
 
-      <el-table border :highlight-current-row="true" :style="tableList.style" :height="tableList.style.height"
-        :data="tableList.data" ref="tableRef" @row-click="fTableRowClick">
-        <TableHeader1 />
+      <el-table border :highlight-current-row="true" :style="tableList.style" :height="tableList.style.height" :data="tableList.data" ref="tableRef" @row-click="fTableRowClick">
+        <TableHeader1/>
         <!--    ↓↓↓↓   业务字段  ↓↓↓↓   -->
-        <el-table-column prop="cn_name" label="按钮名" sortable show-overflow-tooltip >
+
+        <el-table-column prop="cn_name" label="按钮名" sortable show-overflow-tooltip/>
+        <el-table-column prop="en_name" label="英文编码" sortable show-overflow-tooltip/>
+        <el-table-column prop="color" width="100" align="center" label="按钮颜色" sortable show-overflow-tooltip>
           <template #default="scope">
-            <span>{{ scope.row.cn_name }}</span> <br/>
-            <MyProgress :propNodeList="nodeList" :propCurNode="curNode" />
+            <span :style="{display:'inline-block' , backgroundColor:scope.row.color, width:'20px',height:'20px'}"/>
           </template>
         </el-table-column>
-        <el-table-column prop="en_name" label="英文编码" sortable show-overflow-tooltip />
-        <el-table-column prop="color" width="130" align="center" label="按钮颜色" sortable show-overflow-tooltip>
-          <template #default="scope">
-            <span
-              :style="{ display: 'inline-block', backgroundColor: scope.row.color, width: '20px', height: '20px' }" />
-          </template>
-        </el-table-column>
-        <el-table-column prop="allow_method" label="允许请求方式" sortable show-overflow-tooltip />
+        <el-table-column prop="allow_method" label="允许请求方式" sortable show-overflow-tooltip/>
 
         <!--     ↑↑↑↑   业务字段  ↑↑↑↑   -->
-        <el-table-column prop="status" label="状态" sortable show-overflow-tooltip :formatter="fFormatter" />
-        <TableHeader2 />
+        <el-table-column prop="status" label="状态" sortable show-overflow-tooltip :formatter="fFormatter"/>
+        <TableHeader2/>
       </el-table>
     </div>
     <div class="paging-area">
-      <Paging :propPage="tableList" @fPageCallback="fPageCallback" />
+      <Paging :propPage="tableList" @fPageCallback="fPageCallback"/>
+
     </div>
 
     <!--    新增、修改组件： 需要两个必传参数：1.属性变量、2.新增或者修改后的回调函数 -->
-    <CreateEditDrawer :propCreateEdit="curdCreateEdit" @fCreateEditCallback="fCreateEditCallback" />
+    <CreateEdit :propCreateEdit="curdCreateEdit" @fCreateEditCallback="fCreateEditCallback"/>
     <!--    删除组件 : 需要两个必传参数：1.属性变量、2.删除后的回调函数  -->
-    <DeleteDataDialog :propDelete="curdDelete" @fDeleteCallback="fDeleteCallback" />
+    <DeleteDataDialog :propDelete="curdDelete" @fDeleteCallback="fDeleteCallback"/>
 
   </div>
 </template>
 
 <script>
 import commonFunc from '@/libs/common_func'
-import { useRouter } from 'vue-router'
-import { reactive, toRefs } from 'vue'
-import { show_button, view_button_list } from '@/api/system-setting/auth'
+import {useRouter} from 'vue-router'
+import {reactive, toRefs} from 'vue'
+import {show_button, view_button_list} from '@/api/system-setting/auth'
 import DeleteDataDialog from '@/components/common/delete_data_dialog.vue'
 import Paging from '@/components/common/paging.vue'
 import TableHeader1 from '@/components/common/table_header1.vue'
 import TableHeader2 from '@/components/common/table_header2.vue'
-import { destroy, list } from '@/api/system-setting/button'
-// import CreateEdit from './create_edit.vue'
-import CreateEditDrawer from './create_edit_drawer.vue'
-import MyProgress from '@/components/common/my_progress.vue'
+import {destroy, list} from '@/api/system-setting/button'
+import CreateEdit from './create_edit.vue'
+
 export default {
   name: "ButtonIndex",
   components: {
     TableHeader1,
     TableHeader2,
-    // CreateEdit,
-    CreateEditDrawer,
+    CreateEdit,
     DeleteDataDialog,
     Paging,
-    MyProgress,
   },
   setup() {
     const router = useRouter()
     const stateData = reactive({
-      nodeList: [
-        {
-          code: 'start',
-          name: '起草节点',
-          status: 0,
-        },
-                {
-          code: 'approve',
-          name: '初审',
-          status: 0,
-        },
-                {
-          code: 'final_approve',
-          name: '终审',
-          status: 0,
-        },
-                {
-          code: 'finish',
-          name: '完成',
-          status:0,
-        }
-      ],
-      curNode:    {
-          code: 'final_approve',
-          name: '终审节点',
-          status: -1,
-        },
       bodyHeight: commonFunc.BodyHeight(),
       tableRef: {},
       tableList: {
@@ -135,7 +97,7 @@ export default {
         drawerTitle: '',
         curdFormData: {
           action: '',
-          uuid: '',
+          id: 0,
           cn_name: '',
           en_name: '',
           color: '',
@@ -182,7 +144,7 @@ export default {
       fSearch()
     }
 
-    // 新增、修改相关
+// 新增、修改相关
     const fCreateEdit = (action) => {
       switch (action) {
         case 'insert':
@@ -213,7 +175,7 @@ export default {
     const fDelete = (action) => {
       const selectedArray = stateData.tableRef.getSelectionRows()
       const resObj = commonFunc.GetArrayColumnConcatVals(selectedArray, 'id')
-      if (commonFunc.Curd.DestroyCheckForOneItem(resObj.id.length >= 1)) {
+      if (commonFunc.Curd.DestroyCheckForOneItem(resObj.id.length === 1)) {
         stateData.curdDelete.actionName = commonFunc.CurdActionName[action]
         stateData.curdDelete.isShow = true
         stateData.curdDelete.ids = resObj.id.toString()
@@ -259,9 +221,11 @@ export default {
 </script>
 
 <style scoped>
+
 .keyWordsInput {
   width: 150px;
   margin-left: 4px;
   margin-right: 10px;
 }
+
 </style>
