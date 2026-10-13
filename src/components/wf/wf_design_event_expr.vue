@@ -24,6 +24,7 @@
         </el-tab-pane>
       </el-tabs>
       <div style="margin-top: 10px;align-items: center;display: flex;justify-content: flex-end;">
+        <el-button type="primary" plain size="default" @click="fFillExample">当前提示文本填充</el-button>
         <el-button type="primary" size="default" icon="Check" @click="fConfirm">确认</el-button>
       </div>
 
@@ -62,6 +63,22 @@ UPDATE  tb_demo SET  col2='test002' where  id=\${propFormPage.value.curdFormData
     const fTabsClick = (tab, event) => {
       // console.log(tab, event)
     }
+    // 根据当前激活的 tab 页签，将对应的示例文本填充到表达式输入框
+    const fFillExample = () => {
+      if (stateData.tabActiveName === 'jsCode') {
+        if (propWfNodeSet.value.tempShowEventJsExpr && propWfNodeSet.value.tempShowEventJsExpr.trim().length > 0) {
+          ElMessage.warning('当前表达式已经存在内容，无法使用示例值填充')
+          return
+        }
+        propWfNodeSet.value.tempShowEventJsExpr = stateData.eventJsExprExample
+      } else if (stateData.tabActiveName === 'sqlCode') {
+        if (propWfNodeSet.value.tempShowEventSqlExpr && propWfNodeSet.value.tempShowEventSqlExpr.trim().length > 0) {
+          ElMessage.warning('当前表达式已经存在内容，无法使用示例值填充')
+          return
+        }
+        propWfNodeSet.value.tempShowEventSqlExpr = stateData.eventSqlExprExample
+      }
+    }
     const fClose = () => {
       stateData.tabActiveName = 'jsCode'
       context.emit('fSetApproveEventSaveCallback', propWfNodeSet.value.tempShowEventJsExpr, propWfNodeSet.value.tempShowEventSqlExpr)
@@ -75,7 +92,8 @@ UPDATE  tb_demo SET  col2='test002' where  id=\${propFormPage.value.curdFormData
       fClose,
       fConfirm,
       propWfNodeSet,
-      fTabsClick
+      fTabsClick,
+      fFillExample
     }
   }
 }
