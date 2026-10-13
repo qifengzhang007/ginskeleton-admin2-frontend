@@ -88,8 +88,6 @@ declare module 'vue' {
     SystemSettingAuthAssignment: typeof import('./components/system-setting/auth-assignment/index.vue')['default']
     SystemSettingButton: typeof import('./components/system-setting/button/index.vue')['default']
     SystemSettingButtonCreate_edit: typeof import('./components/system-setting/button/create_edit.vue')['default']
-    SystemSettingButtonCreate_edit_drawer: typeof import('./components/system-setting/button/create_edit_drawer.vue')['default']
-    SystemSettingButtonCreate_edit_drawer_form: typeof import('./components/system-setting/button/create_edit_drawer_form.vue')['default']
     SystemSettingLayoutHeader_banner: typeof import('./components/system-setting/layout/header_banner.vue')['default']
     SystemSettingLayoutLeft_menu: typeof import('./components/system-setting/layout/left_menu.vue')['default']
     SystemSettingLayoutTabs: typeof import('./components/system-setting/layout/tabs.vue')['default']

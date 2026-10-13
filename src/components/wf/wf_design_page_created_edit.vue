@@ -180,6 +180,26 @@ export default {
           }
         ],
         nodeEventSet: new Map(),
+        // 审批节点动态控制不同的操作按钮权限
+        buttonCtrl: [
+          {
+            "type": "wfBack", "action": "退回", isShow: true
+          },
+          {
+            "type": "wfSave", "action": "保存", isShow: true
+          },
+          {
+            "type": "wfBeforeNext", "action": "加签(前置)", isShow: true
+          },
+          {
+            "type": "wfNext", "action": "提交", isShow: true
+          },
+          {
+            "type": "wfNextAfter", "action": "加签(后置)", isShow: true
+          }
+        ],
+        // 根据当前审批节点id，按照  key->value 格式存储审批节点拥有的按钮权限
+        buttonAuthSet: new Map(),
       },
       renderData: {
         // 节点数据
@@ -413,6 +433,14 @@ export default {
       // 使用深拷贝来保存事件配置，避免引用共享问题
       const deepCopyActionEvent = JSON.parse(JSON.stringify(stateData.wfNodeSet.actionEvent));
       stateData.wfNodeSet.nodeEventSet.set(curNodeId, deepCopyActionEvent);
+      // 3. 保存节点按钮权限配置
+      fSaveNodeButtonCtrl(curNodeId)
+    }
+    // 3. 保存节点按钮权限配置：以当前元素id为key，深拷贝buttonCtrl模板值后存入buttonAuthSet
+    const fSaveNodeButtonCtrl = (curNodeId) => {
+      // 使用深拷贝来保存按钮权限配置，避免引用共享问题
+      const deepCopyButtonCtrl = JSON.parse(JSON.stringify(stateData.wfNodeSet.buttonCtrl));
+      stateData.wfNodeSet.buttonAuthSet.set(curNodeId, deepCopyButtonCtrl);
     }
     // 节点事件加载
     const fLoadNodeEvent = (curNodeId) => {
@@ -441,6 +469,30 @@ export default {
             defaultEvent.sqlCode = ''
             defaultEvent.jsCode = ''
             defaultEvent.eleId = ''
+          }
+        }
+      }
+      // 加载节点按钮权限配置参数
+      fLoadNodeButtonCtrl(curNodeId)
+    }
+    // 节点按钮权限配置加载：从buttonAuthSet中根据当前元素id读取配置，回显到buttonCtrl模板
+    const fLoadNodeButtonCtrl = (curNodeId) => {
+      let tmpCurNodeButtonCtrl = stateData.wfNodeSet.buttonAuthSet.get(curNodeId)
+      if (!tmpCurNodeButtonCtrl) {
+        // 当前元素没有保存过按钮权限配置时，必须完整重置所有按钮项为显示
+        // 否则上一个选中元素的按钮权限配置会残留在 buttonCtrl 中，切换元素后被 watch 自动保存，污染当前元素的按钮权限配置
+        for (let index in stateData.wfNodeSet.buttonCtrl) {
+          stateData.wfNodeSet.buttonCtrl[index].isShow = true
+        }
+      } else {
+        // 合并按钮权限：遍历默认按钮模板，用当前节点按钮权限覆盖匹配的type
+        for (let defaultBtn of stateData.wfNodeSet.buttonCtrl) {
+          let matchedBtn = tmpCurNodeButtonCtrl.find(b => b.type === defaultBtn.type)
+          if (matchedBtn) {
+            defaultBtn.isShow = matchedBtn.isShow
+          } else {
+            // 已保存配置中不存在的按钮类型，同样需要重置，避免残留上一个元素的同类型按钮权限配置
+            defaultBtn.isShow = true
           }
         }
       }
@@ -527,6 +579,8 @@ export default {
       // 延时分钟数：只保留延时节点(custom-timer)的配置
       cleanMap(stateData.wfNodeSet.nodeDelayMinutes, 'custom-timer')
       cleanMap(stateData.wfNodeSet.nodeEventSet)
+      // 按钮权限配置：以画布实时元素为准，剔除已删除元素的残留配置
+      cleanMap(stateData.wfNodeSet.buttonAuthSet)
     }
 
     // 保存工作流
@@ -550,7 +604,8 @@ export default {
             nodeJoinUsersSet: Array.from(stateData.wfNodeSet.nodeJoinUsersSet.entries()),
             nodeEventExecSort: Array.from(stateData.wfNodeSet.nodeEventExecSort.entries()),
             nodeDelayMinutes: Array.from(stateData.wfNodeSet.nodeDelayMinutes.entries()),
-            nodeEventSet: Array.from(stateData.wfNodeSet.nodeEventSet.entries())
+            nodeEventSet: Array.from(stateData.wfNodeSet.nodeEventSet.entries()),
+            buttonAuthSet: Array.from(stateData.wfNodeSet.buttonAuthSet.entries())
           }
         };
         // 保存到localStorage
@@ -616,6 +671,7 @@ export default {
       stateData.wfNodeSet.nodeEventExecSort = new Map()
       stateData.wfNodeSet.nodeDelayMinutes = new Map()
       stateData.wfNodeSet.nodeEventSet = new Map()
+      stateData.wfNodeSet.buttonAuthSet = new Map()
       commonFunc.objInit(propWfDesign.value)
       done()
     }
@@ -843,6 +899,8 @@ export default {
           // 兼容历史数据：早期保存的工作流中没有 nodeDelayMinutes 字段
           stateData.wfNodeSet.nodeDelayMinutes = new Map(parsedData.wfNodeSet.nodeDelayMinutes || []);
           stateData.wfNodeSet.nodeEventSet = new Map(parsedData.wfNodeSet.nodeEventSet);
+          // 兼容历史数据：早期保存的工作流中没有 buttonAuthSet(按钮权限配置)字段
+          stateData.wfNodeSet.buttonAuthSet = new Map(parsedData.wfNodeSet.buttonAuthSet || []);
         }
         // console.log("最后输出大变量：", stateData.wfNodeSet)
       } else {
@@ -852,6 +910,7 @@ export default {
         stateData.wfNodeSet.nodeEventExecSort = new Map()
         stateData.wfNodeSet.nodeDelayMinutes = new Map()
         stateData.wfNodeSet.nodeEventSet = new Map()
+        stateData.wfNodeSet.buttonAuthSet = new Map()
         wf.render(stateData.renderData) // 数据渲染
       }
       // 将图形移动到画布中央

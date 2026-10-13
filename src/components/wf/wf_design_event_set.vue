@@ -28,6 +28,30 @@
       </el-table-column>
     </el-table>
 
+    <div style="margin-top: 20px;">
+
+      <div style="display: block;height: 10px;border-bottom: 1px solid lightgray;margin-bottom: 20px;"></div>
+      <el-tag type="danger">审批节点按钮权限设置</el-tag>
+      <el-table style="width: 100%" highlight-current-row size="small" max-height="250" :data="propWfNodeSet.buttonCtrl" :row-class-name="filterRow">
+        <el-table-column prop="type" label="按钮类型" width="120" />
+        <el-table-column prop="action" label="按钮标题" width="150" />
+        <el-table-column prop="isShow" label="是否显示">
+          <template #default="scope">
+            <div @click="() => { scope.row.isShow = !scope.row.isShow }">
+              <template v-if="scope.row.isShow">
+                <span style="color: #409eff;cursor: pointer;">显示</span>
+              </template>
+              <template v-else>
+                <span style="color:#F84343E0;cursor: pointer;">隐藏</span>
+              </template>
+            </div>
+          </template>
+        </el-table-column>
+
+      </el-table>
+
+    </div>
+
     <div style="margin-top: 20px;" v-if="propWfNodeSet.nodeType === 'custom-timer'">
       <div style="display: block;height: 10px;border-bottom: 1px solid lightgray;margin-bottom: 20px;"></div>
       <el-tag type="primary">延时节点配置：</el-tag>

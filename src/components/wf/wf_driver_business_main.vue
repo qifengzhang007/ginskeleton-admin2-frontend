@@ -139,42 +139,49 @@
       </template>
       <template #footer>
         <div class="drawer-footer">
-          <el-dropdown split-button type="danger" :disabled="wfBackIsDisabled" trigger="click" @click="fCallEditFunctionBack('wfBack')">
-            退回到上一步
-            <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item :disabled="wfRecallIsDisabled" @click="fRecall">撤回流程</el-dropdown-item>
-                <el-dropdown-item divided :disabled="wfBackToStartDisabled" @click="fBackToStart">退回到发起人</el-dropdown-item>
-              </el-dropdown-menu>
-            </template>
-          </el-dropdown>
-          &nbsp;&nbsp;
-          <el-button type="primary" :disabled="wfSaveIsDisabled" @click="fSaveCurStep">
-            保&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;存</el-button>
-          &nbsp;&nbsp;
-          <el-dropdown split-button type="primary" :disabled="wfNextIsDisabled" trigger="click" @click="fCallEditFunction('wfNext')">
-            提&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;交
-            <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item @click="fSelectUser(2)" :disabled="wfBeforeNextIsDisabled">加签审批(前置)</el-dropdown-item>
-                <el-dropdown-item divided :disabled="wfNextIsDisabled" @click="fSelectUser(3)">提交+加签审批(后置)</el-dropdown-item>
-              </el-dropdown-menu>
-            </template>
-          </el-dropdown>
-          &nbsp;&nbsp;
+          <!-- 按钮 v-if 显示控制来源：流程设计器 - 事件设置 - 审批节点按钮权限设置(buttonCtrl/buttonAuthSet) -->
+          <template v-if="wfBtnAuthShow.wfBack">
+            <el-dropdown split-button type="danger" :disabled="wfBackIsDisabled" trigger="click" @click="fCallEditFunctionBack('wfBack')">
+              退回到上一步
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item :disabled="wfRecallIsDisabled" @click="fRecall">撤回流程</el-dropdown-item>
+                  <el-dropdown-item divided :disabled="wfBackToStartDisabled" @click="fBackToStart">退回到发起人</el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
+            &nbsp;&nbsp;
+          </template>
+          <template v-if="wfBtnAuthShow.wfSave">
+            <el-button type="primary" :disabled="wfSaveIsDisabled" @click="fSaveCurStep">
+              保&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;存</el-button>
+            &nbsp;&nbsp;
+          </template>
+          <template v-if="wfBtnAuthShow.wfNext">
+            <el-dropdown split-button type="primary" :disabled="wfNextIsDisabled" trigger="click" @click="fCallEditFunction('wfNext')">
+              提&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;交
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item v-if="wfBtnAuthShow.wfBeforeNext" @click="fSelectUser(2)" :disabled="wfBeforeNextIsDisabled">加签审批(前置)</el-dropdown-item>
+                  <el-dropdown-item v-if="wfBtnAuthShow.wfNextAfter" divided :disabled="wfNextIsDisabled" @click="fSelectUser(3)">提交+加签审批(后置)</el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
+            &nbsp;&nbsp;
+          </template>
           <el-dropdown trigger="click">
             <el-button type="default">
               更多操作<el-icon class="el-icon--right"><arrow-down /></el-icon>
             </el-button>
             <template #dropdown>
               <el-dropdown-menu>
-                <el-dropdown-item :disabled="wfBackBtnCursor === 'not-allowed'" @click="fCallEditFunctionBack('wfBack')">退回上一步</el-dropdown-item>
+                <el-dropdown-item v-if="wfBtnAuthShow.wfBack" :disabled="wfBackBtnCursor === 'not-allowed'" @click="fCallEditFunctionBack('wfBack')">退回上一步</el-dropdown-item>
                 <el-dropdown-item :disabled="wfRecallIsDisabled" @click="fRecall">撤回流程</el-dropdown-item>
                 <el-dropdown-item :disabled="wfBackToStartDisabled" @click="fBackToStart">退回发起人</el-dropdown-item>
-                <el-dropdown-item divided :disabled="wfSaveIsDisabled" @click="fSaveCurStep">保存</el-dropdown-item>
-                <el-dropdown-item divided :disabled="wfNextIsDisabled" @click="fCallEditFunction('wfNext')">提交</el-dropdown-item>
-                <el-dropdown-item :disabled="wfBeforeNextIsDisabled" @click="fSelectUser(2)">加签审批(前置)</el-dropdown-item>
-                <el-dropdown-item :disabled="wfNextIsDisabled" @click="fSelectUser(3)">提交+加签审批(后置）</el-dropdown-item>
+                <el-dropdown-item v-if="wfBtnAuthShow.wfSave" divided :disabled="wfSaveIsDisabled" @click="fSaveCurStep">保存</el-dropdown-item>
+                <el-dropdown-item v-if="wfBtnAuthShow.wfNext" divided :disabled="wfNextIsDisabled" @click="fCallEditFunction('wfNext')">提交</el-dropdown-item>
+                <el-dropdown-item v-if="wfBtnAuthShow.wfBeforeNext" :disabled="wfBeforeNextIsDisabled" @click="fSelectUser(2)">加签审批(前置)</el-dropdown-item>
+                <el-dropdown-item v-if="wfBtnAuthShow.wfNextAfter" :disabled="wfNextIsDisabled" @click="fSelectUser(3)">提交+加签审批(后置）</el-dropdown-item>
                 <el-dropdown-item divided :disabled="!wfFinishShowNotifyBtn" @click="fWfFinishNotify">抄送/知会</el-dropdown-item>
                 <el-dropdown-item divided v-if="wfAbortIsShow" @click="fWfAbort">中止流程</el-dropdown-item>
               </el-dropdown-menu>
@@ -295,6 +302,14 @@ export default {
       wfFinishShowNotifyBtnRelaCol: 24,
       wfFinishShowNotifyBtnRelaCo2: 0,
       wfAbortIsShow: false,
+      // 流程模板节点按钮权限配置(当前审批节点)：设计器 buttonCtrl 按钮类型 -> 是否显示，默认全部显示
+      wfBtnAuthShow: {
+        wfBack: true,      // 退回
+        wfSave: true,      // 保存
+        wfBeforeNext: true, // 加签(前置)
+        wfNext: true,      // 提交
+        wfNextAfter: true  // 加签(后置)
+      },
       // 审批意见快速选择列表
       approveIdeasList: [
         {
@@ -478,6 +493,8 @@ export default {
           stateData.wfApiIsOk = true
           // 当前步骤信息
           stateData.curStepInfo = res.data.data.data.wf_step_item
+          // 根据流程模板中保存的节点按钮权限配置，控制当前审批界面操作按钮是否显示
+          fLoadCurNodeButtonAuth()
           // 只有id=1的账号 + 未完成审批的流程才会显示中止流程按钮
           if (userStore.getUserInfo.id === 1 && stateData.curStepInfo.wf_status === 1) {
             stateData.wfAbortIsShow = true
@@ -862,6 +879,44 @@ export default {
       return sortedNodes
     }
 
+    // 根据流程模板中保存的节点按钮权限配置(buttonAuthSet)，控制当前审批界面对应操作按钮是否显示
+    // 设计器保存的 wf_nodeset 中 buttonAuthSet 以 "节点类型+节点id" 为key，按钮权限以数组形式存储
+    const fLoadCurNodeButtonAuth = () => {
+      // 默认全部按钮显示：未配置按钮权限的历史流程模板，保持原有行为
+      stateData.wfBtnAuthShow = {
+        wfBack: true,
+        wfSave: true,
+        wfBeforeNext: true,
+        wfNext: true,
+        wfNextAfter: true
+      }
+      if (!stateData.curStepInfo.wf_nodeset) {
+        return
+      }
+      try {
+        let wfNodesetStr = stateData.curStepInfo.wf_nodeset.replace(/\\t/g, ' ')
+        const parsedData = JSON.parse(wfNodesetStr)
+        const buttonAuthSetArr = parsedData?.wfNodeSet?.buttonAuthSet
+        if (!Array.isArray(buttonAuthSetArr)) {
+          return
+        }
+        // 与设计器存储一致：key = 节点类型 + 节点id
+        const buttonAuthMap = new Map(buttonAuthSetArr)
+        const curKey = stateData.curStepInfo.wf_node_type + stateData.curStepInfo.wf_cur_node_id
+        const curNodeBtnAuth = buttonAuthMap.get(curKey)
+        if (Array.isArray(curNodeBtnAuth)) {
+          curNodeBtnAuth.forEach(btn => {
+            if (btn && btn.type in stateData.wfBtnAuthShow) {
+              stateData.wfBtnAuthShow[btn.type] = !!btn.isShow
+            }
+          })
+        }
+      } catch (e) {
+        // 解析失败时保持全部按钮显示，不影响正常审批操作
+        console.log("解析节点按钮权限配置失败：", e)
+      }
+    }
+
     // 控制节点元素动态显示、编辑性
     const fControlNodeEleDynamicShow = () => {
       // console.log("当前节点类型：" + wfDriverBusinessGraphRef.value.wfNodeSet.nodeType)
@@ -967,6 +1022,14 @@ export default {
       }
       // 关闭弹窗时，中止流程按钮不显示
       stateData.wfAbortIsShow = false
+      // 重置节点按钮权限配置为全部显示，避免上一个流程的按钮权限残留到下一个流程
+      stateData.wfBtnAuthShow = {
+        wfBack: true,
+        wfSave: true,
+        wfBeforeNext: true,
+        wfNext: true,
+        wfNextAfter: true
+      }
       // 流程完成后，才显示流程抄送按钮，默认不显示
       stateData.isSubmitting = false
       stateData.wfFinishShowNotifyBtn = false
