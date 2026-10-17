@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import commonFunc from '@/libs/common_func'
-import { clearCookie, clearLocalStorageAll } from '@/libs/util'
+import { clearProjectCookie, clearProjectLocalStorage } from '@/libs/util'
 import { useTabStore } from '@/store/system-setting/tabs'
 import config from '@/config/index'
 
@@ -87,8 +87,8 @@ export const useUserStore = defineStore(
             退出登陆时需要销毁的对象，可以全部集群在这里调用去销毁
              */
             destroyUserInfo() {
-                clearCookie()
-                clearLocalStorageAll()
+                clearProjectCookie()
+                clearProjectLocalStorage()
                 commonFunc.objInit(this.user)
                 useTabStore().destroy()
             },

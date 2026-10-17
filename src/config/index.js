@@ -50,6 +50,8 @@ export default {
      */
     dataStore: {
         // 存储cookie、localStorage 时，key 的前缀，
+        // 【重要】不同项目必须使用不同的前缀（例如 K1_、K2_...），否则退出登录时按前缀清理本地数据会互相误删，
+        // 尤其 cookie 的作用域只到主机(host)、不区分端口，同 IP 不同端口的项目共用同一 cookie 集合。
         keyPre: "K1_",  // 建议不同的项目使用项目编号作为前缀
         userTokenKey: "UserToken",   // 用户登录后token存储在cookie的键
     },

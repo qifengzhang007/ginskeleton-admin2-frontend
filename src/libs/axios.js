@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { clearLocalStorageAll, getToken } from '@/libs/util'
+import { clearProjectLocalStorage, getToken } from '@/libs/util'
 import config from '@/config/index'
 import router from '@/router/index'
 import commonFunc from "./common_func";
@@ -49,7 +49,7 @@ export default class HttpRequest {
                     })
                     break
                 case 401:
-                    clearLocalStorageAll()
+                    clearProjectLocalStorage()
                     ElNotification({
                         title: '页面授权过期',
                         message: config.errorSetting.tokenExpiredTips,
