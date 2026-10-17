@@ -8,7 +8,7 @@
         </el-icon>
         {{ propSelect.title }}&nbsp;&nbsp;
         <el-input clearable v-model="orgName" style="width:180px" size="small" @clear.stopPropagation="fHandleClear"
-          @keyup.enter="fSearch" placeholder="输入关键词可搜索" />
+          @keyup.enter="fSearch" @mousedown.stop placeholder="输入关键词可搜索" />
         <el-button size="small" @click="fSearch">搜索</el-button>
       </div>
     </template>
