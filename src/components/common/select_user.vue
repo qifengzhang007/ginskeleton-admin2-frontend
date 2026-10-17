@@ -295,9 +295,9 @@ export default {
   align-items: center;
   justify-content: space-between;
   padding: 4px 6px;
-  border: 1px solid #e4e7ed;
-  border-radius: 4px;
-  background-color: #f5f7fa;
+  border: 1px solid #D4D7DE;
+  border-radius: 2px;
+  background-color: #E6E8EB;
 }
 
 .selectedInfo {
@@ -306,7 +306,7 @@ export default {
 
 .selectedName {
   font-size: 12px;
-  color: #303133;
+  color: #000000;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -314,7 +314,7 @@ export default {
 
 .selectedRealName {
   font-size: 12px;
-  color: #909399;
+  color: #757575;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
