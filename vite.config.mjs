@@ -11,7 +11,7 @@ const baseUrl = {
     release: './'
 }
 
-const pathSrc = path.resolve(__dirname, 'src')
+const pathSrc = path.resolve(import.meta.dirname, 'src')
 export default ({mode}) => defineConfig({
     base: baseUrl[mode],
     server: {
@@ -20,7 +20,7 @@ export default ({mode}) => defineConfig({
     resolve: {
         alias: {
             '@': pathSrc,
-            '_c': path.resolve(__dirname, 'src/components'),
+            '_c': path.resolve(import.meta.dirname, 'src/components'),
         }
     },
     plugins: [
