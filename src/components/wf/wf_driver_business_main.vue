@@ -146,7 +146,7 @@
               <template #dropdown>
                 <el-dropdown-menu>
                   <el-dropdown-item :disabled="wfRecallIsDisabled" @click="fRecall">撤回流程</el-dropdown-item>
-                  <el-dropdown-item divided :disabled="wfBackToStartDisabled" @click="fBackToStart">退回到发起人</el-dropdown-item>
+                  <el-dropdown-item v-if="wfBtnAuthShow.fBackToStart" divided :disabled="wfBackToStartDisabled" @click="fBackToStart">退回到发起人</el-dropdown-item>
                 </el-dropdown-menu>
               </template>
             </el-dropdown>
@@ -177,7 +177,7 @@
               <el-dropdown-menu>
                 <el-dropdown-item v-if="wfBtnAuthShow.wfBack" :disabled="wfBackBtnCursor === 'not-allowed'" @click="fCallEditFunctionBack('wfBack')">退回上一步</el-dropdown-item>
                 <el-dropdown-item :disabled="wfRecallIsDisabled" @click="fRecall">撤回流程</el-dropdown-item>
-                <el-dropdown-item :disabled="wfBackToStartDisabled" @click="fBackToStart">退回发起人</el-dropdown-item>
+                <el-dropdown-item v-if="wfBtnAuthShow.fBackToStart" :disabled="wfBackToStartDisabled" @click="fBackToStart">退回发起人</el-dropdown-item>
                 <el-dropdown-item v-if="wfBtnAuthShow.wfSave" divided :disabled="wfSaveIsDisabled" @click="fSaveCurStep">保存</el-dropdown-item>
                 <el-dropdown-item v-if="wfBtnAuthShow.wfNext" divided :disabled="wfNextIsDisabled" @click="fCallEditFunction('wfNext')">提交</el-dropdown-item>
                 <el-dropdown-item v-if="wfBtnAuthShow.wfBeforeNext" :disabled="wfBeforeNextIsDisabled" @click="fSelectUser(2)">加签审批(前置)</el-dropdown-item>
@@ -308,7 +308,8 @@ export default {
         wfSave: true,      // 保存
         wfBeforeNext: true, // 加签(前置)
         wfNext: true,      // 提交
-        wfNextAfter: true  // 加签(后置)
+        wfNextAfter: true, // 加签(后置)
+        fBackToStart: true // 退回发起人
       },
       // 审批意见快速选择列表
       approveIdeasList: [
@@ -888,7 +889,8 @@ export default {
         wfSave: true,
         wfBeforeNext: true,
         wfNext: true,
-        wfNextAfter: true
+        wfNextAfter: true,
+        fBackToStart: true
       }
       if (!stateData.curStepInfo.wf_nodeset) {
         return
@@ -1028,7 +1030,8 @@ export default {
         wfSave: true,
         wfBeforeNext: true,
         wfNext: true,
-        wfNextAfter: true
+        wfNextAfter: true,
+        fBackToStart: true
       }
       // 流程完成后，才显示流程抄送按钮，默认不显示
       stateData.isSubmitting = false

@@ -183,19 +183,22 @@ export default {
         // 审批节点动态控制不同的操作按钮权限
         buttonCtrl: [
           {
-            "type": "wfBack", "action": "退回", isShow: true
+            "type": "wfBack", "action": "退回上一步", isShow: true
+          },
+          {
+            "type": "fBackToStart", "action": "退回发起人", isShow: true
           },
           {
             "type": "wfSave", "action": "保存", isShow: true
           },
           {
-            "type": "wfBeforeNext", "action": "加签(前置)", isShow: true
+            "type": "wfBeforeNext", "action": "加签审批(前置)", isShow: true
           },
           {
             "type": "wfNext", "action": "提交", isShow: true
           },
           {
-            "type": "wfNextAfter", "action": "加签(后置)", isShow: true
+            "type": "wfNextAfter", "action": "提交+加签审批(后置)", isShow: true
           }
         ],
         // 根据当前审批节点id，按照  key->value 格式存储审批节点拥有的按钮权限

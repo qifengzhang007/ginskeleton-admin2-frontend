@@ -222,10 +222,10 @@ export default class WfBusinesRenderOperate {
     // 维护整条递归调用链的深度计数：分支、合并等多步场景会在内部递归调用本方法，
     // 只有在最外层动作全部执行结束后，才清空节点/连线状态数组，
     // 保证每次提交给后端的 node_line_change_params 都是完整的最新状态（F8/F3）
-    async wfAction(action = '', nodeId = '', allowBackNodes = [], wf_approve_no = '', wf_approve_ideas = '', approveSubjectNode = null) {
+    async wfAction(action = '', nodeId = '', allowBackNodes = [], wf_approve_no = '', wf_approve_ideas = '', approveSubjectNode = null, inheritedSqlExprItems = []) {
         this.wfActionDepth = (this.wfActionDepth || 0) + 1
         try {
-            return await this.wfActionInner(action, nodeId, allowBackNodes, wf_approve_no, wf_approve_ideas, approveSubjectNode)
+            return await this.wfActionInner(action, nodeId, allowBackNodes, wf_approve_no, wf_approve_ideas, approveSubjectNode, inheritedSqlExprItems)
         } finally {
             this.wfActionDepth -= 1
             if (this.wfActionDepth <= 0) {
@@ -235,7 +235,7 @@ export default class WfBusinesRenderOperate {
         }
     }
 
-    async wfActionInner(action = '', nodeId = '', allowBackNodes = [], wf_approve_no = '', wf_approve_ideas = '', approveSubjectNode = null) {
+    async wfActionInner(action = '', nodeId = '', allowBackNodes = [], wf_approve_no = '', wf_approve_ideas = '', approveSubjectNode = null, inheritedSqlExprItems = []) {
         console.log("当前节点记录的参数：", nodeId ? nodeId : this.stateData.wfNodeSet.curSelectedNodeId)
         let curNodeItem = this.getCurNodeInfo(nodeId ? nodeId : this.stateData.wfNodeSet.curSelectedNodeId)
         console.log("当前节点信息：", curNodeItem)
@@ -293,9 +293,19 @@ export default class WfBusinesRenderOperate {
                         curNodeBindEleIds.push(tmpItem)
                     }
                 }
-                filterSqlExprItems = []
+                // 递归链路上的sql继承(F19)：外层帧(真实审批节点)已收集的sql表达式随递归传入，
+                // 与本帧收集的合并后统一随最终提交发送给后端；
+                // 否则外层收集的sql会随被丢弃的finalSendParams一起丢失(表现为提交参数中sql_expr为空数组)。
+                // 快照隔离：拷贝继承项，避免递归帧的sqlCodeReplaced赋值污染外层帧数据
+                filterSqlExprItems = (inheritedSqlExprItems || []).map(sqlItem => ({ ...sqlItem }))
                 curNodeBindEleIds = this.getCurNodeBindEvents(action, curNodeBindEleIds)
                 console.log("当前节点绑定的信息(元素+事件)：", curNodeBindEleIds)
+                // 元素排序是按事件执行序号降序的，连线可能排在节点前面(F19)；
+                // 必须在进入处理循环之前把所有元素绑定的sql事件一次性收集完毕，
+                // 否则连线先触发递归提交时，排在后面的节点sql尚未收集，会随快照一起丢失
+                for (let item of curNodeBindEleIds) {
+                    filterSqlExprItems.push(...item.actionEventForSql)
+                }
                 // 合并节点多选退回：需要同时退回到多个分支节点。
                 // 原实现每处理一条分支连线就提交一次后端，会把同一次操作拆成多次提交、状态相互覆盖；
                 // 这里改为先累积所有分支的最新状态，循环结束后统一提交一次(F10)
@@ -306,7 +316,6 @@ export default class WfBusinesRenderOperate {
                 for (let item of curNodeBindEleIds) {
                     eventRes = this.execJsExpr(action, item.actionEvent)
                     console.log("开始执行元素绑定事件：", item, "执行结果：", eventRes)
-                    filterSqlExprItems.push(...item.actionEventForSql)
 
                     if (item.type === 'preLine' && eventRes) {
                         this.changeNodeStatus(curNodeItem.type, curNodeItem.id, 'back')
@@ -370,14 +379,15 @@ export default class WfBusinesRenderOperate {
                             approve_action: approveAction,
                             sql_expr: sqlExprSnapshot,
                             next_node_approve_params: filterNextNodeParams,
-                            next_node_approve_params_list:[],  // 合并节点多选退回时，在循环结束后统一填充全部退回目标节点(F11)
+                            next_node_approve_params_list: [],  // 合并节点多选退回时，在循环结束后统一填充全部退回目标节点(F11)
                             current_wf_graph_data: this.fWfGetCurrentGraphData(),
                             node_line_change_params: []
                         }
 
                         if (tmpPreNode.type === 'custom-diverge') {
                             // 分支节点为自动节点，递归退回时沿用真实审批节点作为提交主体(F2)
-                            await this.wfAction(action, tmpPreNode.id, [], '', '', subjectNode)
+                            // 递归时带上当前帧已收集的sql表达式快照，避免随被丢弃的finalSendParams丢失(F19)
+                            await this.wfAction(action, tmpPreNode.id, [], '', '', subjectNode, [...sqlExprSnapshot])
                         } else if (tmpPreNode.type === 'custom-merge') {
                             let pre2StepNodes = this.getPreNodeInfoByLineId(this.getEleOriginId(item.id))
                             let preNodes = []
@@ -392,7 +402,8 @@ export default class WfBusinesRenderOperate {
                             let selectedNodes = await this.showSelectNodeDialog(preNodes)
                             console.log("【合并节点】用户选择的前面节点信息：", selectedNodes)
                             // 合并节点为自动节点，递归退回时沿用真实审批节点作为提交主体(F2)
-                            await this.wfAction(action, tmpPreNode.id, selectedNodes, '', '', subjectNode)
+                            // 递归时带上当前帧已收集的sql表达式快照，避免随被丢弃的finalSendParams丢失(F19)
+                            await this.wfAction(action, tmpPreNode.id, selectedNodes, '', '', subjectNode, [...sqlExprSnapshot])
                         } else {
                             this.changeNodeStatus(tmpPreNode.type, tmpPreNode.id, 'passing')
                             if (curNodeItem.type === 'custom-merge') {
@@ -502,7 +513,14 @@ export default class WfBusinesRenderOperate {
                 }
                 curNodeBindEleIds = this.getCurNodeBindEvents(action, curNodeBindEleIds)
                 console.log("当前节点绑定的元素信息：", curNodeBindEleIds)
-                filterSqlExprItems = []
+                // 递归链路上的sql继承(F19)：同 wfBack 分支，外层帧已收集的sql随递归传入并快照隔离
+                filterSqlExprItems = (inheritedSqlExprItems || []).map(sqlItem => ({ ...sqlItem }))
+                // 元素排序是按事件执行序号降序的，连线可能排在节点前面(F19)；
+                // 必须在进入处理循环之前把所有元素绑定的sql事件一次性收集完毕，
+                // 否则连线先触发递归提交时，排在后面的节点sql尚未收集，会随快照一起丢失
+                for (let item of curNodeBindEleIds) {
+                    filterSqlExprItems.push(...item.actionEventForSql)
+                }
 
                 // 【分支节点 custom-diverge】无条件全量分叉：
                 // 累积所有通过校验的出线目标，循环结束后只提交一次(next_node_approve_params_list)，
@@ -512,7 +530,6 @@ export default class WfBusinesRenderOperate {
                     let divergeNextNodeParamsList = []
                     for (let item of curNodeBindEleIds) {
                         eventRes = this.execJsExpr(action, item.actionEvent)
-                        filterSqlExprItems.push(...item.actionEventForSql)
                         if (item.type === 'nextLine' && eventRes) {
                             anyLinePassed = true
                             let tmpNextNode = this.getNextNodeInfoByLineId(this.getEleOriginId(item.id))
@@ -522,7 +539,8 @@ export default class WfBusinesRenderOperate {
                                 this.changeNodeStatus('polyline', this.getEleOriginId(item.id), 'passed')
                                 this.stateData.wfNodeSet.nodeType = tmpNextNode.type
                                 this.stateData.wfNodeSet.curSelectedNodeId = tmpNextNode.id
-                                await this.wfAction(action, tmpNextNode.id, [], '', '', subjectNode)
+                                // 递归时带上当前帧已收集的sql表达式快照，避免随被丢弃的finalSendParams丢失(F19)
+                                await this.wfAction(action, tmpNextNode.id, [], '', '', subjectNode, [...filterSqlExprItems])
                                 continue
                             }
                             let tmpNextApproverInfo = this.getNodeApproverInfo(tmpNextNode.type + tmpNextNode.id)
@@ -594,8 +612,6 @@ export default class WfBusinesRenderOperate {
                 // 【普通节点】取第一条通过校验的出线提交后中断；条件分支由连接线上的js表达式决定
                 for (let item of curNodeBindEleIds) {
                     eventRes = this.execJsExpr(action, item.actionEvent)
-                    // 将当前节点相关的sql事件先存储到filterSqlExprItems 数组中
-                    filterSqlExprItems.push(...item.actionEventForSql)
                     console.log("线上的sql事件-需要js表达式执行成功才能被添加- js执行结果", eventRes)
                     if (item.type === 'nextLine' && eventRes) {
                         anyLinePassed = true
@@ -669,7 +685,8 @@ export default class WfBusinesRenderOperate {
 
                         if (tmpNextNode.type === 'custom-diverge') {
                             // 分支节点为自动节点，不产生审批动作；递归推进时沿用真实审批节点作为提交主体(F2)
-                            await this.wfAction(action, tmpNextNode.id, [], '', '', subjectNode)
+                            // 递归时带上当前帧已收集的sql表达式快照，避免随被丢弃的finalSendParams丢失(F19)
+                            await this.wfAction(action, tmpNextNode.id, [], '', '', subjectNode, [...filterSqlExprItems])
                         } else if (tmpNextNode.type === 'custom-merge') {
                             const preLines = tmpNextNode.properties.linesPre || []
                             let allMergeNodePreLinesPassed = true
@@ -683,7 +700,8 @@ export default class WfBusinesRenderOperate {
                             }
                             if (allMergeNodePreLinesPassed) {
                                 // 汇合完成：提交主体仍为最后完成的分支节点，而不是自动的合并节点(F6)
-                                await this.wfAction(action, tmpNextNode.id, [], '', '', subjectNode)
+                                // 递归时带上当前帧已收集的sql表达式快照，避免随被丢弃的finalSendParams丢失(F19)
+                                await this.wfAction(action, tmpNextNode.id, [], '', '', subjectNode, [...filterSqlExprItems])
                             } else {
                                 // 仍有分支未完成，仅提交当前分支的完成状态，不推进合并节点(F7)
                                 this.changeNodeStatus(tmpNextNode.type, tmpNextNode.id, 'passing')
