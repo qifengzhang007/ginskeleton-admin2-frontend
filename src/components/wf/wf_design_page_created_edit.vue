@@ -465,7 +465,12 @@ export default {
         for (let defaultEvent of stateData.wfNodeSet.actionEvent) {
           let matchedEvent = tmpCurNodeEvent.find(e => e.type === defaultEvent.type)
           if (matchedEvent) {
-            Object.assign(defaultEvent, matchedEvent)
+            // 白名单拷贝(F20)：只接受小写规范键，剔除数据库历史遗留的大写 EleId 等脏键
+            // (早期设计器版本写入的旧数据)，防止旧键经模板 Object.assign 透传、随新元素保存继续扩散；
+            // type 是匹配键(同值)、action 是模板固定文案，保持模板原值不覆盖，
+            // eleId 缺失时规范化为 ''，与模板默认状态保持一致
+            const { isActive, jsCode, sqlCode, eleId } = matchedEvent
+            Object.assign(defaultEvent, { isActive, jsCode, sqlCode, eleId: eleId ?? '' })
           } else {
             // 已保存配置中不存在的事件类型，同样需要重置，避免残留上一个元素的同类型事件配置
             defaultEvent.isActive = false
@@ -901,7 +906,22 @@ export default {
           stateData.wfNodeSet.nodeEventExecSort = new Map(parsedData.wfNodeSet.nodeEventExecSort);
           // 兼容历史数据：早期保存的工作流中没有 nodeDelayMinutes 字段
           stateData.wfNodeSet.nodeDelayMinutes = new Map(parsedData.wfNodeSet.nodeDelayMinutes || []);
-          stateData.wfNodeSet.nodeEventSet = new Map(parsedData.wfNodeSet.nodeEventSet);
+          // 恢复事件配置时同步做白名单净化(F20)：剔除数据库历史遗留的大写 EleId 等脏键(早期设计器版本写入)，
+          // 只保留小写规范键。这样"打开设计器→重新保存"即可全量净化存量数据，
+          // 而不依赖用户逐个点击元素触发 fLoadNodeEvent 的单元素净化
+          stateData.wfNodeSet.nodeEventSet = new Map(
+            (parsedData.wfNodeSet.nodeEventSet || []).map(([key, events]) => [
+              key,
+              events.map(item => ({
+                type: item.type,
+                action: item.action,
+                isActive: item.isActive,
+                jsCode: item.jsCode,
+                sqlCode: item.sqlCode,
+                eleId: item.eleId ?? ''
+              }))
+            ])
+          );
           // 兼容历史数据：早期保存的工作流中没有 buttonAuthSet(按钮权限配置)字段
           stateData.wfNodeSet.buttonAuthSet = new Map(parsedData.wfNodeSet.buttonAuthSet || []);
         }

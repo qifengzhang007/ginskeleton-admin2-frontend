@@ -349,11 +349,8 @@ export default class WfBusinesRenderOperate {
                             mention_user_ids: this.propFormPage.value.curdFormData.mention_user_ids,
                         }
                         // console.log("【退回】记录步骤需要的参数：", approveAction)
-                        // 2.过滤出后台需要执行的sql语句表达式（快照隔离，避免后续分支追加影响本次提交）(F4)
-                        let sqlExprSnapshot = filterSqlExprItems.map(sqlItem => ({
-                            ...sqlItem,
-                            sqlCodeReplaced: this.replaceSqlExprVar(sqlItem.sqlCode)
-                        }))
+                        // 2.过滤出后台需要执行的sql语句表达式（白名单快照，剔除历史遗留大写键，避免提交对象与nodeEventSet共享引用）(F4/F20)
+                        let sqlExprSnapshot = this.buildSqlExprSnapshot(filterSqlExprItems)
 
                         // console.log("【退回】当前节点即将跳转到的前一个节点：", tmpPreNode)
                         // console.log("后台需要执行的sql表达式：", filterSqlExprItems)
@@ -424,10 +421,7 @@ export default class WfBusinesRenderOperate {
                 }
                 if (mergeBackCommitParams) {
                     // 汇总所有已退回分支的最新状态与sql表达式，一次性提交给后端(F10)
-                    mergeBackCommitParams.sql_expr = filterSqlExprItems.map(sqlItem => ({
-                        ...sqlItem,
-                        sqlCodeReplaced: this.replaceSqlExprVar(sqlItem.sqlCode)
-                    }))
+                    mergeBackCommitParams.sql_expr = this.buildSqlExprSnapshot(filterSqlExprItems)
                     // 合并节点多选退回：把用户选中的所有退回目标节点审批信息通过列表提交，
                     // 由后端在同一流程内为每个目标各创建一条进行中的当前步骤(F11)
                     mergeBackCommitParams.next_node_approve_params_list = mergeBackNextNodeParamsList
@@ -571,9 +565,6 @@ export default class WfBusinesRenderOperate {
                         break
                     }
                     if (divergeNextNodeParamsList.length > 0) {
-                        for (let index in filterSqlExprItems) {
-                            filterSqlExprItems[index].sqlCodeReplaced = this.replaceSqlExprVar(filterSqlExprItems[index].sqlCode)
-                        }
                         // 提交主体为真实审批节点(分支节点为自动节点，不产生审批动作)
                         let approveAction = {
                             form_id_uuid: this.propFormPage.value.curdFormData.form_id_uuid,
@@ -598,7 +589,8 @@ export default class WfBusinesRenderOperate {
                         }
                         let finalSendParams = {
                             approve_action: approveAction,
-                            sql_expr: filterSqlExprItems,
+                            // 白名单快照：剔除历史遗留大写键，sqlCodeReplaced 由快照方法统一替换(F20)
+                            sql_expr: this.buildSqlExprSnapshot(filterSqlExprItems),
                             next_node_approve_params: divergeNextNodeParamsList[0],   // 兼容旧后端
                             next_node_approve_params_list: divergeNextNodeParamsList, // 分支多目标
                             current_wf_graph_data: this.fWfGetCurrentGraphData(),
@@ -643,10 +635,7 @@ export default class WfBusinesRenderOperate {
                             mention_user_ids: this.propFormPage.value.curdFormData.mention_user_ids,
                         }
                         // console.log("记录步骤需要的参数：", approveAction)
-                        // 2.过滤出后台需要执行的sql语句表达式
-                        for (let index in filterSqlExprItems) {
-                            filterSqlExprItems[index].sqlCodeReplaced = this.replaceSqlExprVar(filterSqlExprItems[index].sqlCode)
-                        }
+                        // 2.过滤出后台需要执行的sql语句表达式（白名单快照在下方 finalSendParams 中统一构建）
 
                         // console.log("当前节点即将跳转到的下一个节点：", tmpNextNode)
                         // console.log("后台需要执行的sql表达式：", filterSqlExprItems)
@@ -670,7 +659,8 @@ export default class WfBusinesRenderOperate {
                         // console.log("下一个节点(未来的当前节点审批信息：", filterNextNodeParams)
                         let finalSendParams = {
                             approve_action: approveAction,
-                            sql_expr: filterSqlExprItems,
+                            // 白名单快照：剔除历史遗留大写键，sqlCodeReplaced 由快照方法统一替换(F20)
+                            sql_expr: this.buildSqlExprSnapshot(filterSqlExprItems),
                             next_node_approve_params: filterNextNodeParams,
                             current_wf_graph_data: this.fWfGetCurrentGraphData(),
                             node_line_change_params: []
@@ -793,6 +783,21 @@ export default class WfBusinesRenderOperate {
             }
         }
         return filterSqlExprItems.map(item => item.sqlCodeReplaced).join(';')
+    }
+    // 构建提交给后端的 sql_expr 白名单快照(F20)：
+    // 数据库中的事件配置残留了早期设计器版本写入的大写 EleId 等脏键(命名从小写改为大写前的旧数据)，
+    // 直接透传存储的事件项对象会导致提交参数出现 eleId/EleId 重复键；
+    // 这里只保留小写规范键，同时完成 sqlCodeReplaced 变量替换，并生成快照避免提交对象与 nodeEventSet 共享引用
+    buildSqlExprSnapshot(sqlItems = []) {
+        return sqlItems.map(sqlItem => ({
+            type: sqlItem.type,
+            action: sqlItem.action,
+            isActive: sqlItem.isActive,
+            jsCode: sqlItem.jsCode,
+            sqlCode: sqlItem.sqlCode,
+            eleId: sqlItem.eleId,
+            sqlCodeReplaced: this.replaceSqlExprVar(sqlItem.sqlCode)
+        }))
     }
     // 提交工作流
     // 注意：此处不再清空 nodeLineChangeParams。
