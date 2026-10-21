@@ -60,7 +60,6 @@ export default class WfBusinesRenderOperate {
     // 获取节点相关的审批人信息
     getNodeApproverInfo(nodeId = '') {
         let tmpNodeItem = this.stateData.wfNodeSet.nodeJoinUsersSet.get(nodeId)
-        console.log("nodeId:", nodeId, "节点相关的审批人信息：", tmpNodeItem)
         return tmpNodeItem
     }
 
@@ -94,7 +93,6 @@ export default class WfBusinesRenderOperate {
     // ${propFormPage.value.curdFormData.id}  表示js变量 ，需要从当前类 this.propFormPage 中解析出实际值
     // 最终返回解析后的实际sql语句
     replaceSqlExprVar(sqlExpr = '') {
-        // console.log("替换前的sql:", sqlExpr)
         if (sqlExpr === '') return ''
 
         let finalSqlExpr = sqlExpr
@@ -129,13 +127,6 @@ export default class WfBusinesRenderOperate {
                 currentValue = window[varPathTrimmed]
             }
 
-            // 处理不同类型的变量值
-            // 注释掉针对 string 类型自动追加 '' ，这样就可以处理如下格式：
-            //  UPDATE   tb_demo001   set  status=4 , remark ='初审节点连接线上的sql ====> ${propFormPage.value.curdFormData.id} '   where   id >= ${propFormPage.value.curdFormData.id}  
-            // if (typeof currentValue === 'string') {
-            //     // 字符串类型需要添加单引号
-            //     return `'${currentValue}'`
-            // } 
             if (typeof currentValue === 'object' && currentValue !== null) {
                 // 对象类型转换为 JSON 字符串
                 return `'${JSON.stringify(currentValue)}'`
@@ -147,7 +138,6 @@ export default class WfBusinesRenderOperate {
                 return String(currentValue)
             }
         })
-        // console.log("实际替换后的sql语句：", finalSqlExpr)
         return finalSqlExpr
     }
 
@@ -195,14 +185,11 @@ export default class WfBusinesRenderOperate {
                             }
                         })
 
-                        console.log("处理后的JS代码:", processedCode)
-
                         const func = new Function('propFormPage', processedCode)
                         const result = func(this.propFormPage)
                         // 只要js代码执行没有抛出异常，就视为执行成功返回true；
                         // 如果代码显式return了值，则按该值的布尔结果判断（如 return false 可拦截）
                         finalResult = result === undefined ? true : Boolean(result)
-                        console.log("JS表达式执行结果:", finalResult)
 
                     } catch (error) {
                         console.error("执行JS表达式时出错:", error)
@@ -250,9 +237,7 @@ export default class WfBusinesRenderOperate {
     }
 
     async wfActionInner(action = '', nodeId = '', allowBackNodes = [], wf_approve_no = '', wf_approve_ideas = '', approveSubjectNode = null, inheritedSqlExprItems = []) {
-        console.log("当前节点记录的参数：", nodeId ? nodeId : this.stateData.wfNodeSet.curSelectedNodeId)
         let curNodeItem = this.getCurNodeInfo(nodeId ? nodeId : this.stateData.wfNodeSet.curSelectedNodeId)
-        console.log("当前节点信息：", curNodeItem)
         // 提交主体：分支/合并等自动节点自身不产生审批动作，其提交记录需沿用触发本次动作的真实审批节点(F2/F6)
         let subjectNode = approveSubjectNode || curNodeItem
         if (curNodeItem.type === 'custom-stop') {
@@ -271,7 +256,6 @@ export default class WfBusinesRenderOperate {
         let eventRes = false
         switch (action) {
             case 'wfBack':
-                console.log("流程退回操作 - back")
                 if (curNodeItem.type === 'custom-start') {
                     commonFunc.Curd.FailTips("当前流程已经到达开始节点，不允许继续退回")
                     return
@@ -285,18 +269,15 @@ export default class WfBusinesRenderOperate {
                         commonFunc.Curd.FailTips("请选择要退回的分支节点")
                         return
                     }
-                    console.log("合并节点所有前置连线：", originLineIds)
                     let findIntersectLine = originLineIds.filter((line) => {
                         return allowBackNodes.some((node) => {
                             let tmpAllowBackNode = this.getCurNodeInfo(node.id)
                             return tmpAllowBackNode.properties.linesNext.includes(line)
                         })
                     })
-                    console.log("合并节点与用户选择允许退回节点的交集：", findIntersectLine)
                     for (let line of findIntersectLine) {
                         curNodeBindEleIds.push({ 'type': 'preLine', 'id': line })
                     }
-                    console.log("求交集的结果：", curNodeBindEleIds)
 
                 } else {
                     // 非合并节点：只收集当前审批实例实际走过的前置连线(F21)
@@ -308,7 +289,6 @@ export default class WfBusinesRenderOperate {
                         commonFunc.Curd.FailTips("未找到当前流程实际走过的前置连线，无法执行退回")
                         return
                     }
-                    console.log("当前节点全部前置连线：", curNodeItem.properties.linesPre, "实际走过的前置连线：", passedPreLineIds)
                     for (let preLine of passedPreLineIds) {
                         eleItem.type = 'preLine'
                         eleItem.id = preLine
@@ -322,7 +302,6 @@ export default class WfBusinesRenderOperate {
                 // 快照隔离：拷贝继承项，避免递归帧的sqlCodeReplaced赋值污染外层帧数据
                 filterSqlExprItems = (inheritedSqlExprItems || []).map(sqlItem => ({ ...sqlItem }))
                 curNodeBindEleIds = this.getCurNodeBindEvents(action, curNodeBindEleIds)
-                console.log("当前节点绑定的信息(元素+事件)：", curNodeBindEleIds)
                 // 元素排序是按事件执行序号降序的，连线可能排在节点前面(F19)；
                 // 必须在进入处理循环之前把所有元素绑定的sql事件一次性收集完毕，
                 // 否则连线先触发递归提交时，排在后面的节点sql尚未收集，会随快照一起丢失
@@ -338,13 +317,10 @@ export default class WfBusinesRenderOperate {
                 let mergeBackNextNodeParamsList = []
                 for (let item of curNodeBindEleIds) {
                     eventRes = this.execJsExpr(action, item.actionEvent)
-                    console.log("开始执行元素绑定事件：", item, "执行结果：", eventRes)
-
                     if (item.type === 'preLine' && eventRes) {
                         this.changeNodeStatus(curNodeItem.type, curNodeItem.id, 'back')
                         this.changeNodeStatus('polyline', this.getEleOriginId(item.id), 'back')
                         let tmpPreNode = this.getPreNodeInfoByLineId(this.getEleOriginId(item.id))
-                        console.log("前一个节点信息：", tmpPreNode)
                         let tmpPreApproverInfo = this.getNodeApproverInfo(tmpPreNode.type + tmpPreNode.id)
 
                         this.stateData.wfNodeSet.nodeType = tmpPreNode.type
@@ -371,15 +347,10 @@ export default class WfBusinesRenderOperate {
                             page_code: this.propFormPage.value.curdFormData.form_page_code,
                             mention_user_ids: this.propFormPage.value.curdFormData.mention_user_ids,
                         }
-                        // console.log("【退回】记录步骤需要的参数：", approveAction)
                         // 2.过滤出后台需要执行的sql语句表达式（白名单快照，剔除历史遗留大写键，避免提交对象与nodeEventSet共享引用）(F4/F20)
                         let sqlExprSnapshot = this.buildSqlExprSnapshot(filterSqlExprItems)
-
-                        // console.log("【退回】当前节点即将跳转到的前一个节点：", tmpPreNode)
-                        // console.log("后台需要执行的sql表达式：", filterSqlExprItems)
                         // 下一个节点的审批人信息(当前节点提交成功后，现在的下一个节点就是最新的当前节点信息)
                         // 3.提交下一个审批节点的sql表达式 - 判断下一个节点的审批人是否存在
-                        // console.log("下一个节点的审批人信息：", tmpPreApproverInfo)
                         let filterNextNodeParams = {
                             wf_approve_no: this.propFormPage.value.curdFormData.approve_no,
                             wf_node_type: tmpPreNode.type,
@@ -394,7 +365,6 @@ export default class WfBusinesRenderOperate {
                             exclude_users: tmpPreApproverInfo.excludeUsers,
                             // mention_user_ids: this.propFormPage.value.curdFormData.mention_user_ids,
                         }
-                        // console.log("下一个节点(未来的当前节点审批信息：", filterNextNodeParams)
                         let finalSendParams = {
                             approve_action: approveAction,
                             sql_expr: sqlExprSnapshot,
@@ -420,7 +390,6 @@ export default class WfBusinesRenderOperate {
                                 })
                             }
                             let selectedNodes = await this.showSelectNodeDialog(preNodes)
-                            console.log("【合并节点】用户选择的前面节点信息：", selectedNodes)
                             // 合并节点为自动节点，递归退回时沿用真实审批节点作为提交主体(F2)
                             // 递归时带上当前帧已收集的sql表达式快照，避免随被丢弃的finalSendParams丢失(F19)
                             await this.wfAction(action, tmpPreNode.id, selectedNodes, '', '', subjectNode, [...sqlExprSnapshot])
@@ -456,7 +425,6 @@ export default class WfBusinesRenderOperate {
                 break
 
             case 'wfSave':
-                // console.log("当前登录用户基本信息：", this.curLoginUserInfo)
                 // 保存功能：
                 // 1.表单数据  + 当前审批意见
                 // WfSave
@@ -488,7 +456,6 @@ export default class WfBusinesRenderOperate {
                 }
                 // return
                 WfSave(saveParams).then(res => {
-                    // console.log("保存工作流返回结果：", res.data)
                     if (res.data.code === 200) {
                         commonFunc.Curd.SuccessTips('保存工作流成功')
                     }
@@ -529,7 +496,6 @@ export default class WfBusinesRenderOperate {
                     curNodeBindEleIds.push(tmpItem)
                 }
                 curNodeBindEleIds = this.getCurNodeBindEvents(action, curNodeBindEleIds)
-                console.log("当前节点绑定的元素信息：", curNodeBindEleIds)
                 // 递归链路上的sql继承(F19)：同 wfBack 分支，外层帧已收集的sql随递归传入并快照隔离
                 filterSqlExprItems = (inheritedSqlExprItems || []).map(sqlItem => ({ ...sqlItem }))
                 // 元素排序是按事件执行序号降序的，连线可能排在节点前面(F19)；
@@ -627,13 +593,11 @@ export default class WfBusinesRenderOperate {
                 // 【普通节点】取第一条通过校验的出线提交后中断；条件分支由连接线上的js表达式决定
                 for (let item of curNodeBindEleIds) {
                     eventRes = this.execJsExpr(action, item.actionEvent)
-                    console.log("线上的sql事件-需要js表达式执行成功才能被添加- js执行结果", eventRes)
                     if (item.type === 'nextLine' && eventRes) {
                         anyLinePassed = true
                         // 【当前节点即将跳转到的下一个节点时，需要判断下一个节点的审批人是否存在】
                         let tmpNextNode = this.getNextNodeInfoByLineId(this.getEleOriginId(item.id))
                         let tmpNextApproverInfo = this.getNodeApproverInfo(tmpNextNode.type + tmpNextNode.id)
-                        // console.log("【节点 -> 线】执行相关事件:", item, "执行结果：", eventRes)
                         // 开始构建后端需要记录的参数
                         //1.记录审批操作明细
                         let approveAction = {
@@ -657,14 +621,9 @@ export default class WfBusinesRenderOperate {
                             page_code: this.propFormPage.value.curdFormData.form_page_code,
                             mention_user_ids: this.propFormPage.value.curdFormData.mention_user_ids,
                         }
-                        // console.log("记录步骤需要的参数：", approveAction)
                         // 2.过滤出后台需要执行的sql语句表达式（白名单快照在下方 finalSendParams 中统一构建）
-
-                        // console.log("当前节点即将跳转到的下一个节点：", tmpNextNode)
-                        // console.log("后台需要执行的sql表达式：", filterSqlExprItems)
                         // 下一个节点的审批人信息(当前节点提交成功后，现在的下一个节点就是最新的当前节点信息)
                         // 3.提交下一个审批节点的sql表达式 - 判断下一个节点的审批人是否存在
-                        // console.log("下一个节点的审批人信息：", tmpNextApproverInfo)
                         let filterNextNodeParams = {
                             wf_approve_no: this.propFormPage.value.curdFormData.approve_no,
                             wf_node_type: tmpNextNode.type,
@@ -679,7 +638,6 @@ export default class WfBusinesRenderOperate {
                             exclude_users: tmpNextApproverInfo.excludeUsers,
                             // mention_user_ids: this.propFormPage.value.curdFormData.mention_user_ids,
                         }
-                        // console.log("下一个节点(未来的当前节点审批信息：", filterNextNodeParams)
                         let finalSendParams = {
                             approve_action: approveAction,
                             // 白名单快照：剔除历史遗留大写键，sqlCodeReplaced 由快照方法统一替换(F20)
@@ -730,7 +688,6 @@ export default class WfBusinesRenderOperate {
                             }
                         }
                     }
-                    console.log("eventRes:", eventRes)
                 }
                 if (hasNextLine && !anyLinePassed) {
                     alert("流程节点连线javascript事件表达式至少有一个需要返回 true,流程才能继续提交")
@@ -786,9 +743,6 @@ export default class WfBusinesRenderOperate {
             default:
                 console.log("wf 未知操作 action：", action)
         }
-
-        console.log("提交前端界面数据到后端、后台保存")
-
     }
     // 获取当前节点绑定过的sql语句
     getCurNodeBindSql(action, curNodeBindEleIds) {
@@ -827,7 +781,6 @@ export default class WfBusinesRenderOperate {
     // 分支场景下会在一次动作中递归提交多次，若每次都清空，后续分支提交时就会丢失前序分支的状态；
     // 因此 nodeLineChangeParams 改为整条调用链累积，统一由最外层 wfAction 包装器在全部结束后清空(F8/F3)
     commitWf(finalSendParams) {
-        // console.log("【流程同意提交给后台commitWf参数 - finalSendParams】：", finalSendParams)
         return WfHandlerAction(finalSendParams).then(res => {
             if (res.data.code === 200) {
                 commonFunc.Curd.SuccessTips('流程提交成功')
@@ -927,7 +880,6 @@ export default class WfBusinesRenderOperate {
     }
 
     changeNodeStatus(nodeType, eleId, statusCode) {
-        // console.log("nodeType:", nodeType, "eleId:", eleId, "statusCode:", statusCode)
         // 创建唯一键：nodeType + eleId
         const uniqueKey = nodeType + eleId;
         // 查找是否已存在相同键的记录
@@ -942,7 +894,6 @@ export default class WfBusinesRenderOperate {
                 eleId: eleId,
                 status: statusCode
             };
-            // console.log("覆盖已存在的记录，索引：", existingIndex);
         } else {
             // 如果不存在，则添加新记录
             this.stateData.wfNodeSet.nodeLineChangeParams.push({
@@ -950,7 +901,6 @@ export default class WfBusinesRenderOperate {
                 eleId: eleId,
                 status: statusCode
             });
-            // console.log("添加新记录");
         }
 
         if ((nodeType ?? this.stateData.wfNodeSet.nodeType) === 'polyline') {
