@@ -217,7 +217,7 @@ export default {
                     // 知会消息设置为已读
                     setNoticeReaded(row.wf_approve_no).then(res => {
                         if (res.data.code === 200) {
-                            console.log("知会消息设置为已读成功")
+                            // console.log("知会消息设置为已读成功")
                         }
                     })
 

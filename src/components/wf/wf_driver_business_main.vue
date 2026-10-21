@@ -333,8 +333,9 @@ export default {
     const fTabsChange = (tabName) => {
       if (stateData.wfApiIsOk && tabName === 'wfGraph') {
         // 判断流程图是否已渲染，避免重复渲染
-        if (!stateData.isGraphRendered) {
-          wfDriverBusinessGraphRef.value.fRenderWfGraph()
+        // 兜底渲染：首次加载时流程图组件可能尚未挂载而跳过渲染，此时 wfRenderNeedData 已在接口回调中组装完成，直接使用
+        if (!stateData.isGraphRendered && wfDriverBusinessGraphRef.value && wfDriverBusinessGraphRef.value.fRenderWfGraph) {
+          wfDriverBusinessGraphRef.value.fRenderWfGraph(stateData.wfRenderNeedData)
         }
       }
     }
@@ -757,6 +758,11 @@ export default {
         stateData.isSubmitting = false
         return
       }
+      // edit保存前预执行当前节点绑定的js事件(仅前端副作用,不推进流程)，
+      // 使js表达式修改的表单字段值能随edit接口一并落库；
+      // 预执行是当前节点绑定js的唯一一次真执行(执行结果缓存到驱动类preExecEventResMap)，
+      // 正式推进时命中缓存直接回放结果、不再执行js，js副作用(表单赋值、日志等)单次生效
+      wfDriverBusinessGraphRef.value.fWfPreExecEvents(wfAction)
       if (createEditFormRef.value && createEditFormRef.value.fConfirm) {
         createEditFormRef.value.fConfirm(wfAction)
       } else {

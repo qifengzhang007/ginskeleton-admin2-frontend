@@ -155,6 +155,11 @@ export default {
       await WfDriverBusinessGraph.wfAction(action, nodeId, allowBackNodes);
     }
 
+    // 预执行当前节点绑定的审批动作js事件(仅副作用，不推进流程不提交)：业务表单edit保存前调用
+    const fWfPreExecEvents = (action) => {
+      WfDriverBusinessGraph.fWfPreExecEvents(action);
+    }
+
     // 获取工作流节点
     const fGetGraphNodes = () => {
       return WfDriverBusinessGraph.getGraphNodes();
@@ -257,6 +262,7 @@ export default {
       fChangeNodeStatus,
       fRenderWfGraph,
       fWfAction,
+      fWfPreExecEvents,
       fGetGraphNodes,
       fWfNodeSelectedCallback
     }
