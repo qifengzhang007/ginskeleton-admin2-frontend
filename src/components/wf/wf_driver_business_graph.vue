@@ -54,6 +54,9 @@ export default {
         width: ((commonFunc.GetBrowserWidth() - 100) + 'px'),
         height: (commonFunc.GetBrowserHeight() - 180) + 'px',
       },
+      // 后端接口返回的当前审批实例真实轨迹(approve_action_params)：
+      // 记录本次流程实例中每个元素的实际动作状态，退回(wfBack)时以此为依据判断实际走过的路径(F21)
+      approveActionParams: [],
       // 基本信息配置 -> 所有节点都通用的内容
       wfBaseInfoSet: {
         wfNo: '',

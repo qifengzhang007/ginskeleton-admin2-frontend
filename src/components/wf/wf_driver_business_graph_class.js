@@ -75,6 +75,20 @@ export default class WfBusinesRenderOperate {
         return tmpNodeItem
     }
 
+    // 获取当前审批实例实际走过(status=passed)的前置连线id列表(F21)
+    // 判定依据：后端接口返回的 approve_action_params(renderWfGraph 时存入 stateData.approveActionParams)，
+    // 它记录的是本次流程实例每个元素的真实动作轨迹；
+    // linesPre 中带 polyline 前缀，approve_action_params.ele_id 为原始id，匹配前需先去前缀
+    getPassedPreLineIds(preLineIds = []) {
+        const actionParams = this.stateData.approveActionParams || []
+        return (preLineIds || []).filter(lineId => {
+            const originId = this.getEleOriginId(lineId)
+            return actionParams.some(item =>
+                item.node_type === 'polyline' && item.ele_id === originId && item.status === 'passed'
+            )
+        })
+    }
+
     // 替换sql表达式中的 ${} 变量，获取最终的sql表达式
     // sql表达式： select  id,user_name,real_name  from  tb_users   where   id  not in (  ${propFormPage.value.curdFormData.id}   ) 
     // ${propFormPage.value.curdFormData.id}  表示js变量 ，需要从当前类 this.propFormPage 中解析出实际值
@@ -285,8 +299,17 @@ export default class WfBusinesRenderOperate {
                     console.log("求交集的结果：", curNodeBindEleIds)
 
                 } else {
-                    // 非合并节点：添加所有前置连线
-                    for (let preLine of curNodeItem.properties.linesPre) {
+                    // 非合并节点：只收集当前审批实例实际走过的前置连线(F21)
+                    // 判定依据：approve_action_params 中 node_type=polyline、ele_id 匹配且 status=passed。
+                    // 不能直接使用全部 linesPre：存在多条前置连线时(如 开始->复审 的直连分支线)，
+                    // 图上共享的 status 无法区分当前实例实际走过的路径，退回会走错连线退到错误节点
+                    let passedPreLineIds = this.getPassedPreLineIds(curNodeItem.properties.linesPre || [])
+                    if (passedPreLineIds.length === 0) {
+                        commonFunc.Curd.FailTips("未找到当前流程实际走过的前置连线，无法执行退回")
+                        return
+                    }
+                    console.log("当前节点全部前置连线：", curNodeItem.properties.linesPre, "实际走过的前置连线：", passedPreLineIds)
+                    for (let preLine of passedPreLineIds) {
                         eleItem.type = 'preLine'
                         eleItem.id = preLine
                         tmpItem = Object.assign({}, eleItem)
@@ -1004,7 +1027,11 @@ export default class WfBusinesRenderOperate {
             }
             // 最后执行审批节点、连线状态变更参数 approveNodeLineChangeStatusParams
             // 回显数据可能为空或存在缺字段的脏数据，需做防御，避免渲染中断(F14)
+            // 同时保存当前审批实例的真实轨迹快照(approve_action_params)，退回(wfBack)需要依据它
+            // 判断实际走过的连线：图数据 wf_graph 是模板级共享数据，历史实例走过的分支线
+            // properties.status 也会是 passed，无法用于区分当前实例的实际路径(F21)
             const approveNodeLineChangeStatusParams = wfRenderNeedData.approveNodeLineChangeStatusParams || []
+            this.stateData.approveActionParams = approveNodeLineChangeStatusParams
             approveNodeLineChangeStatusParams.forEach(item => {
                 if (!item || !item.node_type || !item.ele_id) {
                     return
