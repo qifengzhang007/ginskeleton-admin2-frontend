@@ -26,21 +26,34 @@ description: 当用户需要开发前端页面或者修改、升级页面，都�
  2.2 开发主表、子表这种主从表结构布局的页面，组件开发请参考系统菜单开发方式：src\components\system-setting\system-menu ，凡是涉及到子表开发，必然涉及到公共子表组件(src\components\common\children_table_plus.vue)的使用，请参考系统菜单新增/修改组件的语法(src\components\system-setting\system-menu\create_edit.vue),children_table_plus 更多面向业务场景子表，支持多的字段呈现。children_table 一般用于显示10个字段以内的子表，优先使用子表组件(children_table_plus),语法与简易子表组件(children_table)99%的地方一致，只有字段宽度设置上有差异。
  2.3 开发组件时，可能涉及到一些公共组件需要被当前业务组件引用，请参考公共用户组件(src\components\common\select_user.vue)被岗位成员组件（src\components\system-setting\organization-members\create_edit.vue）引用的语法。
  2.4 总之，实际开发时，请参考系统已经集成的组件代码、语法书写方式，以此为基础，结合新的业务需求，需要更加灵活提取需要的语法组合、进行优化，编写出新的组件即可。
- 3、组件（components）中调用的后端api接口，返回的数据格式绝大部分都是固定的形式： 
+ 3、组件（components）中调用的后端api接口，以查询接口List为例，返回的数据格式绝大部分都是固定的形式： 
+```list
  {
     "code": 200,
     "msg": "success",
     "data": {
-        "total": 100,
-        "list": [
+        "count": 100,
+        "data": [
             {
-                "id": 1,
-                "name": "张三",
-                "age": 18
+                "id": 1,  // 公共字段
+                "created_at": "2021-01-28 09:45:50",  // 公共字段
+                "updated_at": "2026-03-23 16:50:04",  // 公共字段
+                "name": "张三",  // 业务字段
+                "age": 18,  // 业务字段，更多业务字段省略
+                 "remark": "备注信息002-测试123456·····  测试21998"  // 公共字段
             }
         ]
     }
  }
+```
+ 如果是新增、修改、删除api接口，返回的数据格式如下：
+```create-edit-destroy
+{
+    "code": 200,  // 只有200表示操作成功
+    "data": "",
+    "msg": "Success"
+}
+```
  4、新组件开发完毕，默认提供一些简单的查询参数，除了必须具备的分页参数之外，还需要结合后端查询接口提供的条件查询参数，将前端查询区域的参数名和后端查询参数的参数名对应起来,该部分暂时没有明确的规则，也可以在最后提示开发者自行补充完善前端组件的查询条件参数。
 
 ```
