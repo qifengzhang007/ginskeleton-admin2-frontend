@@ -107,8 +107,6 @@ declare module 'vue' {
     SystemSettingUser: typeof import('./components/system-setting/user/index.vue')['default']
     SystemSettingUserCreate_edit: typeof import('./components/system-setting/user/create_edit.vue')['default']
     SystemSettingUserProfile: typeof import('./components/system-setting/user/profile.vue')['default']
-    WfIndexwaitmsgexcludeusers: typeof import('./components/wf/index_wait_msg_exclude_users/index.vue')['default']
-    WfIndexwaitmsgexcludeusersCreate_edit: typeof import('./components/wf/index_wait_msg_exclude_users/create_edit.vue')['default']
     WfWf_design_base_info_set: typeof import('./components/wf/wf_design_base_info_set.vue')['default']
     WfWf_design_event_expr: typeof import('./components/wf/wf_design_event_expr.vue')['default']
     WfWf_design_event_set: typeof import('./components/wf/wf_design_event_set.vue')['default']

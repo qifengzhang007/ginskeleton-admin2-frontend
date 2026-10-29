@@ -61,3 +61,10 @@ export const edit = (data) => {
 export const destroy = (ids) => {
   return axios.post('/index_wait_hand_msg_exclude_users/destroy',{ids: ids})
 }
+// 批量删除提交参数示例 - form-data 格式：
+// content-type：application/x-www-form-urlencoded
+/**
+{
+	"ids": "1,2,3" // 提交需要删除的ids文本值
+}
+ */

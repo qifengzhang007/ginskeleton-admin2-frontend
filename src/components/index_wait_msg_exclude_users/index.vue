@@ -165,7 +165,7 @@ export default {
     const fDelete = (action) => {
       const selectedArray = stateData.tableRef.getSelectionRows()
       const resObj = commonFunc.GetArrayColumnConcatVals(selectedArray, 'id')
-      if (commonFunc.Curd.DestroyCheckForOneItem(resObj.id.length === 1)) {
+      if (commonFunc.Curd.DestroyCheckForMoreItem(resObj.id.length > 0)) {
         stateData.curdDelete.actionName = commonFunc.CurdActionName[action]
         stateData.curdDelete.isShow = true
         stateData.curdDelete.ids = resObj.id.toString()
