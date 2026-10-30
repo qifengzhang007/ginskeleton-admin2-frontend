@@ -54,6 +54,19 @@
                     └── ...    // 例如：请假流程的curd、流程审批功能，凡是需要被流程审批的业务页面可以从参考本目录下的组件文件进行开发
 |             |── common // 存放业务通用功能组件文件,该目录的组件只需要对接 /src/api/xxx/*  接口目录即可，不需要之中导出 view 视图文件
                     └── select_user.vue    // 例如：用户选择组件，凡是业务需要在查询参数、或者新增/修改界面选择用户，都可以使用本组件进行选择
+                    └── children_table_plus.vue  // 子表表格组件
+    |               └── delete_data_dialog.vue // 删除数据弹窗组件
+    |               └── group_panel.vue // 表单界面字段比较多，需要分组时，使用该组件可以折叠分组
+    |               └── iframe.vue // iframe组件嵌入外部页面地址使用
+    |               └── image.vue // 图片组件，用于显示图片
+    |               └── paging.vue // 分页器组件，默认数据查询、展示页面底部使用
+    |               └── select_button.vue // 公共按钮列表组件，当其他组件需要选择按钮数据时，使用该组件从列表中选择一条
+    |               └── select_org_post.vue// 公共组织岗位组件，当其他组件需要选择组织岗位数据时，使用该组件从列表中选择一条
+    |               └── select_province_city.vue// 公共省份城市选择组件.
+    |               └── select_sys_menu.vue// 公共系统菜单选择组件.
+    |               └── table_header1.vue// 公共表格头1组件，显示表格列表前面的复选框和ID列
+    |               └── table_header2.vue// 公共表格头2组件，显示表格列表最后的备注字段(remark)、创建时间(created_at)、更新时间(updated_at)字段
+    |               └── upload_file.vue// 公共文件上传组件
 |             |── data-dictionary // 存放数据字典组件文件目录
                     └── ...   // 例如：省份、城市等数据字典，相关的 curd 操作界面组件文件
 |             |── report // 存放报表组件文件目录
