@@ -216,6 +216,7 @@ import SeekbarForDrawer from '@/components/common/seekbar_for_drawer.vue'
 
 // 业务表单组件依次导入 - 凡是需要审批的页面，都需要导入组件
 import LeaveRequestForm from '@/components/business_rela_wf/leave_request_wf/create_edit_form.vue'
+import PurchaseContractForm from '@/components/business_rela_wf/purchase_contract_wf/create_edit_form.vue'
 
 export default {
   name: "WfDriverBusinessMain",
@@ -227,6 +228,7 @@ export default {
     SeekbarForDrawer,
     // 需要审批的页面(组件)，是先导入，后续程序会根据form_page_code对应具体组件，动态加载
     LeaveRequestForm,
+    PurchaseContractForm,
 
   },
   props: {

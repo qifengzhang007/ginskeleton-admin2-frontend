@@ -58,7 +58,7 @@
 <script>
 import { nextTick, reactive, toRefs, watch } from "vue";
 import commonFunc from '@/libs/common_func'
-import { create, edit, one } from '@/api/business_rela_wf/leave_request'
+import { create, edit } from '@/api/business_rela_wf/leave_request'
 
 // getFormFieldsConfigForWFDefault 函数返回的字段用于流程审批界面动态改变组件的可视性、只读性
 // 表单字段默认配置(供工作流设计器读取)：模块级导出，设计器直接从 module 读取，无需调用 setup()
