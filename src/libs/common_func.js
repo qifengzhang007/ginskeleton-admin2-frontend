@@ -354,4 +354,22 @@ export default {
         return orgList
     },
 
+    /*
+    * 对象拷贝函数，根据场景，拷贝对象，避免浅拷贝
+    * @obj 要拷贝的对象
+    * @return 拷贝后的对象
+    */
+    DeepCopy(obj) {
+        if (obj === null || typeof obj !== 'object') {
+            return obj;
+        }
+        let copy = Array.isArray(obj) ? [] : {};
+        for (let attr in obj) {
+            if (obj.hasOwnProperty(attr)) {
+                copy[attr] = this.DeepCopy(obj[attr]);
+            }
+        }
+        return copy;
+    },
+
 }
