@@ -98,6 +98,7 @@ export default {
       tableRef: {},
       tableList: {
         searchKeyWords: {
+          type: -1,
           title: '',
           page: 1,
           limit: 20
