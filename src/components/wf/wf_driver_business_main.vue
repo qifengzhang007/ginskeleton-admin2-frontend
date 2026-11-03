@@ -10,7 +10,8 @@
               <component v-if="propFormPage.curdFormData.form_page_code" :is="propFormPage.curdFormData.form_page_code" ref="createEditFormRef" :propCreateEdit="propFormPage" @fWfApproveHandler="fWfApproveHandler" />
             </div>
 
-            <GroupPanel title="审批操作" :collapse="true" :groupIsShow="true">
+            <!-- 水平边距与上方 .approve-formpage(margin: 10px 4px) 保持一致，避免折叠后与业务面板头部错位 -->
+            <GroupPanel title="审批操作" :collapse="true" :groupIsShow="true" style="margin: 0 4px 10px;">
               <template v-slot:groupContent>
                 <div>
                   <el-row justify="space-between">
@@ -338,6 +339,10 @@ export default {
         // 兜底渲染：首次加载时流程图组件可能尚未挂载而跳过渲染，此时 wfRenderNeedData 已在接口回调中组装完成，直接使用
         if (!stateData.isGraphRendered && wfDriverBusinessGraphRef.value && wfDriverBusinessGraphRef.value.fRenderWfGraph) {
           wfDriverBusinessGraphRef.value.fRenderWfGraph(stateData.wfRenderNeedData)
+        } else if (wfDriverBusinessGraphRef.value && wfDriverBusinessGraphRef.value.fResetGraphView) {
+          // 流程图渲染发生在隐藏的tab容器中(容器尺寸为0导致图形偏移到可视区外)，
+          // 切换到流程图tab后容器才可见，需重算画布尺寸并将图形居中，否则画面空白、需拖动才能看到流程图
+          wfDriverBusinessGraphRef.value.fResetGraphView()
         }
       }
     }
@@ -1120,7 +1125,6 @@ export default {
     }
 
     const fSelectApproveIdesChange = (item) => {
-      console.log("选择的审批意见：", item)
       const currentIdeas = propFormPage.value.curdFormData.approve_ideas
       // 已存在自定义审批意见(长度>5)时，需用户确认后才能覆盖
       if (currentIdeas && currentIdeas.length > 5) {

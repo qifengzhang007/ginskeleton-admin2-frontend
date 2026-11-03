@@ -1,86 +1,90 @@
 <template>
   <el-form ref="formRef" :inline-message="true" :model="propCreateEdit.curdFormData" :rules="rules" label-position="left" label-width="110px">
-    <el-row justify="space-between">
-      <el-col :span="11" v-show="formFieldsConfigForWF.title.isShow">
-        <el-form-item label="合同标题" prop="title">
-          <el-input clearable v-model="propCreateEdit.curdFormData.title" :readonly="formFieldsConfigForWF.title.readonly" />
-        </el-form-item>
-      </el-col>
-      <el-col :span="11" v-show="formFieldsConfigForWF.type.isShow">
-        <el-form-item label="合同类型" prop="type">
-          <el-select v-model.number="propCreateEdit.curdFormData.type" clearable :disabled="formFieldsConfigForWF.type.readonly">
-            <el-option v-for="item in selectContractType" :key="item.value" :label="item.label" :value="item.value" />
-          </el-select>
-        </el-form-item>
-      </el-col>
-    </el-row>
+    <GroupPanel title="审批操作" :groupIsShow="true">
+      <template #groupContent>
+      <el-row justify="space-between">
+        <el-col :span="11" v-show="formFieldsConfigForWF.title.isShow">
+          <el-form-item label="合同标题" prop="title">
+            <el-input clearable v-model="propCreateEdit.curdFormData.title" :readonly="formFieldsConfigForWF.title.readonly" />
+          </el-form-item>
+        </el-col>
+        <el-col :span="11" v-show="formFieldsConfigForWF.type.isShow">
+          <el-form-item label="合同类型" prop="type">
+            <el-select v-model.number="propCreateEdit.curdFormData.type" clearable :disabled="formFieldsConfigForWF.type.readonly">
+              <el-option v-for="item in selectContractType" :key="item.value" :label="item.label" :value="item.value" />
+            </el-select>
+          </el-form-item>
+        </el-col>
+      </el-row>
 
-    <el-row justify="space-between">
-      <el-col :span="11" v-show="formFieldsConfigForWF.part_a_company.isShow">
-        <el-form-item label="甲方公司" prop="part_a_company">
-          <el-input clearable v-model="propCreateEdit.curdFormData.part_a_company" :readonly="formFieldsConfigForWF.part_a_company.readonly" />
-        </el-form-item>
-      </el-col>
-      <el-col :span="11" v-show="formFieldsConfigForWF.fk_users_id_draft.isShow">
-        <el-form-item label="起草人" prop="fk_users_id_draft">
-          <el-input clearable v-model="propCreateEdit.curdFormData.fk_users_id_draft_name" readonly>
-            <template #append>
-              <el-button icon="Search" @click="fSelectUser" />
-            </template>
-          </el-input>
-          <el-input type="hidden" clearable v-model="propCreateEdit.curdFormData.fk_users_id_draft" />
-        </el-form-item>
-      </el-col>
-    </el-row>
+      <el-row justify="space-between">
+        <el-col :span="11" v-show="formFieldsConfigForWF.part_a_company.isShow">
+          <el-form-item label="甲方公司" prop="part_a_company">
+            <el-input clearable v-model="propCreateEdit.curdFormData.part_a_company" :readonly="formFieldsConfigForWF.part_a_company.readonly" />
+          </el-form-item>
+        </el-col>
+        <el-col :span="11" v-show="formFieldsConfigForWF.fk_users_id_draft.isShow">
+          <el-form-item label="起草人" prop="fk_users_id_draft">
+            <el-input clearable v-model="propCreateEdit.curdFormData.fk_users_id_draft_name" readonly>
+              <template #append>
+                <el-button icon="Search" @click="fSelectUser" />
+              </template>
+            </el-input>
+            <el-input type="hidden" clearable v-model="propCreateEdit.curdFormData.fk_users_id_draft" />
+          </el-form-item>
+        </el-col>
+      </el-row>
 
-    <el-row justify="space-between">
-      <el-col :span="11" v-show="formFieldsConfigForWF.total_money.isShow">
-        <el-form-item label="合同总金额(元)" prop="total_money">
-          <el-input-number controls-position="right" disabled v-model="propCreateEdit.curdFormData.total_money" :precision="2" :min="0" />
-          <span style="color: #b3b3b3ff; margin-left: 6px;">由明细金额自动汇总</span>
-        </el-form-item>
-      </el-col>
-      <el-col :span="11" v-show="formFieldsConfigForWF.file_path.isShow">
-        <el-form-item label="合同附件" prop="file_path">
-          <el-input type="text" readonly clearable v-model="propCreateEdit.curdFormData.file_path">
-            <template #append>
-              <el-upload :show-file-list="false" :action="actionUrl" :headers="headers" :on-success="fUploadSuccess" :on-error="fUploadError">
-                <template #trigger>
-                  <el-icon title="点击上传附件">
-                    <Upload />
-                  </el-icon>
-                </template>
-                <span style="display: inline-block;width: 10px"></span>
-                <el-link :underline="false" download="" target="_blank" title="点击下载文件" :href="fGetFileFullPath(propCreateEdit.curdFormData.file_path)">
-                  <el-icon>
-                    <ArrowDown />
-                  </el-icon>
-                </el-link>
-              </el-upload>
-            </template>
-          </el-input>
-        </el-form-item>
-      </el-col>
-    </el-row>
+      <el-row justify="space-between">
+        <el-col :span="11" v-show="formFieldsConfigForWF.total_money.isShow">
+          <el-form-item label="合同总金额(元)" prop="total_money">
+            <el-input-number controls-position="right" readonly v-model="propCreateEdit.curdFormData.total_money" :precision="2" :min="0" />
+            <span style="color: #b3b3b3ff; margin-left: 2px;margin-top: -6px;">由明细金额自动汇总</span>
+          </el-form-item>
+        </el-col>
+        <el-col :span="11" v-show="formFieldsConfigForWF.file_path.isShow">
+          <el-form-item label="合同附件" prop="file_path">
+            <el-input type="text" readonly clearable v-model="propCreateEdit.curdFormData.file_path">
+              <template #append>
+                <el-upload :show-file-list="false" :action="actionUrl" :headers="headers" :on-success="fUploadSuccess" :on-error="fUploadError">
+                  <template #trigger>
+                    <el-icon title="点击上传附件">
+                      <Upload />
+                    </el-icon>
+                  </template>
+                  <span style="display: inline-block;width: 10px"></span>
+                  <el-link underline="never" download="" target="_blank" title="点击下载文件" :href="fGetFileFullPath(propCreateEdit.curdFormData.file_path)">
+                    <el-icon>
+                      <ArrowDown />
+                    </el-icon>
+                  </el-link>
+                </el-upload>
+              </template>
+            </el-input>
+          </el-form-item>
+        </el-col>
+      </el-row>
 
-    <el-row justify="space-between">
-      <el-col :span="24" v-show="formFieldsConfigForWF.summary.isShow">
-        <el-form-item label="合同摘要" prop="summary">
-          <el-input clearable type="textarea" v-model="propCreateEdit.curdFormData.summary" :rows="3" maxlength="512" show-word-limit :readonly="formFieldsConfigForWF.summary.readonly" />
-        </el-form-item>
-      </el-col>
-    </el-row>
+      <el-row justify="space-between">
+        <el-col :span="24" v-show="formFieldsConfigForWF.summary.isShow">
+          <el-form-item label="合同摘要" prop="summary">
+            <el-input clearable type="textarea" v-model="propCreateEdit.curdFormData.summary" :rows="3" maxlength="512" show-word-limit :readonly="formFieldsConfigForWF.summary.readonly" />
+          </el-form-item>
+        </el-col>
+      </el-row>
 
-    <el-row justify="space-between">
-      <el-col :span="24" v-show="formFieldsConfigForWF.remark.isShow">
-        <el-form-item label="备注">
-          <el-input clearable type="textarea" v-model="propCreateEdit.curdFormData.remark" :rows="3" maxlength="128" show-word-limit :readonly="formFieldsConfigForWF.remark.readonly" />
-        </el-form-item>
-      </el-col>
-    </el-row>
+      <el-row justify="space-between">
+        <el-col :span="24" v-show="formFieldsConfigForWF.remark.isShow">
+          <el-form-item label="备注">
+            <el-input clearable type="textarea" v-model="propCreateEdit.curdFormData.remark" :rows="3" maxlength="128" show-word-limit :readonly="formFieldsConfigForWF.remark.readonly" />
+          </el-form-item>
+        </el-col>
+      </el-row>
 
-    合同明细(子表)
-    <ChildrenTablePlus :propChildrenTable="childrenTable" />
+      合同标的/明细
+      <ChildrenTablePlus :propChildrenTable="childrenTable" />
+      </template>
+    </GroupPanel>
 
   </el-form>
 
@@ -93,8 +97,10 @@ import { reactive, toRefs, watch } from "vue";
 import commonFunc from '@/libs/common_func'
 import { getToken } from '@/libs/util'
 import { create, edit, childrenList } from '@/api/business_rela_wf/purchase_contract'
+import { getOne } from '@/api/wf/manage'
 import ChildrenTablePlus from '@/components/common/children_table_plus.vue'
 import SelectUser from '@/components/common/select_user.vue'
+import GroupPanel from '@/components/common/group_panel.vue'
 
 // getFormFieldsConfigForWFDefault 函数返回的字段用于流程审批界面动态改变组件的可视性、只读性
 // 表单字段默认配置(供工作流设计器读取)：模块级导出，设计器直接从 module 读取，无需调用 setup()
@@ -116,7 +122,8 @@ export default {
   name: "PurchaseContractForm",
   components: {
     ChildrenTablePlus,
-    SelectUser
+    SelectUser,
+    GroupPanel
   },
   props: {
     propCreateEdit: Object,
@@ -172,7 +179,7 @@ export default {
             name: '名称',
             type: "string",
             field: 'name',
-            width: '220px',
+            width: '320px',
             isShow: true,
             readonly: false,
           },
@@ -180,7 +187,7 @@ export default {
             name: '规格型号',
             type: "string",
             field: 'spec',
-            width: '220px',
+            width: '160px',
             isShow: true,
             readonly: false,
           },
@@ -188,7 +195,7 @@ export default {
             name: '数量',
             type: "number",
             field: 'num',
-            width: '130px',
+            width: '170px',
             precision: 0,
             min: 0,
             isShow: true,
@@ -198,7 +205,7 @@ export default {
             name: '单价(元)',
             type: "number",
             field: 'price',
-            width: '150px',
+            width: '170px',
             precision: 2,
             min: 0,
             isShow: true,
@@ -208,7 +215,7 @@ export default {
             name: '金额(元)',
             type: "number",
             field: 'total',
-            width: '150px',
+            width: '170px',
             precision: 2,
             min: 0,
             isShow: true,
@@ -224,7 +231,7 @@ export default {
             name: '备注',
             type: "string",
             field: 'remark',
-            width: '220px',
+            width: '360px',
             isShow: true,
             readonly: false,
           },
@@ -232,7 +239,7 @@ export default {
             name: '删除',
             type: "action",
             field: 'action',
-            width: '80px',
+            width: '100px',
           },
         ],
         // 新增界面可以设置默认填充的值
@@ -253,17 +260,30 @@ export default {
       }
     })
 
-    // 加载子表(合同明细)数据
-    const fLoadChildrenRows = () => {
+    // 根据外部传递的业务表单id - 加载主表数据、子表数据
+    const fGetOneItem = () => {
       const curdFormData = propCreateEdit.value.curdFormData
       stateData.childrenTable.deleted_ids = ''
       if (curdFormData.action === 'insert') {
-        stateData.childrenTable.action = 'update'  // 避免子表组件使用默认模板覆盖，allRows 统一由本组件管理
+        stateData.childrenTable.action = 'insert'  // 避免子表组件使用默认模板覆盖，allRows 统一由本组件管理
         stateData.childrenTable.allRows = JSON.parse(JSON.stringify(stateData.childrenTable.defaultListForCreate))
       } else {
-        childrenList(curdFormData.id).then(res => {
-          stateData.childrenTable.action = 'update'
-          stateData.childrenTable.allRows = res.data.data.data || []
+        let sendParams = {
+          form_page_code: curdFormData.form_page_code,
+          form_id_uuid: curdFormData.form_id_uuid,
+        }
+        getOne(sendParams).then(res => {
+          const list = res.data.data.data || []
+          if (list.length >= 1) {
+            const oneItem = list[0]
+            // 主表赋值：去除children字段后合并(用assign方式保留approve_ideas等工作流字段不被覆盖)
+            const children = oneItem.children || []
+            delete oneItem['children']
+            Object.assign(propCreateEdit.value.curdFormData, oneItem)
+            // 子表赋值
+            stateData.childrenTable.action = 'update'
+            stateData.childrenTable.allRows = children
+          }
         }).catch(() => {
           stateData.childrenTable.allRows = []
         })
@@ -285,19 +305,14 @@ export default {
       fCalcChildrenTotal()
     }, { deep: true })
 
-    // 普通表单界面弹出/显示时加载子表数据
-    watch(() => propCreateEdit?.value?.isShow, (newVal) => {
-      if (newVal) {
-        fLoadChildrenRows()
-      }
-    })
-
     // 工作流审批界面弹出/显示时加载子表数据
+    // 注意：表单组件在 drawer 打开后才挂载，挂载时 isShowForWf 已是 true，
+    // 普通 watch 捕捉不到变化，必须 immediate 立即执行一次
     watch(() => propCreateEdit?.value?.isShowForWf, (newVal) => {
       if (newVal) {
-        fLoadChildrenRows()
+        fGetOneItem()
       }
-    })
+    }, { immediate: true })
 
     // 选择起草人
     const fSelectUser = () => {

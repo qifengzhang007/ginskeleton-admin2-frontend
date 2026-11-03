@@ -59,6 +59,7 @@
 import { nextTick, reactive, toRefs, watch } from "vue";
 import commonFunc from '@/libs/common_func'
 import { create, edit } from '@/api/business_rela_wf/leave_request'
+import { getOne } from '@/api/wf/manage'
 
 // getFormFieldsConfigForWFDefault 函数返回的字段用于流程审批界面动态改变组件的可视性、只读性
 // 表单字段默认配置(供工作流设计器读取)：模块级导出，设计器直接从 module 读取，无需调用 setup()
@@ -156,6 +157,42 @@ export default {
         })
       }
     })
+
+    // 根据外部传递的业务表单id - 统一由后台接口 getOne 加载单条数据(与采购合同流程处理方案保持一致)
+    // 注意：请假流程属于单表模式，后台接口只返回主表数据，不会返回 children 相关字段、数据；
+    // 只有主表+子表模式的业务表，后台接口才会返回 children 字段，赋值前需要做存在性判断
+    const fGetOneItem = () => {
+      const curdFormData = propCreateEdit.value.curdFormData
+      if (curdFormData.action === 'insert') {
+        return  // 新增界面数据由用户填写，无需加载
+      }
+      let sendParams = {
+        form_page_code: curdFormData.form_page_code,
+        form_id_uuid: curdFormData.form_id_uuid,
+      }
+      getOne(sendParams).then(res => {
+        const list = res.data.data.data || []
+        if (list.length >= 1) {
+          const oneItem = list[0]
+          // 单表模式没有children字段；兼容主表+子表模式返回的children字段，统一剔除，避免污染curdFormData
+          if ('children' in oneItem) {
+            delete oneItem['children']
+          }
+          // 主表赋值：用assign方式保留approve_ideas等工作流字段不被覆盖
+          Object.assign(propCreateEdit.value.curdFormData, oneItem)
+        }
+      }).catch(() => {
+      })
+    }
+
+    // 工作流审批界面弹出/显示时加载表单数据
+    // 注意：表单组件在 drawer 打开后才挂载，挂载时 isShowForWf 已是 true，
+    // 普通 watch 捕捉不到变化，必须 immediate 立即执行一次
+    watch(() => propCreateEdit?.value?.isShowForWf, (newVal) => {
+      if (newVal) {
+        fGetOneItem()
+      }
+    }, { immediate: true })
 
 
     const fConfirm = (wfAction) => {

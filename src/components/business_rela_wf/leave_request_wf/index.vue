@@ -7,9 +7,9 @@
         <el-button-group v-if="tableList.buttonGroupIsShow">
           <el-button type="primary" @click="fSearch" icon="Search" v-if="tableList.buttonList.select">查询</el-button>
           <el-button type="success" @click="fCreateEdit('insert')" icon="Plus" v-if="tableList.buttonList.insert">新增</el-button>
-          <el-button type="primary" @click="fCreateEdit('update')" icon="Edit" v-if="tableList.buttonList.update">修改</el-button>
           <el-button type="danger" @click="fDelete('delete')" icon="Delete" v-if="tableList.buttonList.delete">批量删除</el-button>
-          <el-button type="success" @click="fStartApprove" icon="Plus" v-if="tableList.buttonList.insert">启动审批</el-button>
+          <!-- <el-button type="primary" @click="fCreateEdit('update')" icon="Edit" v-if="tableList.buttonList.update">修改</el-button> -->
+          <!-- <el-button type="success" @click="fStartApprove" icon="Plus" v-if="tableList.buttonList.insert">启动审批</el-button> -->
 
         </el-button-group>
       </div>
@@ -42,7 +42,7 @@
         <el-table-column prop="approve_cur_node" label="当前节点" sortable show-overflow-tooltip width="150" />
 
         <!--     ↑↑↑↑   业务字段  ↑↑↑↑   -->
-        <el-table-column prop="status_name" label="请假状态" sortable show-overflow-tooltip width="150" />
+        <el-table-column prop="status_name" label="最新审批状态" sortable show-overflow-tooltip width="150" />
         <TableHeader2 />
       </el-table>
     </div>
@@ -182,19 +182,7 @@ export default {
           delete stateData.curdCreateEdit.curdFormData['id']
           break;
         case 'update':
-          const selectedArray = stateData.tableRef.getSelectionRows()
-          if (commonFunc.Curd.EditCheck(selectedArray.length === 1)) {
-            stateData.curdCreateEdit.curdFormData = Object.assign({}, selectedArray[0])
-            delete stateData.curdCreateEdit.curdFormData['created_at']
-            delete stateData.curdCreateEdit.curdFormData['updated_at']
-            delete stateData.curdCreateEdit.curdFormData['status_name']
-            delete stateData.curdCreateEdit.curdFormData['approve_no']
-            delete stateData.curdCreateEdit.curdFormData['approve_cur_node']
-            delete stateData.curdCreateEdit.curdFormData['request_range']
-          } else {
-            return
-          }
-          break;
+        // 对于流程审批表单-修改时当前数据的传递在create_edit_form.vue中获取、处理
       }
       stateData.curdCreateEdit.curdFormData.action = action
       stateData.curdCreateEdit.drawerTitle = commonFunc.CurdActionName[action]
@@ -237,15 +225,17 @@ export default {
         stateData.curdCreateEdit.curdFormData.form_id_uuid = String(stateData.curdCreateEdit.curdFormData.id)
         stateData.curdCreateEdit.curdFormData.form_page_code = 'LeaveRequestForm'
         stateData.curdCreateEdit.curdFormData.wf_commit_user_id = userStore.getUserInfo.id
-        stateData.curdCreateEdit.curdFormData.wf_commit_user_info = 'xxxx部门' + '/ ' + userStore.getUserInfo.real_name
+        stateData.curdCreateEdit.curdFormData.wf_commit_user_info = userStore.getUserInfo.fk_auth_organization_post_name + '/ ' + userStore.getUserInfo.real_name
         delete stateData.curdCreateEdit.curdFormData['created_at']  // 去除更新无关的字段
         delete stateData.curdCreateEdit.curdFormData['updated_at']
+        delete stateData.curdCreateEdit.curdFormData['type_name']
+        // 表单界面所需的单条数据由 create_edit_form.vue 中的 fGetOneItem > getOne 统一加载
       } else {
         return
       }
 
       stateData.curdCreateEdit.curdFormData.action = "approve"
-      stateData.curdCreateEdit.drawerTitle = "业务审批"
+      stateData.curdCreateEdit.drawerTitle = "请假流程审批"
       stateData.curdCreateEdit.isShowForWf = true
     }
 

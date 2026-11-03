@@ -7,10 +7,9 @@
         <el-button-group v-if="tableList.buttonGroupIsShow">
           <el-button type="primary" @click="fSearch" icon="Search" v-if="tableList.buttonList.select">查询</el-button>
           <el-button type="success" @click="fCreateEdit('insert')" icon="Plus" v-if="tableList.buttonList.insert">新增</el-button>
-          <el-button type="primary" @click="fCreateEdit('update')" icon="Edit" v-if="tableList.buttonList.update">修改</el-button>
           <el-button type="danger" @click="fDelete('delete')" icon="Delete" v-if="tableList.buttonList.delete">批量删除</el-button>
-          <el-button type="success" @click="fStartApprove" icon="Plus" v-if="tableList.buttonList.insert">启动审批</el-button>
-
+          <!-- <el-button type="primary" @click="fCreateEdit('update')" icon="Edit" v-if="tableList.buttonList.update">修改</el-button> -->
+          <!-- <el-button type="success" @click="fStartApprove" icon="Plus" v-if="tableList.buttonList.insert">启动审批</el-button> -->
         </el-button-group>
       </div>
 
@@ -47,7 +46,7 @@
         <!--     ↑↑↑↑   业务字段  ↑↑↑↑   -->
         <el-table-column prop="approve_no" label="审批编号" sortable show-overflow-tooltip width="250" />
         <el-table-column prop="approve_cur_node" label="当前节点" sortable show-overflow-tooltip width="150" />
-        <el-table-column prop="status_name" label="审批状态" sortable show-overflow-tooltip width="150" />
+        <el-table-column prop="status_name" label="最新审批状态" sortable show-overflow-tooltip width="150" />
         <TableHeader2 />
       </el-table>
     </div>
@@ -186,26 +185,15 @@ export default {
           // 关闭页面会导致默认值重置，所以需要默认值的字段手动追加一下
           stateData.curdCreateEdit.curdFormData.type = 1
           stateData.curdCreateEdit.curdFormData.total_money = 0
-          stateData.curdCreateEdit.curdFormData.fk_users_id_draft = 0
-          stateData.curdCreateEdit.curdFormData.fk_users_id_draft_name = ''
+          stateData.curdCreateEdit.curdFormData.fk_users_id_draft = userStore.getUserInfo.id
+          stateData.curdCreateEdit.curdFormData.fk_users_id_draft_name = userStore.getUserInfo.real_name
           stateData.curdCreateEdit.curdFormData.form_page_code = 'PurchaseContractForm'
+          stateData.curdCreateEdit.curdFormData.wf_commit_user_id = userStore.getUserInfo.id
+          stateData.curdCreateEdit.curdFormData.wf_commit_user_info = userStore.getUserInfo.fk_auth_organization_post_name + '/ ' + userStore.getUserInfo.real_name
+
           delete stateData.curdCreateEdit.curdFormData['id']
           break;
-        case 'update':
-          const selectedArray = stateData.tableRef.getSelectionRows()
-          if (commonFunc.Curd.EditCheck(selectedArray.length === 1)) {
-            stateData.curdCreateEdit.curdFormData = Object.assign({}, selectedArray[0])
-            delete stateData.curdCreateEdit.curdFormData['created_at']
-            delete stateData.curdCreateEdit.curdFormData['updated_at']
-            delete stateData.curdCreateEdit.curdFormData['status_name']
-            delete stateData.curdCreateEdit.curdFormData['approve_no']
-            delete stateData.curdCreateEdit.curdFormData['approve_cur_node']
-            delete stateData.curdCreateEdit.curdFormData['detail_counts']
-            delete stateData.curdCreateEdit.curdFormData['type_name']
-          } else {
-            return
-          }
-          break;
+        // case 'update':
       }
       stateData.curdCreateEdit.curdFormData.action = action
       stateData.curdCreateEdit.drawerTitle = commonFunc.CurdActionName[action]
@@ -248,7 +236,7 @@ export default {
         stateData.curdCreateEdit.curdFormData.form_id_uuid = String(stateData.curdCreateEdit.curdFormData.id)
         stateData.curdCreateEdit.curdFormData.form_page_code = 'PurchaseContractForm'
         stateData.curdCreateEdit.curdFormData.wf_commit_user_id = userStore.getUserInfo.id
-        stateData.curdCreateEdit.curdFormData.wf_commit_user_info = 'xxxx部门' + '/ ' + userStore.getUserInfo.real_name
+        stateData.curdCreateEdit.curdFormData.wf_commit_user_info = userStore.getUserInfo.fk_auth_organization_post_name + '/ ' + userStore.getUserInfo.real_name
         delete stateData.curdCreateEdit.curdFormData['created_at']  // 去除更新无关的字段
         delete stateData.curdCreateEdit.curdFormData['updated_at']
         delete stateData.curdCreateEdit.curdFormData['detail_counts']
@@ -258,7 +246,7 @@ export default {
       }
 
       stateData.curdCreateEdit.curdFormData.action = "approve"
-      stateData.curdCreateEdit.drawerTitle = "业务审批"
+      stateData.curdCreateEdit.drawerTitle = "采购合同流程审批"
       stateData.curdCreateEdit.isShowForWf = true
     }
 

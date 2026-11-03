@@ -397,6 +397,11 @@ export default class WfBusinesRenderOperate {
         }
         const parseWfGraphData = JSON.parse(wfGraphData)
         this.wfRef.render(parseWfGraphData)
+        // 渲染后将图形移动到画布中央(与流程设计器 wf_design_page_created_edit.vue 的行为保持一致)；
+        // 若渲染发生在隐藏的tab容器中(尺寸为0)，此处居中可能不准，由 tab 切换时的 fResetGraphView 兜底纠正
+        if (parseWfGraphData.nodes && parseWfGraphData.nodes.length > 0) {
+            this.wfRef.translateCenter()
+        }
         const wfBaseInfoSet = wfRenderNeedData.wfBaseInfoSet
         if (wfBaseInfoSet) {
             Object.assign(this.stateData.wfBaseInfoSet, {

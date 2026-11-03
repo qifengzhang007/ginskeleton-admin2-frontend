@@ -11,7 +11,7 @@
 </template>
 <script>
 import commonFunc from '@/libs/common_func'
-import { onMounted, reactive, toRefs, useTemplateRef } from 'vue'
+import { nextTick, onMounted, reactive, toRefs, useTemplateRef } from 'vue'
 // 修改导入方式，使用命名导入
 // import { ProximityConnect } from '@logicflow/extension'
 import LogicFlow from "@logicflow/core";
@@ -150,6 +150,23 @@ export default {
       WfDriverBusinessGraph.renderWfGraph(wfRenderData);
     }
 
+    // 重置画布视图：流程图渲染发生在隐藏的tab容器中(容器尺寸为0)，切换到"流程图"tab后
+    // 容器才变为可见，此时需要重算画布尺寸并将图形居中，否则图形会显示在可视区外(画面空白，需拖动才能看到)
+    const fResetGraphView = async () => {
+      // 必须先等DOM更新：tab-change 事件同步触发时，"流程图"tab容器尚未从 display:none 切换为可见，
+      // LogicFlow 的 resize() 在容器不可见(offsetParent=null)时会跳过、translateCenter() 会按0尺寸计算，
+      // 导致图形被定位到左上角只露出部分内容
+      await nextTick()
+      if (!wfRef || typeof wfRef.resize !== 'function') {
+        return
+      }
+      const container = wfContainer.value
+      if (container && container.offsetWidth > 0 && container.offsetHeight > 0) {
+        wfRef.resize(container.offsetWidth, container.offsetHeight)
+        wfRef.translateCenter()
+      }
+    }
+
     // 流程动作处理
     const fWfAction = async (action = '', nodeId = '', allowBackNodes = []) => {
       await WfDriverBusinessGraph.wfAction(action, nodeId, allowBackNodes);
@@ -261,6 +278,7 @@ export default {
       ...toRefs(stateData),
       fChangeNodeStatus,
       fRenderWfGraph,
+      fResetGraphView,
       fWfAction,
       fWfPreExecEvents,
       fGetGraphNodes,
