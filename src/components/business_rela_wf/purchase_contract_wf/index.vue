@@ -40,7 +40,7 @@
             <el-link v-if="scope.row.file_path" type="primary" :href="commonFunc.getServerIp() + scope.row.file_path" target="_blank" download underline="never">下载</el-link>
           </template>
         </el-table-column>
-        <el-table-column prop="detail_counts" label="明细数量" sortable show-overflow-tooltip width="120" align="center">
+        <el-table-column prop="detail_counts" label="合同标的" sortable show-overflow-tooltip width="120" align="center">
           <template #default="scope">
             <el-link type="primary" @click="fChildrenDetail(scope.row)">查看明细数据</el-link>
           </template>
