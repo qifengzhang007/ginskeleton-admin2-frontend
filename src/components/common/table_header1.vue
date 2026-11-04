@@ -1,6 +1,6 @@
 <template>
-  <el-table-column type="selection" width="50" align="center"/>
-  <el-table-column prop="id" label="id" width="100" sortable fixed/>
+  <el-table-column type="selection" width="50" align="center" />
+  <el-table-column prop="id" label="id" width="100" sortable />
 </template>
 
 <script>

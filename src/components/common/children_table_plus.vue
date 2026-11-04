@@ -7,98 +7,83 @@
       </div>
       <!--  渲染 表头-->
       <div class="children-table-header">
-      <span class="col-style" v-for="(item,index) in propChildrenTable.rowFieldFormat" :style="{minWidth:item.width}" :key="index">
-        <div v-show="item.isShow" v-html="item.name"></div>
-      </span>
+        <span class="col-style" v-for="(item, index) in propChildrenTable.rowFieldFormat" :style="{ minWidth: item.width }" :key="index">
+          <div v-show="item.isShow" v-html="item.name"></div>
+        </span>
       </div>
 
-      <div class="row-style children-table-body" v-for="(dataRow,dataRowIndex)  in propChildrenTable.allRows" :key="dataRowIndex">
-        <template v-for="(rowFieldFormat,rowFieldIndex)  in propChildrenTable.rowFieldFormat">
-          <template v-for="(dataFieldValue,dataFieldKey) in dataRow">
-            <template v-if="dataFieldKey===rowFieldFormat.field">
+      <div class="row-style children-table-body" v-for="(dataRow, dataRowIndex) in propChildrenTable.allRows" :key="dataRowIndex">
+        <template v-for="(rowFieldFormat, rowFieldIndex) in propChildrenTable.rowFieldFormat">
+          <template v-for="(dataFieldValue, dataFieldKey) in dataRow">
+            <template v-if="dataFieldKey === rowFieldFormat.field">
               <!--  渲染 text input 框-->
-              <template v-if="rowFieldFormat.type==='string'  ||  rowFieldFormat.type==='text'  ">
-             <span class="col-style" :style="{minWidth:rowFieldFormat.width}">
-                <el-input type="text" size="small" clearable v-model.string="propChildrenTable.allRows[dataRowIndex][rowFieldFormat.field]" placeholder=""
-                          :readonly="rowFieldFormat.readonly" v-show="rowFieldFormat.isShow"
-                />
-              </span>
+              <template v-if="rowFieldFormat.type === 'string' || rowFieldFormat.type === 'text'">
+                <span class="col-style" :style="{ minWidth: rowFieldFormat.width }">
+                  <el-input type="text" size="small" clearable v-model.string="propChildrenTable.allRows[dataRowIndex][rowFieldFormat.field]" placeholder="" :readonly="rowFieldFormat.readonly" v-show="rowFieldFormat.isShow" />
+                </span>
               </template>
 
               <!--  渲染 number input 框-->
-              <template v-if="rowFieldFormat.type==='number' ">
-             <span class="col-style" :style="{minWidth:rowFieldFormat.width}">
-                <template v-if="typeof rowFieldFormat.formatter =='function'">
-                  <el-input-number controls-position="right" size="small" clearable v-model="propChildrenTable.allRows[dataRowIndex][rowFieldFormat.field]"
-                                   :readonly="rowFieldFormat.readonly" v-show="rowFieldFormat.isShow" style="max-width:140px"
-                                   :precision="rowFieldFormat.precision??0" :min="rowFieldFormat.min??0"
-                                   :formatter="rowFieldFormat.formatter(propChildrenTable.allRows[dataRowIndex])"
-                  />
-                </template>
-                <template v-else>
-                  <el-input-number controls-position="right" size="small" clearable v-model="propChildrenTable.allRows[dataRowIndex][rowFieldFormat.field]" placeholder=""
-                                   :precision="rowFieldFormat.precision??0" :min="rowFieldFormat.min??0"
-                                   :readonly="rowFieldFormat.readonly" v-show="rowFieldFormat.isShow" style="max-width:140px"/>
-                </template>
+              <template v-if="rowFieldFormat.type === 'number'">
+                <span class="col-style" :style="{ minWidth: rowFieldFormat.width }">
+                  <template v-if="typeof rowFieldFormat.formatter == 'function'">
+                    <el-input-number controls-position="right" size="small" clearable v-model="propChildrenTable.allRows[dataRowIndex][rowFieldFormat.field]" :readonly="rowFieldFormat.readonly" v-show="rowFieldFormat.isShow" style="max-width:140px" :precision="rowFieldFormat.precision ?? 0" :min="rowFieldFormat.min ?? 0" :formatter="rowFieldFormat.formatter(propChildrenTable.allRows[dataRowIndex])" />
+                  </template>
+                  <template v-else>
+                    <el-input-number controls-position="right" size="small" clearable v-model="propChildrenTable.allRows[dataRowIndex][rowFieldFormat.field]" placeholder="" :precision="rowFieldFormat.precision ?? 0" :min="rowFieldFormat.min ?? 0" :readonly="rowFieldFormat.readonly" v-show="rowFieldFormat.isShow" style="max-width:140px" />
+                  </template>
 
-              </span>
+                </span>
               </template>
 
               <!--  渲染 date 框-->
-              <template v-if="rowFieldFormat.type==='date' || rowFieldFormat.type==='month' ">
+              <template v-if="rowFieldFormat.type === 'date' || rowFieldFormat.type === 'month'">
                 <div v-show="rowFieldFormat.isShow">
-               <span class="col-style" :style="{minWidth:rowFieldFormat.width}">
-                  <el-date-picker :type="rowFieldFormat.type" size="small" clearable v-model="propChildrenTable.allRows[dataRowIndex][rowFieldFormat.field]"
-                                  placeholder=""
-                                  :readonly="rowFieldFormat.readonly" @change="fDateChange($event,dataRowIndex,rowFieldFormat.field)"
-                                  style="max-width:144px"/>
-                </span>
+                  <span class="col-style" :style="{ minWidth: rowFieldFormat.width }">
+                    <el-date-picker :type="rowFieldFormat.type" size="small" clearable v-model="propChildrenTable.allRows[dataRowIndex][rowFieldFormat.field]" placeholder="" :readonly="rowFieldFormat.readonly" @change="fDateChange($event, dataRowIndex, rowFieldFormat.field)" style="max-width:144px" />
+                  </span>
                 </div>
               </template>
 
               <!--  渲染 select-option 框-->
-              <template v-if="rowFieldFormat.type==='selectOption' ">
-             <span class="col-style" :style="{minWidth:rowFieldFormat.width}">
-                <el-select class="m-2" placeholder="" size="small" v-model="propChildrenTable.allRows[dataRowIndex][rowFieldFormat.field]"
-                           :disabled="rowFieldFormat.readonly" v-show="rowFieldFormat.isShow">
-                  <el-option v-for="option in rowFieldFormat.options" :key="option.value" :label="option.label" :value="option.value"/>
-                </el-select>
-              </span>
+              <template v-if="rowFieldFormat.type === 'selectOption'">
+                <span class="col-style" :style="{ minWidth: rowFieldFormat.width }">
+                  <el-select class="m-2" placeholder="" size="small" v-model="propChildrenTable.allRows[dataRowIndex][rowFieldFormat.field]" :disabled="rowFieldFormat.readonly" v-show="rowFieldFormat.isShow">
+                    <el-option v-for="option in rowFieldFormat.options" :key="option.value" :label="option.label" :value="option.value" />
+                  </el-select>
+                </span>
               </template>
 
               <!--  渲染 dialog  框-->
-              <template v-if="rowFieldFormat.type==='dialog' ">
-             <span class="col-style" :style="{minWidth:rowFieldFormat.width}">
-                <el-input type="text" size="small" readonly v-model="propChildrenTable.allRows[dataRowIndex][rowFieldFormat.field]"
-                          :readonly="rowFieldFormat.readonly" v-show="rowFieldFormat.isShow">
+              <template v-if="rowFieldFormat.type === 'dialog'">
+                <span class="col-style" :style="{ minWidth: rowFieldFormat.width }">
+                  <el-input type="text" size="small" readonly v-model="propChildrenTable.allRows[dataRowIndex][rowFieldFormat.field]" :readonly="rowFieldFormat.readonly" v-show="rowFieldFormat.isShow">
 
-                  <template #append>
-                    <el-button icon="Search" size="small" @click="fSelectComponent(dataRowIndex,rowFieldFormat.field,rowFieldFormat.componentPath)"/>
-                  </template>
-                </el-input>
-              </span>
+                    <template #append>
+                      <el-button icon="Search" size="small" @click="fSelectComponent(dataRowIndex, rowFieldFormat.field, rowFieldFormat.componentPath)" />
+                    </template>
+                  </el-input>
+                </span>
               </template>
 
               <!--  渲染 uploadFile  框-->
-              <template v-if="rowFieldFormat.type==='upload' ">
-             <span class="col-style" :style="{minWidth:rowFieldFormat.width}">
-                <el-input type="text" size="small" readonly clearable v-model="propChildrenTable.allRows[dataRowIndex][rowFieldFormat.field]"
-                          :readonly="rowFieldFormat.readonly" v-show="rowFieldFormat.isShow">
-                  <template #append>
-                    <el-upload :show-file-list="false" :action="actionUrl" :headers="headers" :on-success="fSuccess" :on-error="fError">
-                      <template #trigger>
-                        <Upload style="width: 16px; height: 16px;" @click="fUpdateUploadField(dataRowIndex,rowFieldFormat.field)"/>
-                      </template>
-                      <span style="display: inline-block;width: 10px"></span>
-                      <el-link :underline="false" download="" target="_blank" title="点击下载文件"
-                               :href="fGetFileFullPath(propChildrenTable.allRows[dataRowIndex][rowFieldFormat.field])">
-                        <ArrowDown style="width: 14px; height: 14px;"/>
-                      </el-link>
-                    </el-upload>
-                  </template>
+              <template v-if="rowFieldFormat.type === 'upload'">
+                <span class="col-style" :style="{ minWidth: rowFieldFormat.width }">
+                  <el-input type="text" size="small" readonly clearable v-model="propChildrenTable.allRows[dataRowIndex][rowFieldFormat.field]" :readonly="rowFieldFormat.readonly" v-show="rowFieldFormat.isShow">
+                    <template #append>
+                      <el-upload :show-file-list="false" :action="actionUrl" :headers="headers" :on-success="fSuccess" :on-error="fError">
+                        <template #trigger>
+                          <Upload style="width: 16px; height: 16px;" @click="fUpdateUploadField(dataRowIndex, rowFieldFormat.field)" />
+                        </template>
+                        <span style="display: inline-block;width: 10px"></span>
+                        <el-link :underline="false" download="" target="_blank" title="点击下载文件" :href="fGetFileFullPath(propChildrenTable.allRows[dataRowIndex][rowFieldFormat.field])">
+                          <ArrowDown style="width: 14px; height: 14px;" />
+                        </el-link>
+                      </el-upload>
+                    </template>
 
-                </el-input>
-              </span>
+                  </el-input>
+                </span>
               </template>
 
             </template>
@@ -109,30 +94,30 @@
         </template>
         <!--最后一列渲染分摊调整按钮+一个删除小按钮-->
         <span class="col-style-close" v-show="setDistributionBtnShow">
-        <el-button icon="Operation" size="small" type="primary" @click="fDistribution(dataRowIndex)">{{ setDistributionBtnTitle }}</el-button>
+          <el-button icon="Operation" size="small" type="primary" @click="fDistribution(dataRowIndex)">{{ setDistributionBtnTitle }}</el-button>
         </span>
         <span class="col-style-close" v-show="setItemDeleteBtnShow">
-        <el-button icon="Close" size="small" @click="fDelete(dataRowIndex)" type="danger"/>
+          <el-button icon="Close" size="small" @click="fDelete(dataRowIndex)" type="danger" />
         </span>
 
       </div>
 
       <!--求和行  -->
-      <el-row class="row-style-sum children-table-body-sum" v-for="(dataRow,dataRowIndex)  in childrenTableLastItem" :key="dataRowIndex">
-        <template v-for="(rowFieldFormat,rowFieldIndex)  in propChildrenTable.rowFieldFormat">
-          <template v-for="(dataFieldValue,dataFieldKey) in dataRow">
-            <template v-if="dataFieldKey===rowFieldFormat.field">
+      <el-row class="row-style-sum children-table-body-sum" v-for="(dataRow, dataRowIndex) in childrenTableLastItem" :key="dataRowIndex">
+        <template v-for="(rowFieldFormat, rowFieldIndex) in propChildrenTable.rowFieldFormat">
+          <template v-for="(dataFieldValue, dataFieldKey) in dataRow">
+            <template v-if="dataFieldKey === rowFieldFormat.field">
               <!--  渲染 number input 框-->
-              <template v-if="rowFieldFormat.rowSum && rowFieldFormat.rowSum.calcSum ">
-             <span class="col-style" :style="{minWidth:rowFieldFormat.width}">
-                <span style="margin-left: 6px">{{ rowFieldFormat.rowSum.label }}{{ fSum(rowFieldFormat, propChildrenTable.allRows) }}</span>
-              </span>
+              <template v-if="rowFieldFormat.rowSum && rowFieldFormat.rowSum.calcSum">
+                <span class="col-style" :style="{ minWidth: rowFieldFormat.width }">
+                  <span style="margin-left: 6px">{{ rowFieldFormat.rowSum.label }}{{ fSum(rowFieldFormat, propChildrenTable.allRows) }}</span>
+                </span>
               </template>
               <template v-else>
                 <!--  根据指定的字段宽度占位即可-->
-                <span class="col-style" :style="{minWidth:rowFieldFormat.width}">
-                <span style="margin-left:6px">{{ rowFieldFormat.rowSum ? rowFieldFormat.rowSum.label : '' }} </span>
-              </span>
+                <span class="col-style" :style="{ minWidth: rowFieldFormat.width }">
+                  <span style="margin-left:6px">{{ rowFieldFormat.rowSum ? rowFieldFormat.rowSum.label : '' }} </span>
+                </span>
               </template>
 
             </template>
@@ -152,8 +137,8 @@
 </template>
 
 <script>
-import {defineAsyncComponent, reactive, shallowRef, toRefs, watch, onUnmounted} from "vue";
-import {getToken} from '@/libs/util'
+import { defineAsyncComponent, reactive, shallowRef, toRefs, watch, onUnmounted } from "vue";
+import { getToken } from '@/libs/util'
 import commonFunc from '@/libs/common_func'
 
 export default {
@@ -166,7 +151,7 @@ export default {
   },
   emits: ['fDistributionCall'],
   setup(props, context) {
-    const {propChildrenTable} = toRefs(props)
+    const { propChildrenTable } = toRefs(props)
 
     let dynamicComponent = shallowRef(null)
 
@@ -236,7 +221,7 @@ export default {
       } else {
         stateData.childrenTableLastItem = []
       }
-    }, {deep: true, immediate: true})
+    }, { deep: true, immediate: true })
 
     // 新增一行事件
     const fCreate = () => {
@@ -278,7 +263,7 @@ export default {
 
     }
 
-// dialog 对话框选择事件
+    // dialog 对话框选择事件
     const fSelectComponent = (dataRowIndex, selectedField, componentPath) => {
       stateData.selectedRowIndex = dataRowIndex
       stateData.selectedRowField = selectedField
@@ -365,7 +350,6 @@ export default {
 </script>
 
 <style scoped>
-
 .children-tool-bar {
   display: flex;
   justify-content: start;
@@ -378,9 +362,8 @@ export default {
   display: flex;
   flex-wrap: nowrap;
   line-height: 32px;
-  /*  min-width: 120px;*/
   margin: 2px 0 0 6px;
-  background-color: #edf0f5;
+  background-color: #d9e1ee;
 }
 
 .children-table-body {
@@ -392,6 +375,7 @@ div.children-table-container {
   display: block;
   padding: 4px 2px 10px 2px;
   overflow-x: auto;
+  background-color: #f0f0f0c7;
 }
 
 /* 行样式 */
@@ -442,6 +426,4 @@ div.row-style-sum {
   font-family: 'Microsoft YaHei UI Light', system-ui, sans-serif;
   font-weight: bold;
 }
-
-
 </style>

@@ -15,6 +15,8 @@ declare module 'vue' {
     BusinessrelawfLeaverequestwfCreate_edit_drawer: typeof import('./components/business_rela_wf/leave_request_wf/create_edit_drawer.vue')['default']
     BusinessrelawfLeaverequestwfCreate_edit_form: typeof import('./components/business_rela_wf/leave_request_wf/create_edit_form.vue')['default']
     BusinessrelawfPurchasecontractwf: typeof import('./components/business_rela_wf/purchase_contract_wf/index.vue')['default']
+    BusinessrelawfPurchasecontractwfBudget_fill_detail_adjust_his: typeof import('./components/business_rela_wf/purchase_contract_wf/budget_fill_detail_adjust_his.vue')['default']
+    BusinessrelawfPurchasecontractwfChildren_detail: typeof import('./components/business_rela_wf/purchase_contract_wf/children_detail.vue')['default']
     BusinessrelawfPurchasecontractwfCreate_edit_drawer: typeof import('./components/business_rela_wf/purchase_contract_wf/create_edit_drawer.vue')['default']
     BusinessrelawfPurchasecontractwfCreate_edit_form: typeof import('./components/business_rela_wf/purchase_contract_wf/create_edit_form.vue')['default']
     CommonChildren_table: typeof import('./components/common/children_table.vue')['default']

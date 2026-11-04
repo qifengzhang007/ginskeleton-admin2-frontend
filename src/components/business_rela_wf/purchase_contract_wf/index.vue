@@ -40,7 +40,11 @@
             <el-link v-if="scope.row.file_path" type="primary" :href="commonFunc.getServerIp() + scope.row.file_path" target="_blank" download underline="never">下载</el-link>
           </template>
         </el-table-column>
-        <el-table-column prop="detail_counts" label="明细数量" sortable show-overflow-tooltip width="100" align="center" />
+        <el-table-column prop="detail_counts" label="明细数量" sortable show-overflow-tooltip width="120" align="center">
+          <template #default="scope">
+            <el-link type="primary" @click="fChildrenDetail(scope.row)">查看明细数据</el-link>
+          </template>
+        </el-table-column>
         <el-table-column prop="fk_users_id_draft_name" label="起草人" sortable show-overflow-tooltip width="120" />
         <el-table-column prop="remark" label="备注" sortable show-overflow-tooltip width="200" />
         <!--     ↑↑↑↑   业务字段  ↑↑↑↑   -->
@@ -60,6 +64,8 @@
     <DeleteDataDialog :propDelete="curdDelete" @fDeleteCallback="fDeleteCallback" />
     <!--工作流组件做为子组件，用于控制(操作)表单界面的数据状态-->
     <WfDriverBusinessMain :propFormPage="curdCreateEdit" @fCreateEditCallback="fCreateEditCallback" />
+    <!--    合同标的明细展示弹窗组件 -->
+    <ChildrenDetail :propData="childrenDetail" />
   </div>
 </template>
 
@@ -74,6 +80,7 @@ import TableHeader1 from '@/components/common/table_header1.vue'
 import TableHeader2 from '@/components/common/table_header2.vue'
 import { destroy, list } from '@/api/business_rela_wf/purchase_contract'
 import CreateEditDrawer from './create_edit_drawer.vue'
+import ChildrenDetail from './children_detail.vue'
 import { useUserStore } from "@/store/system-setting/user";
 // 导入工作流组件 - 开
 import WfDriverBusinessMain from '@/components/wf/wf_driver_business_main.vue'
@@ -85,6 +92,7 @@ export default {
     TableHeader2,
     CreateEditDrawer,
     DeleteDataDialog,
+    ChildrenDetail,
     Paging,
     WfDriverBusinessMain
   },
@@ -153,6 +161,12 @@ export default {
         delCounts: 0,
         serverResCode: 0,
         serverResMsg: '',
+      },
+      // 合同标的明细弹窗参数
+      childrenDetail: {
+        isShow: false,
+        drawerTitle: '合同标的明细',
+        id: 0, // 主表id，用于查询子表(合同标的)数据
       }
     })
 
@@ -229,6 +243,13 @@ export default {
       stateData.tableRef.toggleRowSelection(row, undefined)
     }
 
+    // 查看合同标的明细 - 弹出明细展示弹窗组件
+    const fChildrenDetail = (row) => {
+      stateData.childrenDetail.id = row.id
+      stateData.childrenDetail.drawerTitle = '合同标的明细 - ' + row.title
+      stateData.childrenDetail.isShow = true
+    }
+
     // 启动审批 -  传递参数，弹出相关的审批页面即可
     const fStartApprove = (row = {}) => {
       if (Object.keys(row).length >= 1) {
@@ -260,6 +281,7 @@ export default {
       fDelete,
       fDeleteCallback,
       fTableRowClick,
+      fChildrenDetail,
       fStartApprove
     }
   }
