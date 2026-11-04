@@ -97,7 +97,7 @@
           <el-button icon="Operation" size="small" type="primary" @click="fDistribution(dataRowIndex)">{{ setDistributionBtnTitle }}</el-button>
         </span>
         <span class="col-style-close" v-show="setItemDeleteBtnShow">
-          <el-button icon="Close" size="small" @click="fDelete(dataRowIndex)" type="danger" />
+          <el-button icon="Close" size="small" @click="fDelete(dataRowIndex)" type="danger" plain />
         </span>
 
       </div>

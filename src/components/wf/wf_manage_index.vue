@@ -159,7 +159,8 @@ export default {
             interventionDialog: {
                 isShow: false,
                 title: '流程干预(节点跳转)',
-                wfApproveNo: ''
+                wfApproveNo: '',
+                isDleeteHistory: false,  // 是否删除历史步骤信息
             },
         })
 
