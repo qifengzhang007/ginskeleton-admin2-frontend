@@ -18,7 +18,7 @@
                 <el-button-group v-if="tableList.buttonGroupIsShow">
                     <el-button type="primary" @click="fSearch" icon="Search" v-if="tableList.buttonList.select">查询</el-button>
                     <el-button type="warning" @click="fInterventionConfirm" icon="Position" v-if="tableList.buttonList.intervention_confirm">流程干预</el-button>
-                    <el-button type="danger" @click="fDelete" icon="Delete" v-if="tableList.buttonList.delete">删除流程</el-button>
+                    <el-button type="danger" @click="fDelete" icon="Delete" v-if="tableList.buttonList.delete">删除审批信息</el-button>
                 </el-button-group>
             </div>
 
@@ -265,7 +265,7 @@ export default {
             if (!commonFunc.Curd.DestroyCheckForOneItem(!!stateData.curRow.wf_approve_no)) {
                 return
             }
-            stateData.curdDelete.actionName = '删除流程'
+            stateData.curdDelete.actionName = '删除审批信息'
             stateData.curdDelete.delCounts = 1
             stateData.curdDelete.isShow = true
         }
