@@ -172,7 +172,6 @@ export default {
       }
       getOne(sendParams).then(res => {
           if (res.data.data.count >= 1) {
-           console.log(res.data.data.data)
           // 单表模式没有children字段；兼容主表+子表模式返回的children字段，统一剔除，避免污染curdFormData
           if ('children' in res.data.data.data) {
             delete res.data.data.data['children']
