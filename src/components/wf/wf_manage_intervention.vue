@@ -19,7 +19,7 @@
     <div class="intervention-container">
       <!-- 左侧：所有审批步骤(占比80%)，供选择跳转的目标节点 -->
       <div class="left-panel">
-        <div class="panel-title">审批步骤（请选择需要跳转的目标节点）</div>
+        <!-- <div class="panel-title">审批步骤（请选择需要跳转的目标节点）</div> -->
         <el-table :data="stepsList" border highlight-current-row height="430" style="width: 100%" @row-click="fSelectStep">
           <el-table-column label="" width="55" align="center">
             <template #default="scope">
@@ -284,8 +284,9 @@ export default {
   padding: 8px 12px;
   background: #f5f7fa;
   border-radius: 4px;
-  color: #606266;
   font-size: 13px;
+  font-weight: bold;
+  color:rgb(41, 41, 41)
 }
 
 .intervention-container {
@@ -309,7 +310,7 @@ export default {
   align-items: center;
   margin-bottom: 8px;
   font-weight: bold;
-  color: #303133;
+  color: #5e5e5f;
 }
 
 /* 复选框文字显示为红色 */
