@@ -171,15 +171,14 @@ export default {
         form_id_uuid: curdFormData.form_id_uuid,
       }
       getOne(sendParams).then(res => {
-        const list = res.data.data.data || []
-        if (list.length >= 1) {
-          const oneItem = list[0]
+          if (res.data.data.count >= 1) {
+           console.log(res.data.data.data)
           // 单表模式没有children字段；兼容主表+子表模式返回的children字段，统一剔除，避免污染curdFormData
-          if ('children' in oneItem) {
-            delete oneItem['children']
+          if ('children' in res.data.data.data) {
+            delete res.data.data.data['children']
           }
           // 主表赋值：用assign方式保留approve_ideas等工作流字段不被覆盖
-          Object.assign(propCreateEdit.value.curdFormData, oneItem)
+          Object.assign(propCreateEdit.value.curdFormData, res.data.data.data)
         }
       }).catch(() => {
       })

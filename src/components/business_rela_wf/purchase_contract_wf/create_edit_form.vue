@@ -273,9 +273,8 @@ export default {
           form_id_uuid: curdFormData.form_id_uuid,
         }
         getOne(sendParams).then(res => {
-          const list = res.data.data.data || []
-          if (list.length >= 1) {
-            const oneItem = list[0]
+          if (res.data.data.count >= 1) {
+            const oneItem = res.data.data.data
             // 主表赋值：去除children字段后合并(用assign方式保留approve_ideas等工作流字段不被覆盖)
             const children = oneItem.children || []
             delete oneItem['children']
