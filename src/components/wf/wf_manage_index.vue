@@ -18,6 +18,7 @@
                 <el-button-group v-if="tableList.buttonGroupIsShow">
                     <el-button type="primary" @click="fSearch" icon="Search" v-if="tableList.buttonList.select">查询</el-button>
                     <el-button type="warning" @click="fInterventionConfirm" icon="Position" v-if="tableList.buttonList.intervention_confirm">流程干预</el-button>
+                    <el-button type="danger" @click="fDelete" icon="Delete" v-if="tableList.buttonList.delete">删除流程</el-button>
                 </el-button-group>
             </div>
 
@@ -88,9 +89,11 @@
             <Paging :propPage="tableList" @fPageCallback="fPageCallback" />
         </div>
         <!--工作流组件做为子组件，用于控制(操作)表单界面的数据状态-->
-        <WfDriverBusinessMain :propFormPage="curdCreateEditForBudget" @fCreateEditCallback="fCreateEditCallback" />
+        <WfDriverBusinessMain :propFormPage="curdCreateEdit" @fCreateEditCallback="fCreateEditCallback" />
         <!--流程干预(节点跳转)弹窗组件-->
         <WfManageIntervention :propIntervention="interventionDialog" @fInterventionCallback="fInterventionCallback" />
+        <!--删除流程审批信息弹窗组件-->
+        <DeleteDataDialog :propDelete="curdDelete" @fDeleteCallback="fDeleteCallback" />
     </div>
 </template>
 
@@ -100,9 +103,10 @@ import { useRouter } from 'vue-router'
 import { reactive, toRefs } from 'vue'
 import { show_button, view_button_list } from '@/api/system-setting/auth'
 import Paging from '@/components/common/paging.vue'
+import DeleteDataDialog from '@/components/common/delete_data_dialog.vue'
 import TableHeader1 from '@/components/common/table_header1.vue'
 import TableHeader2 from '@/components/common/table_header2.vue'
-import { list, getOne, setNoticeReaded } from '@/api/wf/manage'
+import { list, getOne, setNoticeReaded, destroyWf } from '@/api/wf/manage'
 // 导入工作流组件 - 开
 import WfDriverBusinessMain from '@/components/wf/wf_driver_business_main.vue'
 // 流程干预(节点跳转)弹窗组件
@@ -114,6 +118,7 @@ export default {
         TableHeader1,
         TableHeader2,
         Paging,
+        DeleteDataDialog,
         WfDriverBusinessMain,
         WfManageIntervention
     },
@@ -150,7 +155,7 @@ export default {
                 }
             },
             // 被审批的业务表单数据
-            curdCreateEditForBudget: {
+            curdCreateEdit: {
                 drawerTitle: '',
                 isShowForWf: false,  // 表单审批时控制相关的工作流界面是否显示
                 curdFormData: {}
@@ -161,6 +166,15 @@ export default {
                 title: '流程干预(节点跳转)',
                 wfApproveNo: '',
                 isDleeteHistory: false,  // 是否删除历史步骤信息
+            },
+            // 删除流程审批信息时，传递给删除弹窗组件的属性变量
+            curdDelete: {
+                actionName: '',
+                isShow: false,
+                delCounts: 0,
+                // ↓↓↓  请求接口后服务端返回的 code 和 msg
+                serverResCode: 0,
+                serverResMsg: '',
             },
         })
 
@@ -210,11 +224,10 @@ export default {
             }
             getOne(sendParams).then(res => {
                 if (res.data.code === 200) {
-                    stateData.curdCreateEditForBudget.curdFormData = res.data.data.data
-                    stateData.curdCreateEditForBudget.curdFormData.action = 'approve'
-                    stateData.curdCreateEditForBudget.drawerTitle = '业务审批'
-                    stateData.curdCreateEditForBudget.isShowForWf = true
-
+                    stateData.curdCreateEdit.curdFormData = res.data.data.data
+                    stateData.curdCreateEdit.curdFormData.action = 'approve'
+                    stateData.curdCreateEdit.drawerTitle = '业务审批'
+                    stateData.curdCreateEdit.isShowForWf = true
                     // 知会消息设置为已读
                     setNoticeReaded(row.wf_approve_no).then(res => {
                         if (res.data.code === 200) {
@@ -247,6 +260,35 @@ export default {
             fSearch()
         }
 
+        // 删除流程审批信息 - 打开确认弹窗
+        const fDelete = () => {
+            if (!commonFunc.Curd.DestroyCheckForOneItem(!!stateData.curRow.wf_approve_no)) {
+                return
+            }
+            stateData.curdDelete.actionName = '删除流程'
+            stateData.curdDelete.delCounts = 1
+            stateData.curdDelete.isShow = true
+        }
+
+        // 删除流程审批信息 - 确认后请求接口
+        const fDeleteCallback = () => {
+            let sendParams = {
+                wf_approve_no: stateData.curRow.wf_approve_no,
+                form_id_uuid: stateData.curRow.form_id_uuid,
+                page_code: stateData.curRow.page_code,
+            }
+            destroyWf(sendParams).then(res => {
+                stateData.curdDelete.serverResCode = res.data.code
+                stateData.curdDelete.serverResMsg = res.data.msg
+                if (res.data.code === 200) {
+                    fSearch()
+                }
+            }).catch(errResp => {
+                stateData.curdDelete.serverResCode = errResp.response.status
+                stateData.curdDelete.serverResMsg = errResp.response.data.msg
+            })
+        }
+
         // 导出变量、函数
         return {
             ...toRefs(stateData),
@@ -257,7 +299,9 @@ export default {
             fClickTrace,
             fCreateEditCallback,
             fInterventionConfirm,
-            fInterventionCallback
+            fInterventionCallback,
+            fDelete,
+            fDeleteCallback
         }
     }
 }

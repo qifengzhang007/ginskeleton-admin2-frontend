@@ -31,3 +31,16 @@ export const getAllStepsRelaJoinUsers = (wfStepId) => {
 export const interventionConfirm = (params) => {
   return axios.post_raw('wf_approve/intervention_confirm', params)
 }
+
+// 删除流程审批信息
+// destroy-删除流程审批信息接口输入参数：
+/*
+{
+  "wf_approve_no": "CG20261031001",  // 流程审批编号(必填)
+  "form_id_uuid": "3",  // 业务表单的id或者uuid(唯一值)(必填)
+  "page_code": "purchase_contract"  // 业务表单页面编码(必填)
+}
+ */
+export const destroyWf = (sendParams) => {
+  return axios.post('/wf_approve/wf_destroy', sendParams)
+}
