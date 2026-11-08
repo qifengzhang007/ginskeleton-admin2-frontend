@@ -502,8 +502,6 @@ export default {
           stateData.wfApiIsOk = true
           // 当前步骤信息
           stateData.curStepInfo = res.data.data.data.wf_step_item
-          
-          console.log("当前步骤信息：", stateData.curStepInfo)
 
           // 根据流程模板中保存的节点按钮权限配置，控制当前审批界面操作按钮是否显示
           fLoadCurNodeButtonAuth()
