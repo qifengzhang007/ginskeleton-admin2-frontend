@@ -15,7 +15,7 @@
 
       <el-table border :highlight-current-row="true" :style="tableList.style" :height="tableList.style.height" :data="tableList.data" ref="tableRef" @row-click="fTableRowClick">
         <TableHeader1 />
-        <el-table-column prop="approve_no" label="流程审批信息" sortable show-overflow-tooltip width="250" align="center">
+        <el-table-column prop="approve_no" label="流程审批信息" sortable show-overflow-tooltip width="280" align="center">
           <template #default="scope">
             <template v-if="scope.row.wf_is_started === 0">
               <el-link type="danger" @click="fStartApprove(scope.row)" underline="never">启动审批 / 修改</el-link>
@@ -141,13 +141,15 @@ export default {
           remark: '',
           fk_users_id_draft: 0,
           fk_users_id_draft_name: '',
-          // 业务表单审批字段
-          // 工作流需要的字段（必须在表单添加）
+          // ↓业务表单相关的流程审批字段，工作流需要的字段，
+          // 必须在后台业务数据库表添加在字段有：
+          // form_id_uuid、wf_commit_user_id、wf_commit_user_info、approve_no、form_page_code
           form_id_uuid: '',  // 业务表单的id（uuid）, 文本类型， 用于后台统一存储业务表单的唯一id
           wf_commit_user_id: userStore.getUserInfo.id,  // 流程发起人userid - 表单中必须存储(可以是当前登录人或者表单中的创建人字段)
-          wf_commit_user_info: 'xxxx部门' + '/ ' + userStore.getUserInfo.real_name, // 流程发起人部门岗位信息
+          wf_commit_user_info:  userStore.getUserInfo.fk_auth_organization_post_name + '/'  + userStore.getUserInfo.real_name, // 流程发起人部门岗位信息
           approve_no: '',  //wf-buttonCreateEdit-000013
           form_page_code: 'PurchaseContractForm', //该值保持与 create_edit_form.vue 中的 name 名称一致
+
           approve_ideas: '',  //审核意见， 默认值为空字符串即可
           mention_user_ids: '',  // 抄送、知会人员，默认值为空字符串即可
           addition_user_ids: '',  // 加签(前置)人员，默认值为空字符串即可

@@ -502,6 +502,9 @@ export default {
           stateData.wfApiIsOk = true
           // 当前步骤信息
           stateData.curStepInfo = res.data.data.data.wf_step_item
+          
+          console.log("当前步骤信息：", stateData.curStepInfo)
+
           // 根据流程模板中保存的节点按钮权限配置，控制当前审批界面操作按钮是否显示
           fLoadCurNodeButtonAuth()
           // 只有id=1的账号 + 未完成审批的流程才会显示中止流程按钮
@@ -672,7 +675,6 @@ export default {
             stateData.wfBeforeNextIsDisabled = true
           }
 
-          // 2026.05.19 增加流程终止状态控制
           // 如果当前流程被终止，那么所有的操作全部被禁止
           if (stateData.curStepInfo.wf_status === 999) {
             stateData.wfBackBtnCursor = 'not-allowed'  // 退回上一步样式禁止
@@ -731,6 +733,21 @@ export default {
             stateData.wfBackBtnBgColor = '#f48f8f'
           }
 
+          // 最后处理被干预的流程
+          if (stateData.curStepInfo.interv_flag) {
+            // 流程被干预，那么只允许保存操作
+            stateData.wfSaveIsDisabled = false  // 保存允许
+            stateData.wfBackBtnCursor = 'not-allowed'  // 退回上一步样式禁止
+            stateData.wfBackBtnBgColor = '#f48f8f'   // 退回按钮 - 背景颜色 - 灰红色
+            stateData.wfRecallIsDisabled = true  // 撤回流程禁止
+            stateData.wfBackIsDisabled = true  // 退回禁止
+            stateData.wfBackToStartDisabled = true  // 退回开始节点禁止
+            stateData.wfNextIsDisabled = true  // 下一步禁止
+            stateData.wfBeforeNextIsDisabled = true  // 加签(前置) 禁止
+            stateData.wfNextIsDisabled = true  // 加签(后置) 禁止
+            stateData.wfFinishShowNotifyBtn = false  // 知会、通知 按钮不显示
+            stateData.wfAbortIsShow = false  // 中止流程按钮不显示
+          }
 
 
         }).catch(errResp => {
@@ -966,7 +983,6 @@ export default {
     }
     // 中止流程
     const fWfAbort = () => {
-      // console.log("当前步骤信息：", stateData.curStepInfo)
       if (stateData.curStepInfo.wf_node_type === 'custom-stop') {
         commonFunc.Curd.FailTips('当前流程已结束，不能中止。')
         return
