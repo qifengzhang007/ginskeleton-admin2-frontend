@@ -22,9 +22,9 @@ description: 当用户需要开发前端页面或者修改、升级页面，都�
 页面组件(components)开发部分是最复杂的，该部分也是业务操作的核心：
 1、对于简单的页面的 curd 操作前端部分，参考按钮组件提供的以上三个步骤基本可以开发出完整的界面。
 2、关于复杂页面有以下几种形态：
- 2.1 开发左右布局的页面：组件开发请参考组织机构开发方式：src\components\system-setting\organization\*.vue
- 2.2 开发主表、子表这种主从表结构布局的页面：组件开发请参考系统菜单开发方式：src\components\system-setting\system-menu ，凡是涉及到主表+子表开发(界面一次性操作2个数据库表)，必然涉及到公共子表组件(src\components\common\children_table_plus.vue)的使用，请参考系统菜单新增/修改组件的语法(src\components\system-setting\system-menu\create_edit.vue),其中children_table_plus 更多是面向业务开发场景的子表通用组件，支持更多字段呈现。children_table 一般用于显示10个字段以内的子表，业务开发优先使用子表组件(children_table_plus),语法与简易子表组件(children_table)99%的地方一致，只有字段宽度设置上有差异。
- 2.3 开发业务组件时，可能涉及到一些公共组件需要被当前业务组件引用，请参考公共用户组件(src\components\common\select_user.vue) 被岗位成员组件（src\components\system-setting\organization-members\create_edit.vue）引用的语法。
+ 2.1 开发左右布局的页面：组件开发请参考组织机构开发方式：src\components\system-setting\organization\*.vue,针对业务表是树形结构的场景最适合。
+ 2.2 开发主表、子表具备主从关系的业务场景示例页面：组件开发请参考系统菜单开发方式：src\components\system-setting\system-menu ，凡是涉及到主表+子表开发(界面一次性操作2个数据库表)，必然涉及到公共子表组件(src\components\common\children_table_plus.vue)的使用，请参考系统菜单新增/修改组件的语法(src\components\system-setting\system-menu\create_edit.vue),其中children_table_plus 更多是面向业务开发场景的子表通用组件，支持更多字段呈现。children_table 一般用于显示10个字段以内的子表，业务开发优先使用子表组件(children_table_plus),语法与简易子表组件(children_table)99%的地方一致，只有字段宽度设置上有差异。
+ 2.3 开发业务组件时，可能涉及到一些公共组件需要被当前业务组件引用，请参考公共——用户组件(src\components\common\select_user.vue) 被岗位成员组件（src\components\system-setting\organization-members\create_edit.vue）引用的语法。
  2.4 总之，实际开发时，请参考系统已经集成的组件代码、语法书写方式，以此为基础，结合新的业务需求，需要更加灵活提取需要的语法组合、进行优化，编写出新的组件即可。
  3、组件（components）中调用的后端api接口，以查询接口List为例，返回的数据格式绝大部分都是固定的形式： 
 ```list
@@ -68,6 +68,7 @@ description: 当用户需要开发前端页面或者修改、升级页面，都�
  3.2.2 src\components\business_rela_wf\leave_request_wf\index.vue(数据展示入口组件)。
  3.2.3 src\components\business_rela_wf\leave_request_wf\create_edit_form.vue（新增/修改表单组件，可以被多种父组件嵌套使用）。
  3.2.4 src\components\business_rela_wf\leave_request_wf\create_edit_drawer.vue（新增/修改抽屉组件），需要说明的是，流程审批组件必须按照三个文件的形式创建，create_edit_form.vue 除了在 curd 界面被嵌套之外，还需要被流程审批页面嵌套使用。
+ 
  - 主表+子表业务(对应后台数据库的2个核心业务表)，以采购合同审批流程为参考示例：
 3.3.1 src\api\business_rela_wf\purchase_contract.js 采购合同审批流程接口定义文件。
 3.3.2 src\components\business_rela_wf\purchase_contract_wf\index.vue(数据展示入口组件)。
