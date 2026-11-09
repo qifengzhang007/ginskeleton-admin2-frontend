@@ -7,7 +7,8 @@ description: 当用户需要开发前端页面或者修改、升级页面，都�
 ## 1、开发、编写前端页面组件(components)、接口文件(api)、导出视图(view)时必须的条件
 1.1 从用户提供的需求中，如果没有提取出明确的业务功能页面英文名，必须弹出对话框，提示用户输入业务页面的英文名称，才能为业务功能创建独立文件夹，进行后续开发。
 1.2 开发前端页面前，后端接口是必须首先要创建和提供的，如果用户没有提供业务页面基本的curd接口以及字段示例格式，请弹出对话框，提示用户输入相关接口的示例格式和基本字段。
-1.3 总之，凡是需求条件不充足的情况下，请优先通过弹出对话框的方式，提示用户输入缺失的条件清单，才能执行后续步骤，永远不要猜想式的生成模糊需求，为用户开发功能。
+1.3 接口是后端与前端交互的第一个步骤，虽然前端不写后端代码，但是如果用户提供的信息不足以描述出完整的接口字段结构、字段含义描述信息，可以主动弹出对话框，询问用户后端接口的返回格式、字段含义以及询问开发者通过mcp  dbx 连接的目标数据库、接口相关的业务表名等信息，可以查询后端数据库表信息，获取更加准确的业务表、字段信息，让后端接口和前端展示的数据更加一致。
+1.4 总之，凡是需求条件不充足的情况下，请优先通过弹出对话框的方式，提示用户输入缺失的条件清单，才能执行后续步骤，永远不要猜想式的生成模糊需求，为用户开发功能。
 
 
 ## 2、基本的页面组件(components)开发与导出视图(view)步骤
@@ -22,41 +23,67 @@ description: 当用户需要开发前端页面或者修改、升级页面，都�
 页面组件(components)开发部分是最复杂的，该部分也是业务操作的核心：
 1、对于简单的页面的 curd 操作前端部分，参考按钮组件提供的以上三个步骤基本可以开发出完整的界面。
 2、关于复杂页面有以下几种形态：
- 2.1 开发左右布局的页面，组件开发请参考组织机构开发方式：src\components\system-setting\organization\*.vue
- 2.2 开发主表、子表这种主从表结构布局的页面，组件开发请参考系统菜单开发方式：src\components\system-setting\system-menu ，凡是涉及到子表开发，必然涉及到公共子表组件(src\components\common\children_table_plus.vue)的使用，请参考系统菜单新增/修改组件的语法(src\components\system-setting\system-menu\create_edit.vue),children_table_plus 更多面向业务场景子表，支持多的字段呈现。children_table 一般用于显示10个字段以内的子表，优先使用子表组件(children_table_plus),语法与简易子表组件(children_table)99%的地方一致，只有字段宽度设置上有差异。
- 2.3 开发组件时，可能涉及到一些公共组件需要被当前业务组件引用，请参考公共用户组件(src\components\common\select_user.vue)被岗位成员组件（src\components\system-setting\organization-members\create_edit.vue）引用的语法。
- 2.4 总之，实际开发时，请参考系统已经集成的组件代码、语法方式，以此为基础，结合新的业务需求，需要更加灵活提取需要的语法组合、进行优化，编写出新的组件即可。
- 3、组件（components）中调用的后端api接口，返回的数据格式绝大部分都是固定的形式： 
+ 2.1 开发左右布局的页面：组件开发请参考组织机构开发方式：src\components\system-setting\organization\*.vue,针对业务表是树形结构的场景最适合。
+ 2.2 开发主表、子表具备主从关系的业务场景示例页面：组件开发请参考系统菜单开发方式：src\components\system-setting\system-menu ，凡是涉及到主表+子表开发(界面一次性操作2个数据库表)，必然涉及到公共子表组件(src\components\common\children_table_plus.vue)的使用，请参考系统菜单新增/修改组件的语法(src\components\system-setting\system-menu\create_edit.vue),其中children_table_plus 更多是面向业务开发场景的子表通用组件，支持更多字段呈现。children_table 一般用于显示10个字段以内的子表，业务开发优先使用子表组件(children_table_plus),语法与简易子表组件(children_table)99%的地方一致，只有字段宽度设置上有差异。
+ 2.3 开发业务组件时，可能涉及到一些公共组件需要被当前业务组件引用，请参考公共——用户组件(src\components\common\select_user.vue) 被岗位成员组件（src\components\system-setting\organization-members\create_edit.vue）引用的语法。
+ 2.4 总之，实际开发时，请参考系统已经集成的组件代码、语法书写方式，以此为基础，结合新的业务需求，需要更加灵活提取需要的语法组合、进行优化，编写出新的组件即可。
+ 3、组件（components）中调用的后端api接口，以查询接口List为例，返回的数据格式绝大部分都是固定的形式： 
+```list
  {
     "code": 200,
     "msg": "success",
     "data": {
-        "total": 100,
-        "list": [
+        "count": 100,
+        "data": [
             {
-                "id": 1,
-                "name": "张三",
-                "age": 18
+                "id": 1,  // 公共字段
+                "created_at": "2021-01-28 09:45:50",  // 公共字段
+                "updated_at": "2026-03-23 16:50:04",  // 公共字段
+                "name": "张三",  // 业务字段
+                "age": 18,  // 业务字段，更多业务字段省略
+                 "remark": "备注信息002-测试123456·····  测试21998"  // 公共字段
             }
         ]
     }
  }
+```
+ 如果是新增类、修改类、删除类api接口，都会统一返回如下的数据格式：
+```create-edit-destroy
+{
+    "code": 200,  // 只有200表示操作成功
+    "data": "",
+    "msg": "Success"
+}
+```
+
+ 4、新组件开发完毕，默认提供一些简单的查询参数，除了必须具备的分页参数之外，还需要结合后端查询接口提供的条件查询参数，将前端查询区域的参数名和后端查询参数的参数名对应起来,该部分暂时没有明确的规则，也可以在最后提示开发者自行补充完善前端组件的查询条件参数。
 
 ```
 
-## 3、开发流程审批页面参考示例
+## 3、开发业务表单的流程审批页面参考示例
 ```code
 3.1 流程审批页面总体的开发步骤仍然遵循 "2、基本的页面组件(components)开发与导出视图(view)步骤" 定义的三个步骤。
-3.2 以下是流程审批页面开发时参考的具体文件：
- 请以请假流程的表单组件为参考示例： src\components\business_rela_wf\leave_request_wf\index.vue(数据展示入口组件)、create_edit_form.vue（新增/修改表单组件，可以被多种父组件嵌套使用）、create_edit_drawer.vue（新增/修改抽屉组件），需要说明的是，流程审批组件必须按照三个文件的形式创建，create_edit_form.vue 除了在 curd 界面被嵌套之外，还需要被流程审批页面嵌套用于审批。
-3.3 当被审批的业务组件开发完毕后，还需要再流程审批执行页面中注册、加载，需要参考以下代码：
-src\components\wf\wf_busyness_data.js   // 定义需要被流程审批的业务组件信息，例如：LeaveRequestForm。
-src\components\wf\wf_driver_business_main.vue  // 这里只需要关注2步骤：导入组件、注册组件。例如：LeaveRequestForm。
+3.2 以下是开发流程审批组件时需要参考的具体文件(以请假审批流程为例)：
+ - 单表业务(对应后台数据库的一个核心业务表)以请假流程为参考示例： 
+ 3.2.1 src\api\business_rela_wf\leave_request.js 请假流程接口定义文件。
+ 3.2.2 src\components\business_rela_wf\leave_request_wf\index.vue(数据展示入口组件)。
+ 3.2.3 src\components\business_rela_wf\leave_request_wf\create_edit_form.vue（新增/修改表单组件，可以被多种父组件嵌套使用）。
+ 3.2.4 src\components\business_rela_wf\leave_request_wf\create_edit_drawer.vue（新增/修改抽屉组件），需要说明的是，流程审批组件必须按照三个文件的形式创建，create_edit_form.vue 除了在 curd 界面被嵌套之外，还需要被流程审批页面嵌套使用。
+ 
+ - 主表+子表业务(对应后台数据库的2个核心业务表)，以采购合同审批流程为参考示例：
+3.3.1 src\api\business_rela_wf\purchase_contract.js 采购合同审批流程接口定义文件。
+3.3.2 src\components\business_rela_wf\purchase_contract_wf\index.vue(数据展示入口组件)。
+3.3.3 src\components\business_rela_wf\purchase_contract_wf\create_edit_form.vue（新增/修改表单组件，可以被多种父组件嵌套使用）。
+3.3.4 src\components\business_rela_wf\purchase_contract_wf\create_edit_drawer.vue（新增/修改抽屉组件），需要说明的是，流程审批组件必须按照三个文件的形式创建，create_edit_form.vue 除了在 curd 界面被嵌套之外，还需要被流程审批页面嵌套使用。
+
+3.4 当被审批的业务组件开发完毕后，还需要对接流程审批页面，流程审批组件嵌入业务表单组件以后才能执行完整的流程操作，请参考以下代码：
+  3.4.1 src\components\wf\wf_busyness_data.js   //注册需要被流程审批的业务组件信息，例如：LeaveRequestForm。
+  3.4.2 src\components\wf\wf_driver_business_main.vue  // 这里只需要关注2步骤：导入组件、注册组件。例如：LeaveRequestForm。
 
 ```
 
-## 4.检查整个页面的三个步骤是否完整
-1、请按照 "2、基本的页面组件(components)开发与导出视图(view)步骤" 定义的三个步骤，开发时，开发顺序为 api——>component——>view,最终检查时,请倒序检查文件被引用的顺序是否正确：view——>component——>api。
+## 4.检查整个页面的三个步骤是否完整  
+1、请按照 "2、基本的页面组件(components)开发与导出视图(view)步骤" 定义的三个步骤，开发时，开发顺序为 api——>component——>view,最终检查时,请倒序检查文件被引用的顺序是否正确：view——>component——>api。  
 2、请重点检查页面组件部分(components),当前代码语法是否正确，被引用的接口文件路径是否正确，引用的其他组件导入路径是否正确。
 
 ## 5、结果反馈
