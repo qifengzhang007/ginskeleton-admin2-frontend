@@ -362,7 +362,6 @@ export default {
     const fDebounceForCalcChildrenTotal = debounce(allRows => {
       fCalcChildrenTotal()
       fChildrenTableFieldControl()
-      console.log("子表数据变化监听")
     }, 200)
 
     // 通过子表数据的变化，自动计算合同总金额
