@@ -94,6 +94,7 @@
 
 <script>
 import { reactive, toRefs, watch } from "vue";
+import { debounce } from 'es-toolkit'; // 对象变化监听防抖
 import commonFunc from '@/libs/common_func'
 import { getToken } from '@/libs/util'
 import { create, edit, childrenList } from '@/api/business_rela_wf/purchase_contract'
@@ -116,6 +117,53 @@ export const getFormFieldsConfigForWFDefault = () => ({
   summary: { label: '合同摘要', isShow: true, readonly: false },
   file_path: { label: '合同附件', isShow: true, readonly: false },
   remark: { label: '备注', isShow: true, readonly: false },
+  // 子表1 - 合同标的(合同明细)
+  childrenTable1: {
+    label: '合同标的-字段控制', isShow: true, readonly: false, children: [
+      {
+        label: '名称',
+        field: 'name',
+        isShow: true,
+        readonly: false
+      },
+      {
+        label: '规格型号',
+        field: 'spec',
+        isShow: true,
+        readonly: false
+      },
+      {
+        label: '数量',
+        field: 'num',
+        isShow: true,
+        readonly: false
+      },
+      {
+        label: '单价(元)',
+        field: 'price',
+        isShow: true,
+        readonly: false
+      },
+      {
+        label: '总价(元)',
+        field: 'total',
+        isShow: true,
+        readonly: false
+      },
+      {
+        label: '备注',
+        field: 'remark',
+        isShow: true,
+        readonly: false
+      },
+      {
+        label: '备注2',
+        field: 'remark2',
+        isShow: true,
+        readonly: false
+      },
+    ]
+  }
 })
 
 export default {
@@ -156,7 +204,7 @@ export default {
         Authorization: 'Bearer ' + getToken()
       },
       // 以下字段用于工作流不同审批节点的动态控制，可以动态控制不同节点显示不同的字段
-      formFieldsConfigForWF: getFormFieldsConfigForWFDefault(),
+      formFieldsConfigForWF: getFormFieldsConfigForWFDefault(),  // 该变量会被流程引擎动态修改。
       // 子表(合同明细)相关的配置
       childrenTable: {
         action: 'update',
@@ -184,7 +232,7 @@ export default {
             readonly: false,
           },
           {
-            name: '规格型号',
+            name: '规格/型号',
             type: "string",
             field: 'spec',
             width: '160px',
@@ -300,16 +348,40 @@ export default {
       propCreateEdit.value.curdFormData.total_money = Math.round(sumTotal * 100) / 100
     }
 
-    watch(() => stateData.childrenTable.allRows, () => {
+
+    // 子表字段的控制通过函数 - 做最终的应用
+    // 以 formFieldsConfigForWF.childrenTable1.children 为最新控制值，按 field 同步到子表的 rowFieldFormat
+    const fChildrenTableFieldControl = () => {
+      const childrenFieldControl = stateData.formFieldsConfigForWF.childrenTable1?.children || []
+      stateData.childrenTable.rowFieldFormat.forEach(rowField => {
+        const fieldControl = childrenFieldControl.find(item => item.field === rowField.field)
+        if (fieldControl) {
+          rowField.isShow = fieldControl.isShow
+          rowField.readonly = fieldControl.readonly
+        }
+      })
+    }
+
+    const fDebounceForCalcChildrenTotal = debounce(allRows => {
       fCalcChildrenTotal()
+      fChildrenTableFieldControl()
+    }, 200)
+
+    // 通过子表数据的变化，自动计算合同总金额
+    watch(() => stateData.childrenTable.allRows, () => {
+      fDebounceForCalcChildrenTotal(stateData.childrenTable.allRows)
     }, { deep: true })
 
+    // 当工作流审批界面弹出/显示时，加载子表数据
+    const fDebounceForGetOneItem = debounce(val => {
+      fGetOneItem()
+    }, 200)
     // 工作流审批界面弹出/显示时加载子表数据
     // 注意：表单组件在 drawer 打开后才挂载，挂载时 isShowForWf 已是 true，
     // 普通 watch 捕捉不到变化，必须 immediate 立即执行一次
     watch(() => propCreateEdit?.value?.isShowForWf, (newVal) => {
       if (newVal) {
-        fGetOneItem()
+        fDebounceForGetOneItem()
       }
     }, { immediate: true })
 
