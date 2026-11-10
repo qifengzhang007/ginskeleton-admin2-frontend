@@ -117,7 +117,7 @@ export default {
         fkAddUserName: propWfDesign.value.curdFormData.wfBaseInfoSet.fkAddUserName,
         status: propWfDesign.value.curdFormData.wfBaseInfoSet.status,
         isUpdateExecutingWfTpl: propWfDesign.value.curdFormData.wfBaseInfoSet.isUpdateExecutingWfTpl,
-        wfRemark: propWfDesign.value.curdFormData.wfBaseInfoSet.wfRemark, //开发调试中...
+        wfRemark: propWfDesign.value.curdFormData.wfBaseInfoSet.wfRemark,
         // page 为被引用的页面配置参数，方便为组件绑定特定参数
         pageName: propWfDesign.value.curdFormData.wfBaseInfoSet.pageName,
         pageCode: propWfDesign.value.curdFormData.wfBaseInfoSet.pageCode,
@@ -214,12 +214,13 @@ export default {
 
 
     const fTabClick = (tab, event) => {
-      // console.log("tab被点击事件-tab：", tab.index)
-      // 如果tabs点击页签2，则需要重新根据组件加载相关的流程配置变量。
+      if (tab.index == 1) {
+        //第二个页签,当切换到页面元素设置时，需要加载表单出现部分新增的字段到已有的流程模板
+        fLoadCurNodeViewSet(stateData.wfNodeSet.curSelectedNodeId, stateData.wfBaseInfoSet.pageCode)
+      }
     }
-
+    // 如果被加载的业务表单组件切换了，那么子组件从下游组件也会调用该函数重新加载业务增量字段
     const fFormPageChange = (pageCode) => {
-      // console.log('表单切换事件，pageCode:', pageCode)
       const curNodeId = stateData.wfNodeSet.curSelectedNodeId
       if (curNodeId && pageCode) {
         fLoadCurNodeViewSet(curNodeId, pageCode)
@@ -345,7 +346,6 @@ export default {
 
     // 保存节点审批人配置参数
     const fSaveNodeApproveUsers = (curNodeId) => {
-      console.log("参与人配置：", stateData.wfNodeSet.approveUsers)
       // 使用深拷贝来保存审批人配置，避免引用共享问题
       const deepCopyApproveUsers = JSON.parse(JSON.stringify(stateData.wfNodeSet.approveUsers));
       const deepCopyExcludeUsers = JSON.parse(JSON.stringify(stateData.wfNodeSet.excludeUsers));
@@ -374,7 +374,6 @@ export default {
         stateData.wfNodeSet.approveUsers.findUserBySqlExpr = ''
         stateData.wfNodeSet.excludeUsers = []
       }
-      console.log("当前节点加载的审批人信息：", nodeJoinUsersSet)
     }
 
     // 重置节点审批人配置为默认空值
@@ -801,12 +800,6 @@ export default {
       })
 
       wf.on('node:click,edge:click', (data) => {
-        console.log("节点、连线点击事件：", data)
-        // 根据节点类型，可以自定设置属性
-        // data.data.properties.startAtTime = '2025-07-08 00:00:00'
-        // data.data.properties.startAfterSecond = '3600'
-        // console.log("当前节点ID：", data.data.id, "节点是否选中：", data.isSelected)
-
         // 标记开始加载数据，避免watch触发保存
         stateData.isLoadingNodeData = true
 
@@ -846,29 +839,6 @@ export default {
         })
       })
 
-      // 注册节点事件-鼠标离开，方便保存节点设置的参数 ,node:mouseenter,edge:mouseenter,
-      // wf.on('node:mouseleave,edge:mouseleave', (data) => {
-      //   console.log("鼠标离开事件 - 节点ID：", data.data.id, "节点类型：", data.data.type, " data.data：", data)
-      //   // 鼠标离开的节点id == 点击时记录的节点id，才保存，否则不保存(会覆盖之前的设置)
-      //   if (stateData.wfNodeSet.curSelectedNodeId === data.data.id) {
-      //     // 鼠标离开事件：
-      //     stateData.wfNodeSet.nodeType = data.data.type
-      //     // 以下情况需要保存节点相关的全量信息：
-      //     //1.审批节点： custom-approve
-      //     //2.开始节点： custom-start
-      //     //3.结束节点： custom-stop
-      //     if ((data.data.type === 'custom-approve' || data.data.type === 'custom-start' || data.data.type === 'custom-stop')) {
-      //       //1.保存节点审批人配置参数
-      //       fSaveCurNodeViewSet(stateData.wfNodeSet.nodeType + data.data.id)
-      //       //2.保存节点审批人配置参数
-      //       fSaveNodeApproveUsers(stateData.wfNodeSet.nodeType + data.data.id)
-      //     }
-      //     // 3. 其他类型的节点保存相关事件即可(主要是js等事件表达式)
-      //     // 例如：polyline（连线）  、custom-timer（定时节点）、custom-diverge（分支）、custom-merge(合并)
-      //     fSaveNodeEvent(stateData.wfNodeSet.nodeType + data.data.id)
-      //   }
-      // })
-
       // 注册自定义组件
       wf.register(CustomStart)
       wf.register(CustomStop)
@@ -887,7 +857,6 @@ export default {
       if (propWfDesign.value.curdFormData.action === 'wf_update') {
         wfGraphData = fJsonStringClean(propWfDesign.value.curdFormData.wfGraph)
       }
-      // console.log("还原wfGraphData:", wfGraphData)
       if (wfGraphData) {
         wf.render(JSON.parse(wfGraphData)) // 数据渲染
         stateData.wfBaseInfoSet = propWfDesign.value.curdFormData.wfBaseInfoSet
@@ -925,7 +894,6 @@ export default {
           // 兼容历史数据：早期保存的工作流中没有 buttonAuthSet(按钮权限配置)字段
           stateData.wfNodeSet.buttonAuthSet = new Map(parsedData.wfNodeSet.buttonAuthSet || []);
         }
-        // console.log("最后输出大变量：", stateData.wfNodeSet)
       } else {
         // 新建流程：清空历史残留的节点配置 Map，避免之前编辑过的流程数据污染新流程
         stateData.wfNodeSet.nodeViewSet = new Map()
@@ -1012,8 +980,6 @@ export default {
     const fDebounceSaveNodeEvent = debounce((newVal) => {
       const waitSaveNodeArray = ['custom-approve', 'custom-start', 'custom-stop', 'custom-diverge', 'custom-merge', 'custom-timer']
       if (waitSaveNodeArray.includes(newVal.nodeType)) {
-        // console.log("审批节点type：", newVal.nodeType )
-        // console.log("审批节点Id：",  newVal.curSelectedNodeId)
         pauseWatch.value = true
         //1.保存节点页面可视化配置参数
         fSaveCurNodeViewSet(newVal.nodeType + newVal.curSelectedNodeId)

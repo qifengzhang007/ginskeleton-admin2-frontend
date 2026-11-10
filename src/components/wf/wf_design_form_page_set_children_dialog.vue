@@ -1,8 +1,6 @@
 <template>
   <div>
-    <el-dialog v-model="propCtrlChilrenCol.isShow"
-      :title="propCtrlChilrenCol.title.length > 1 ? propCtrlChilrenCol.title : '设置子表字段可视性、只读性'"
-      :width="propCtrlChilrenCol.width || '40%'" draggable top="10vh" @close="fClose">
+    <el-dialog v-model="propCtrlChilrenCol.isShow" :title="propCtrlChilrenCol.title.length > 1 ? propCtrlChilrenCol.title : '设置子表字段可视性、只读性'" :width="propCtrlChilrenCol.width || '40%'" draggable top="10vh" @close="fClose">
       <template #header>
         <div>
           <el-icon>
@@ -15,8 +13,7 @@
       <!-- 渲染一个 table 操作工作流相关的表单变量-->
       <el-row justify="space-between">
         <!-- 底层表单组件设置数据状态 - 顶层值负责获取结果即可 -->
-        <el-table ref="singleTableRef2" size="small" style="width: 100%;height: 500px"
-          :data="propCtrlChilrenCol.children ?? []">
+        <el-table ref="singleTableRef2" size="small" style="width: 100%;height: 500px" :data="propCtrlChilrenCol.children ?? []">
           <el-table-column property="label" label="表单元素" width="180" />
           <el-table-column property="isShow" label="可视性" width="100">
             <template #default="scope">
@@ -31,8 +28,18 @@
           </el-table-column>
           <el-table-column label="子表控制" align="center">
             <template #default="scope">
-              <el-button type="primary" size="small" v-if="scope.row?.children"
-                @click="fControlChilrenTableEle(scope.$index, scope.row)">设置</el-button>
+              <el-button type="primary" size="small" v-if="scope.row?.children" @click="fControlChilrenTableEle(scope.$index, scope.row)">设置</el-button>
+            </template>
+          </el-table-column>
+
+          <!-- 删除列：业务更新后，不需要的字段可直接从子表控制列表中移除 -->
+          <el-table-column label="删除" align="center" width="60">
+            <template #default="scope">
+              <el-button type="danger" plain size="small" title="删除该子表字段" @click="fDeleteRow(scope.$index, scope.row)">
+                <el-icon>
+                  <Delete />
+                </el-icon>
+              </el-button>
             </template>
           </el-table-column>
 
@@ -43,9 +50,7 @@
         <el-button type="primary" size="default" icon="Check" @click="fClose">确认</el-button>
       </div>
       <!-- 递归调用自己 -->
-      <WfDesignFormPageSetChildrenDialog v-if="childPropCtrlChilrenCol.isShow"
-        :propCtrlChilrenCol="childPropCtrlChilrenCol"
-        @fControlChilrenTableEleCallBack="fControlChilrenTableEleCallBack" />
+      <WfDesignFormPageSetChildrenDialog v-if="childPropCtrlChilrenCol.isShow" :propCtrlChilrenCol="childPropCtrlChilrenCol" @fControlChilrenTableEleCallBack="fControlChilrenTableEleCallBack" />
     </el-dialog>
 
   </div>
@@ -82,12 +87,17 @@ export default {
       stateData.childPropCtrlChilrenCol.children = row.children
     }
 
+    // 删除当前行的子表字段（业务更新后，不需要的字段从控制列表中移除）
+    // children 数组与上层组件共享同一引用，splice 后嵌套递归层级的数据同步生效
+    const fDeleteRow = (index, row) => {
+      propCtrlChilrenCol.value.children.splice(index, 1)
+    }
+
     const fControlChilrenTableEleCallBack = (data) => {
       // 嵌套子组件修改后，数据已自动同步
     }
 
     const fClose = () => {
-      // console.log("fClose函数被调用")
       context.emit('fControlChilrenTableEleCallBack', propCtrlChilrenCol.value.children)
       propCtrlChilrenCol.value.isShow = false
     }
@@ -96,6 +106,7 @@ export default {
       fClose,
       fControlChilrenTableEle,
       fControlChilrenTableEleCallBack,
+      fDeleteRow,
       propCtrlChilrenCol
     }
   }
