@@ -155,13 +155,7 @@ export const getFormFieldsConfigForWFDefault = () => ({
         field: 'remark',
         isShow: true,
         readonly: false
-      },
-      {
-        label: '备注2',
-        field: 'remark2',
-        isShow: true,
-        readonly: false
-      },
+      }
     ]
   }
 })
@@ -342,10 +336,13 @@ export default {
       let sumTotal = 0
       for (let row of stateData.childrenTable.allRows) {
         const lineTotal = Math.round((Number(row.num) || 0) * (Number(row.price) || 0) * 100) / 100
-        row.total = lineTotal
+        if (row.total !== lineTotal) row.total = lineTotal   // 值相同不写入，避免触发深度监听造成重复计算
         sumTotal += lineTotal
       }
-      propCreateEdit.value.curdFormData.total_money = Math.round(sumTotal * 100) / 100
+      const newTotal = Math.round(sumTotal * 100) / 100
+      if (propCreateEdit.value.curdFormData.total_money !== newTotal) {
+        propCreateEdit.value.curdFormData.total_money = newTotal
+      }
     }
 
 
@@ -365,6 +362,7 @@ export default {
     const fDebounceForCalcChildrenTotal = debounce(allRows => {
       fCalcChildrenTotal()
       fChildrenTableFieldControl()
+      console.log("子表数据变化监听")
     }, 200)
 
     // 通过子表数据的变化，自动计算合同总金额
