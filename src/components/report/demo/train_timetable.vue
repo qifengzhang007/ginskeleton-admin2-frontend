@@ -23,6 +23,7 @@ import {reactive, toRefs} from 'vue'
 import {show_button, view_button_list} from '@/api/system-setting/auth'
 import Iframe from '@/components/common/iframe.vue'
 import ReportSet from '@/api/report-api/report'
+import { useUserStore } from "@/store/system-setting/user";
 
 export default {
   name: "TrainTimetableIndex",
@@ -31,6 +32,8 @@ export default {
   },
   setup() {
     const tabsStore = useTabStore()
+    const userStore = useUserStore()
+
     const stateData = reactive({
       iframeRef: null,
       // iframe 属性设置
@@ -42,6 +45,7 @@ export default {
           pageNo: 1,
           pageSize: 50,
           departure: "",
+          token:userStore.user.token.val,  // token追加到报表地址，转发给积木报表后端——>最终对接到go后端，完成用户权限验证。
         }
       },
       bodyHeight: commonFunc.BodyHeight(),
