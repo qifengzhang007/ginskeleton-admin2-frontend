@@ -19,7 +19,7 @@ export default {
     dev: {
         serverIp: 'http://127.0.0.1:22001',   // 服务器ip
         apiPre: 'http://127.0.0.1:22001/admin',   // 接口前缀
-        reportServerIp: 'http://111.229.104.115:22004/',  //报表系统的ip地址
+        reportServerIp: 'http://111.229.104.115:22004',  //报表系统的ip地址
     },
     /*
     *  npm run build:test  测试环境有效

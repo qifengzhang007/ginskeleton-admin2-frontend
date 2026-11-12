@@ -1,9 +1,9 @@
 <template>
-  <iframe :id="propIframe.iframeId" seamless allowtransparency="true" border="0" width="100%" :height="height" :src="propIframe.url" class="iframe"></iframe>
+  <iframe :id="propIframe.iframeId" seamless allowtransparency="true" border="0" width="100%" :height="height" class="iframe"></iframe>
 </template>
 
 <script>
-import {reactive, toRefs} from 'vue'
+import { reactive, toRefs } from 'vue'
 import commonFunc from '@/libs/common_func'
 
 export default {
@@ -12,7 +12,7 @@ export default {
   },
   name: "Iframe",
   setup(props, context) {
-    const {propIframe} = toRefs(props)
+    const { propIframe } = toRefs(props)
 
     const stateData = reactive({
       iframeRef: null,
@@ -29,6 +29,7 @@ export default {
     }
 
     const fReloadPage = () => {
+      console.log("最终请求地址：" + propIframe.value.url + "?" + fObjConvUrlParams(propIframe.value.params))
       document.getElementById(propIframe.value.iframeId).src = propIframe.value.url + "?" + fObjConvUrlParams(propIframe.value.params)
     }
 
@@ -43,7 +44,6 @@ export default {
 </script>
 
 <style scoped>
-
 .iframe {
   border: none;
   right: 10px;
@@ -53,5 +53,4 @@ export default {
   overflow: auto;
   margin: 4px 4px 0 4px;
 }
-
 </style>
