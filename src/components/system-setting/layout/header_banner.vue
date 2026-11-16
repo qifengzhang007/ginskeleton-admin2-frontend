@@ -270,6 +270,8 @@ i.el-icon:hover {
 .theme-switch {
   display: inline-block;
   margin-right: 10px;
+  flex-shrink: 0;      /* 窗口缩小时禁止被 flex 压缩，避免两个色块换行变形 */
+  white-space: nowrap; /* 保证两个色块始终在一行 */
 }
 
 .theme-block {
