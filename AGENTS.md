@@ -9,7 +9,11 @@
 |── vite.config.mjs    //  vite 配置目录
 |── src
 |       |── api    //  api 开头的目录内存储的都是后端接口相关的文件
-|                └── .....
+|           └── 注意：所有接口的入参、出参数据格式可以通过gs2-adimin-mcp-api 查询到
+|               // gs2-admin-mcp-api 接口入参、出参详情查询：
+|               // @param `entry` 项目入口，默认值：web
+|               // @param `api` 请求的具体接口，例如：purchase_contract/list
+|           └── .....// 具体接口在本文件省略
 |       |── assets   // 静态资源目录
 |                └── .....
 |       |── components    // 页面需要的组件开发、存储目录
