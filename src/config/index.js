@@ -25,9 +25,9 @@ export default {
     *  npm run build:test  测试环境有效
     */
     test: {
-        serverIp: 'http://111.229.104.115:22001',
-        apiPre: 'http://111.229.104.115:22001/admin',
-        reportServerIp: 'http://111.229.104.115:22004',  //报表系统的ip地址
+        serverIp: 'http://111.229.104.115:22005',
+        apiPre: 'http://111.229.104.115:22005/admin',
+        reportServerIp: '',  //省略表示与前端在同一ip地址
     },
     /*
     *  npm run build  生产环境有效
