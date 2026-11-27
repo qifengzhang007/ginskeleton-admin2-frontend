@@ -12,7 +12,7 @@
 |           └── 注意：所有接口的入参、出参数据格式可以通过gs2-adimin-mcp-api 查询到
 |               // gs2-admin-mcp-api 接口入参、出参详情查询：
 |               // @param `entry` 项目入口，默认值：web
-|               // @param `api` 请求的具体接口，例如：purchase_contract/list
+|               // @param `api` 请求的具体接口，每个接口都不一样，例如：/leave_request/list
 |           └── .....// 具体接口在本文件省略
 |       |── assets   // 静态资源目录
 |                └── .....
