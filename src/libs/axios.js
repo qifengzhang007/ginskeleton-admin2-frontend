@@ -4,6 +4,8 @@ import config from '@/config/index'
 import router from '@/router/index'
 import commonFunc from "./common_func";
 
+let isTokenExpiredHandling = false
+
 export default class HttpRequest {
     constructor(baseUrl = '') {
         this.baseUrl = baseUrl
@@ -49,6 +51,10 @@ export default class HttpRequest {
                     })
                     break
                 case 401:
+                    if (isTokenExpiredHandling) {
+                        break
+                    }
+                    isTokenExpiredHandling = true
                     clearProjectLocalStorage()
                     ElNotification({
                         title: '页面授权过期',
@@ -60,6 +66,7 @@ export default class HttpRequest {
                             window.location.reload()
                             // console.log('token过期页面跳转到登录页面');
                         }).catch((err) => {
+                            isTokenExpiredHandling = false
                             console.error('token过期页面跳转到登录页面失败，请关注错误信息:', err);
                         });
                     }, 1000);

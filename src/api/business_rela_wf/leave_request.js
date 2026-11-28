@@ -1,4 +1,5 @@
 import axios from '@/libs/api_request'
+
 export const list = (params) => {
     return axios.get('/leave_request/list', params)
 }
