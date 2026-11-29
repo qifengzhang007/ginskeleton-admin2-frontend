@@ -5,7 +5,7 @@ export default {
      * McpNameForApi: gs2-admin-mcp-api
      * 注意：前端必须设置正确的后端接口mcp名称，否则多个项目同时开发，会出现走错项目查询接口的情况。
      */
-    McpNameForApi: 'gs2-admin-mcp-api',   // 用于ai识别后端接口mcp。
+    McpNameForApi: 'gs2-admin-mcp-api',   // 用于ai识别后端接口mcp名称。
 
     /*
      * @description 配置显示在浏览器标签的title
