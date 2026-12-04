@@ -1,5 +1,5 @@
 <template>
-  <div :style="{ height: bodyHeight }">
+  <div ref="rootRef" :style="{ height: bodyHeight }">
     <div class="tableList-area">
       <div class="toolBanner">
         请假标题:
@@ -63,6 +63,7 @@
 import commonFunc from '@/libs/common_func'
 import { useRouter } from 'vue-router'
 import { reactive, toRefs } from 'vue'
+import useTableLayout from '@/libs/use_table_layout'
 import { show_button, view_button_list } from '@/api/system-setting/auth'
 import DeleteDataDialog from '@/components/common/delete_data_dialog.vue'
 import Paging from '@/components/common/paging.vue'
@@ -151,6 +152,9 @@ export default {
         serverResMsg: '',
       }
     })
+
+    // 页面布局自适应：工具栏小屏换行、表格高度按剩余区域自动重算
+    const { rootRef } = useTableLayout(stateData)
 
     const btnElementAuth = () => {
       view_button_list(router.currentRoute.value.meta.id).then(res => {
@@ -243,6 +247,7 @@ export default {
 
     return {
       ...toRefs(stateData),
+      rootRef,
 
       fSearch,
       fPageCallback,

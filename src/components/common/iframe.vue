@@ -1,5 +1,5 @@
 <template>
-  <iframe :id="propIframe.iframeId" seamless allowtransparency="true" border="0" width="100%" :height="height" class="iframe"></iframe>
+  <iframe :id="propIframe.iframeId" seamless allowtransparency="true" border="0" width="100%" :height="propHeight || height" class="iframe"></iframe>
 </template>
 
 <script>
@@ -9,10 +9,15 @@ import commonFunc from '@/libs/common_func'
 export default {
   props: {
     propIframe: Object,
+    // 外部传入的高度（可选）：列表页面按剩余区域自适应时传入，不传时按浏览器高度计算
+    propHeight: {
+      type: String,
+      default: ''
+    }
   },
   name: "Iframe",
   setup(props, context) {
-    const { propIframe } = toRefs(props)
+    const { propIframe, propHeight } = toRefs(props)
 
     const stateData = reactive({
       iframeRef: null,
@@ -36,6 +41,7 @@ export default {
     return {
       ...toRefs(stateData),
       propIframe,
+      propHeight,
 
       fReloadPage,
     }

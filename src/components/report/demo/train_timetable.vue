@@ -1,5 +1,5 @@
 <template>
-  <div :style="{height:bodyHeight}">
+  <div ref="rootRef" :style="{height:bodyHeight}">
     <div class="tableList-area">
       <div class="toolBanner">
         始发地:
@@ -10,7 +10,7 @@
         </el-button-group>
       </div>
 
-      <Iframe :propIframe="propIframe" ref="iframeRef"/>
+      <Iframe :propIframe="propIframe" :propHeight="iframeHeight" ref="iframeRef"/>
 
     </div>
   </div>
@@ -20,6 +20,7 @@
 import commonFunc from '@/libs/common_func'
 import {useTabStore} from "@/store/system-setting/tabs";
 import {reactive, toRefs} from 'vue'
+import useTableLayout from '@/libs/use_table_layout'
 import {show_button, view_button_list} from '@/api/system-setting/auth'
 import Iframe from '@/components/common/iframe.vue'
 import ReportSet from '@/api/report-api/report'
@@ -49,6 +50,8 @@ export default {
         }
       },
       bodyHeight: commonFunc.BodyHeight(),
+      // iframe 高度：按剩余区域自适应
+      iframeHeight: '',
       tableList: {
         // 本页面可展示的按钮列表全部先定义
         buttonList: {
@@ -59,6 +62,13 @@ export default {
         },
         buttonGroupIsShow: false,
       },
+    })
+
+    // 页面布局自适应：工具栏小屏换行、iframe 高度按剩余区域自动重算
+    const {rootRef} = useTableLayout(stateData, {
+      onHeight: (height) => {
+        stateData.iframeHeight = (height - 8) + 'px'
+      }
     })
 
     //界面元素鉴权后显示
@@ -80,6 +90,7 @@ export default {
     // 导出变量、函数
     return {
       ...toRefs(stateData),
+      rootRef,
 
       fSearch
     }

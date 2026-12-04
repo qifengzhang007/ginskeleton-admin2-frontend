@@ -1,5 +1,5 @@
 <template>
-    <div :style="{ height: bodyHeight }">
+    <div ref="rootRef" :style="{ height: bodyHeight }">
         <div class="tableList-area">
             <div class="toolBanner">
                 流程标题、发起部门、发起人:
@@ -22,7 +22,7 @@
                 </el-button-group>
             </div>
 
-            <el-table border :highlight-current-row="true" :style="tableList.style" :height="tableList.style.height" :data="tableList.data" @row-click="fTableRowClick">
+            <el-table ref="tableRef" border :highlight-current-row="true" :style="tableList.style" :height="tableList.style.height" :data="tableList.data" @row-click="fTableRowClick">
                 <el-table-column label="" width="55" align="center">
                     <template #default="scope">
                         <!-- 注意：列表接口返回的数据无 id 字段，单选比较键使用流程编号 -->
@@ -100,7 +100,8 @@
 <script>
 import commonFunc from '@/libs/common_func'
 import { useRouter } from 'vue-router'
-import { reactive, toRefs } from 'vue'
+import { reactive, toRefs, ref } from 'vue'
+import useTableLayout from '@/libs/use_table_layout'
 import { show_button, view_button_list } from '@/api/system-setting/auth'
 import Paging from '@/components/common/paging.vue'
 import DeleteDataDialog from '@/components/common/delete_data_dialog.vue'
@@ -177,6 +178,10 @@ export default {
                 serverResMsg: '',
             },
         })
+
+        // 页面布局自适应：工具栏小屏换行、表格高度按剩余区域自动重算
+        const tableRef = ref(null)
+        const { rootRef } = useTableLayout(stateData, { tableRef })
 
         //界面元素鉴权后显示
         const btnElementAuth = () => {
@@ -292,6 +297,8 @@ export default {
         // 导出变量、函数
         return {
             ...toRefs(stateData),
+            rootRef,
+            tableRef,
             fSearch,
             fPageCallback,
             fFormatter,

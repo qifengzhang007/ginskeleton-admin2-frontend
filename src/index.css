@@ -188,7 +188,19 @@ div.el-dialog__body {
 .toolBanner {
     display: flex;
     align-items: center;
+    /*小尺寸屏幕下查询参数、操作按钮区域自动换成多行展示*/
+    flex-wrap: wrap;
+    row-gap: 6px;
     padding: 2px 0 6px 2px;
+}
+
+/*换行时各项保持自身宽度，避免被挤压变形*/
+.toolBanner .el-input,
+.toolBanner .el-select,
+.toolBanner .el-date-editor,
+.toolBanner .el-checkbox-group,
+.toolBanner .el-button-group {
+    flex: 0 0 auto;
 }
 
 /*分页样式全部底部居中*/

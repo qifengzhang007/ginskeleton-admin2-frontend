@@ -1,5 +1,5 @@
 <template>
-    <div :style="{ height: bodyHeight }">
+    <div ref="rootRef" :style="{ height: bodyHeight }">
 
         <div class="tableList-area">
             <div class="toolBanner">
@@ -48,6 +48,7 @@
 import commonFunc from '@/libs/common_func'
 import { useRouter } from 'vue-router'
 import { reactive, toRefs } from 'vue'
+import useTableLayout from '@/libs/use_table_layout'
 import { list } from '@/api/system-setting/operate_log'
 import { show_button, view_button_list } from '@/api/system-setting/auth'
 import TableHeader1 from '@/components/common/table_header1.vue'
@@ -111,6 +112,9 @@ export default {
             ]
         })
 
+        // 页面布局自适应：工具栏小屏换行、表格高度按剩余区域自动重算
+        const { rootRef } = useTableLayout(stateData)
+
         //界面元素鉴权后显示
         const btnElementAuth = () => {
             view_button_list(router.currentRoute.value.meta.id).then(res => {
@@ -141,6 +145,7 @@ export default {
         // 导出变量、函数
         return {
             ...toRefs(stateData),
+            rootRef,
 
             fSearch,
             fPageCallback

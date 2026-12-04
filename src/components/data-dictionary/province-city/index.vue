@@ -10,7 +10,7 @@
     </template>
 
     <template v-slot:right>
-      <div :style="{height:bodyHeight}">
+      <div ref="rootRef" :style="{height:bodyHeight}">
         <div class="tableList-area">
           <div class="toolBanner">
             区域名称:
@@ -57,6 +57,7 @@
 import Split from '@/components/common/split.vue'
 import commonFunc from '@/libs/common_func'
 import {reactive, toRefs, watch} from "vue";
+import useTableLayout from '@/libs/use_table_layout'
 import {destroy, getSubListByFid, list} from '@/api/data-dictionary/province_city'
 import {show_button, view_button_list} from '@/api/system-setting/auth'
 import DeleteDataDialog from '@/components/common/delete_data_dialog.vue'
@@ -183,6 +184,9 @@ export default {
     })
     // 右侧内容区域
     //界面元素鉴权后显示
+    // 页面布局自适应：工具栏小屏换行、表格高度按剩余区域自动重算
+    const {rootRef} = useTableLayout(stateData)
+
     const btnElementAuth = () => {
       view_button_list(router.currentRoute.value.meta.id).then(res => {
         show_button(res.data.data, stateData.tableList.buttonList)
@@ -274,6 +278,7 @@ export default {
 
     return {
       ...toRefs(stateData),
+      rootRef,
       fASyncData,
       fLeftTreeCurrentChange,
 

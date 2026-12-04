@@ -1,5 +1,5 @@
 <template>
-  <div :style="{height:bodyHeight}">
+  <div ref="rootRef" :style="{height:bodyHeight}">
     <div class="tableList-area">
       <div class="toolBanner">
         用户名:
@@ -40,6 +40,7 @@
 import commonFunc from '@/libs/common_func'
 import {useRouter} from 'vue-router'
 import {reactive, toRefs} from 'vue'
+import useTableLayout from '@/libs/use_table_layout'
 import {view_button_list, show_button} from '@/api/system-setting/auth'
 import DeleteDataDialog from '@/components/common/delete_data_dialog.vue'
 import Paging from '@/components/common/paging.vue'
@@ -108,6 +109,9 @@ export default {
         serverResMsg: '',
       }
     })
+
+    // 页面布局自适应：工具栏小屏换行、表格高度按剩余区域自动重算
+    const {rootRef} = useTableLayout(stateData)
 
     //界面元素鉴权后显示
     const btnElementAuth = () => {
@@ -192,6 +196,7 @@ export default {
     // 导出变量、函数
     return {
       ...toRefs(stateData),
+      rootRef,
 
       fSearch,
       fPageCallback,

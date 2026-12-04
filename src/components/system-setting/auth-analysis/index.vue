@@ -1,7 +1,7 @@
 <template>
   <Split :splitRatio="26">
     <template v-slot:left>
-      <div :style="{ height: bodyHeight }">
+      <div ref="rootRef" :style="{ height: bodyHeight }">
         <div class="tableList-area">
           <div class="toolBanner">
             用户姓名:
@@ -65,6 +65,7 @@
 import Split from '@/components/common/split.vue'
 import commonFunc from '@/libs/common_func'
 import { reactive, toRefs, onMounted } from "vue";
+import useTableLayout from '@/libs/use_table_layout'
 import { has_auth_list, user_with_vertical_post_name, show_button, user_list_with_post, view_button_list, moc_other_user } from '@/api/system-setting/auth'
 import Paging from '@/components/common/paging.vue'
 import { useRouter } from "vue-router";
@@ -128,6 +129,9 @@ export default {
       },
     })
 
+
+    // 页面布局自适应：工具栏小屏换行、表格高度按剩余区域自动重算
+    const { rootRef } = useTableLayout(stateData)
 
     // 右侧内容区域
     //界面元素鉴权后显示
@@ -210,6 +214,7 @@ export default {
 
     return {
       ...toRefs(stateData),
+      rootRef,
 
       fSearch,
       fPageCallback,
