@@ -26,7 +26,7 @@ export default {
     dev: {
         serverIp: 'http://127.0.0.1:22001',   // 服务器ip
         apiPre: 'http://127.0.0.1:22001/admin',   // 接口前缀
-        reportServerIp: 'http://111.229.104.115:22004',  //报表系统的ip地址
+        reportServerIp: 'http://127.0.0.1:8049',  //报表系统的ip地址
     },
     /*
     *  npm run build:test  测试环境有效
@@ -34,7 +34,7 @@ export default {
     test: {
         serverIp: 'http://111.229.104.115:22005',
         apiPre: 'http://111.229.104.115:22005/admin',
-        reportServerIp: '',  //省略表示与前端在同一ip地址
+        reportServerIp: 'http://127.0.0.1:8049',  //省略表示与前端在同一ip地址
     },
     /*
     *  npm run build  生产环境有效
@@ -42,7 +42,7 @@ export default {
     pro: {
         serverIp: 'http://111.229.104.115:22001',
         apiPre: 'http://111.229.104.115:22001/admin',
-        reportServerIp: 'http://111.229.104.115:22004',  //报表系统的ip地址
+        reportServerIp: 'http://127.0.0.1:8049',  //报表系统的ip地址
     },
 
     //  ==============↓↓↓   后面的设置基本上无需改动   ↓↓↓======

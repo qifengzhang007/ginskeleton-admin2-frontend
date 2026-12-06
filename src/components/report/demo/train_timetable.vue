@@ -3,8 +3,9 @@
     <div class="tableList-area">
       <div class="toolBanner">
         始发地:
-        <el-input clearable v-model="propIframe.params.departure" placeholder="关键词" class="keyWordsInput"/>
-
+        <el-input clearable v-model="propIframe.params.kaishi" placeholder="关键词" class="keyWordsInput"/>
+       终点站:
+        <el-input clearable v-model="propIframe.params.jieshu" placeholder="关键词" class="keyWordsInput"/>
         <el-button-group v-if="tableList.buttonGroupIsShow">
           <el-button type="primary" @click="fSearch" icon="Search" v-if="tableList.buttonList.select">查询</el-button>
         </el-button-group>
@@ -45,8 +46,13 @@ export default {
         params: {
           pageNo: 1,
           pageSize: 50,
-          departure: "",
+          kaishi: "",
+          jieshu: "",
           token:userStore.user.token.val,  // token追加到报表地址，转发给积木报表后端——>最终对接到go后端，完成用户权限验证。
+          preview_origin: 'third',
+          _s:0, // iframe嵌套是隐藏原报表的查询参数
+          _r:1,  // 放置缓存
+          _i:1,  // 启用分页
         }
       },
       bodyHeight: commonFunc.BodyHeight(),

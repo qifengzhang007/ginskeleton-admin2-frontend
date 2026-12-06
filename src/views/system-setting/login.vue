@@ -18,10 +18,11 @@ import CopyRight from '_c/system-setting/login-form/copy_right.vue'
 .login-container {
   position: relative;
   width: 100%;
-}
-
-.system_title {
-  margin-top: 150px;
+  /* 容器至少占满一屏，标题、轮播图作为一个整体在垂直方向居中 */
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 #login-carouse {
@@ -32,7 +33,9 @@ import CopyRight from '_c/system-setting/login-form/copy_right.vue'
 #login-form {
   position: absolute;
   right: 8%;
-  margin-top: 110px;
+  /* 相对整屏垂直居中，不再依赖固定的 margin-top */
+  top: 50%;
+  transform: translateY(-50%);
   z-index: 5;
 }
 </style>

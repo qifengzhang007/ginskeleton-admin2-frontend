@@ -2,12 +2,12 @@
   <div ref="rootRef" :style="{ height: bodyHeight }">
     <div class="tableList-area">
       <div class="toolBanner">
-        姓名:
-        <el-input clearable v-model="propIframe.params.keyword" placeholder="关键词" class="keyWordsInput" />
-        入职时间:
+        城市仓库名称:
+        <el-input clearable v-model="propIframe.params.cangku" placeholder="关键词" class="keyWordsInput" />
+        <!-- 入职时间:
         <el-date-picker type="date" v-model="propIframe.params.start_date" placeholder="选择入职开始日期" @change="fStartDateChange" />
         - &nbsp;&nbsp;
-        <el-date-picker type="date" v-model="propIframe.params.end_date" placeholder="选择入职截止日期" @change="fEndDateChange" />
+        <el-date-picker type="date" v-model="propIframe.params.end_date" placeholder="选择入职截止日期" @change="fEndDateChange" /> -->
         <el-button-group v-if="tableList.buttonGroupIsShow">
           <el-button type="primary" @click="fSearch" icon="Search" v-if="tableList.buttonList.select">查询</el-button>
         </el-button-group>
@@ -29,7 +29,7 @@ import ReportSet from '@/api/report-api/report'
 import { useUserStore } from "@/store/system-setting/user";
 
 export default {
-  name: "EmployeesIndex",
+  name: "SalesSampleIndex",
   components: {
     Iframe,
   },
@@ -41,16 +41,20 @@ export default {
       iframeRef: null,
       // iframe 属性设置
       propIframe: {
-        iframeId: ReportSet.employees.reportId,
-        url: ReportSet.employees.reportUrl,
+        iframeId: ReportSet.salesSample.reportId,
+        url: ReportSet.salesSample.reportUrl,
         // 查询参数
         params: {
           pageNo: 1,
           pageSize: 50,
-          keyword: "",
-          start_date: commonFunc.DateAdd(-365 * 5),   // 1年前
-          end_date: commonFunc.DateFormat(),
+          cangku: "",
+          // start_date: commonFunc.DateAdd(-365 * 5),   // 1年前
+          // end_date: commonFunc.DateFormat(),
           token: userStore.user.token.val,  // token追加到报表地址，转发给积木报表后端——>最终对接到go后端，完成用户权限验证。
+          preview_origin: 'third',
+          _s:0, // iframe嵌套是隐藏原报表的查询参数
+          _r:1,  // 放置缓存
+          _i:1,  // 启用分页
         }
       },
       bodyHeight: commonFunc.BodyHeight(),

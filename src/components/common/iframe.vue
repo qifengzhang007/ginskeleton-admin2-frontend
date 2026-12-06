@@ -34,8 +34,12 @@ export default {
     }
 
     const fReloadPage = () => {
-      console.log("最终请求地址：" + propIframe.value.url + "?" + fObjConvUrlParams(propIframe.value.params))
-      document.getElementById(propIframe.value.iframeId).src = propIframe.value.url + "?" + fObjConvUrlParams(propIframe.value.params)
+      const params = fObjConvUrlParams(propIframe.value.params)
+      // url 中已存在 "?" 时，后续参数使用 "&" 拼接，否则使用 "?" 拼接
+      const separator = propIframe.value.url.indexOf("?") !== -1 ? "&" : "?"
+      const finalUrl = propIframe.value.url + (params ? separator + params : "")
+      // console.log("最终请求地址：" + finalUrl)
+      document.getElementById(propIframe.value.iframeId).src = finalUrl
     }
 
     return {
