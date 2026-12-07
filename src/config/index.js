@@ -42,7 +42,7 @@ export default {
     pro: {
         serverIp: 'http://111.229.104.115:22001',
         apiPre: 'http://111.229.104.115:22001/admin',
-        reportServerIp: 'http://127.0.0.1:8049',  //报表系统的ip地址
+        reportServerIp: 'http://111.229.104.115:22004',  //报表系统的ip地址
     },
 
     //  ==============↓↓↓   后面的设置基本上无需改动   ↓↓↓======
