@@ -6,8 +6,9 @@
         <el-input clearable v-model="tableList.searchKeyWords.title" placeholder="关键词" class="keyWordsInput" />
         <el-button-group v-if="tableList.buttonGroupIsShow">
           <el-button type="primary" @click="fSearch" icon="Search" v-if="tableList.buttonList.select">查询</el-button>
-          <el-button type="success" @click="fCreateEdit('insert')" icon="Plus" v-if="tableList.buttonList.insert">新增</el-button>
+          <el-button type="success" @click="fStartApprove" icon="Position" v-if="tableList.buttonList.insert">创建流程</el-button>
           <el-button type="danger" @click="fDelete('delete')" icon="Delete" v-if="tableList.buttonList.delete">批量删除</el-button>
+          <!-- <el-button type="success" @click="fCreateEdit('insert')" icon="Plus" v-if="tableList.buttonList.insert">新增</el-button> -->
           <!-- <el-button type="primary" @click="fCreateEdit('update')" icon="Edit" v-if="tableList.buttonList.update">修改</el-button> -->
           <!-- <el-button type="success" @click="fStartApprove" icon="Plus" v-if="tableList.buttonList.insert">启动审批</el-button> -->
         </el-button-group>
@@ -147,7 +148,7 @@ export default {
           // form_id_uuid、wf_commit_user_id、wf_commit_user_info、approve_no、form_page_code
           form_id_uuid: '',  // 业务表单的id（uuid）, 文本类型， 用于后台统一存储业务表单的唯一id
           wf_commit_user_id: userStore.getUserInfo.id,  // 流程发起人userid - 表单中必须存储(可以是当前登录人或者表单中的创建人字段)
-          wf_commit_user_info:  userStore.getUserInfo.fk_auth_organization_post_name + '/'  + userStore.getUserInfo.real_name, // 流程发起人部门岗位信息
+          wf_commit_user_info: userStore.getUserInfo.fk_auth_organization_post_name + '/' + userStore.getUserInfo.real_name, // 流程发起人部门岗位信息
           approve_no: '',  //wf-buttonCreateEdit-000013
           form_page_code: 'PurchaseContractForm', //该值保持与 create_edit_form.vue 中的 name 名称一致
 
@@ -259,19 +260,25 @@ export default {
     // 启动审批 -  传递参数，弹出相关的审批页面即可
     const fStartApprove = (row = {}) => {
       if (Object.keys(row).length >= 1) {
+        // 1、创建流程 + 保存后，启动流程时走当前逻辑
         stateData.curdCreateEdit.curdFormData = Object.assign({}, stateData.curdCreateEdit.curdFormData, row)
         stateData.curdCreateEdit.curdFormData.form_id_uuid = String(stateData.curdCreateEdit.curdFormData.id)
-        stateData.curdCreateEdit.curdFormData.form_page_code = 'PurchaseContractForm'
-        stateData.curdCreateEdit.curdFormData.wf_commit_user_id = userStore.getUserInfo.id
-        stateData.curdCreateEdit.curdFormData.wf_commit_user_info = userStore.getUserInfo.fk_auth_organization_post_name + '/ ' + userStore.getUserInfo.real_name
-        delete stateData.curdCreateEdit.curdFormData['created_at']  // 去除更新无关的字段
-        delete stateData.curdCreateEdit.curdFormData['updated_at']
-        delete stateData.curdCreateEdit.curdFormData['detail_counts']
-        delete stateData.curdCreateEdit.curdFormData['type_name']
       } else {
-        return
+        //2、针对直接从空白表单创建 + 提交，一次性创建的流程，走当前逻辑
+        stateData.curdCreateEdit.curdFormData.id = 0
+        stateData.curdCreateEdit.curdFormData.form_id_uuid = ''
+        stateData.curdCreateEdit.curdFormData.type = 1
       }
+      // 去除更新无关的字段，根据实际需求删除
+      delete stateData.curdCreateEdit.curdFormData['created_at']
+      delete stateData.curdCreateEdit.curdFormData['updated_at']
+      delete stateData.curdCreateEdit.curdFormData['detail_counts']
+      delete stateData.curdCreateEdit.curdFormData['type_name']
 
+
+      stateData.curdCreateEdit.curdFormData.form_page_code = 'PurchaseContractForm'
+      stateData.curdCreateEdit.curdFormData.wf_commit_user_id = userStore.getUserInfo.id
+      stateData.curdCreateEdit.curdFormData.wf_commit_user_info = userStore.getUserInfo.fk_auth_organization_post_name + '/ ' + userStore.getUserInfo.real_name
       stateData.curdCreateEdit.curdFormData.action = "approve"
       stateData.curdCreateEdit.drawerTitle = "采购合同流程审批"
       stateData.curdCreateEdit.isShowForWf = true

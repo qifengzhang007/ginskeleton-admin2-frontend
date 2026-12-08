@@ -6,10 +6,8 @@
         <el-input clearable v-model="tableList.searchKeyWords.title" placeholder="关键词" class="keyWordsInput" />
         <el-button-group v-if="tableList.buttonGroupIsShow">
           <el-button type="primary" @click="fSearch" icon="Search" v-if="tableList.buttonList.select">查询</el-button>
-          <el-button type="success" @click="fCreateEdit('insert')" icon="Plus" v-if="tableList.buttonList.insert">新增</el-button>
+          <el-button type="success" @click="fStartApprove" icon="Position" v-if="tableList.buttonList.insert">创建流程</el-button>
           <el-button type="danger" @click="fDelete('delete')" icon="Delete" v-if="tableList.buttonList.delete">批量删除</el-button>
-          <!-- <el-button type="primary" @click="fCreateEdit('update')" icon="Edit" v-if="tableList.buttonList.update">修改</el-button> -->
-          <!-- <el-button type="success" @click="fStartApprove" icon="Plus" v-if="tableList.buttonList.insert">启动审批</el-button> -->
 
         </el-button-group>
       </div>
@@ -135,7 +133,7 @@ export default {
           wf_commit_user_info: userStore.getUserInfo.fk_auth_organization_post_name + '/' + userStore.getUserInfo.real_name, // 流程发起人部门岗位信息
           approve_no: '',  //wf-buttonCreateEdit-000013
           form_page_code: 'LeaveRequestForm', //该值保持与 create_edit_form.vue 中的 name 名称一致
-         
+
           approve_ideas: '',  //审核意见， 默认值为空字符串即可
           mention_user_ids: '',  // 抄送、知会人员，默认值为空字符串即可
           addition_user_ids: '',  // 加签(前置)人员，默认值为空字符串即可
@@ -227,19 +225,25 @@ export default {
     // 启动审批 -  传递参数，弹出相关的审批页面即可
     const fStartApprove = (row = {}) => {
       if (Object.keys(row).length >= 1) {
+        // 1、创建流程 + 保存后，启动流程时走当前逻辑
         stateData.curdCreateEdit.curdFormData = Object.assign({}, stateData.curdCreateEdit.curdFormData, row)
         stateData.curdCreateEdit.curdFormData.form_id_uuid = String(stateData.curdCreateEdit.curdFormData.id)
-        stateData.curdCreateEdit.curdFormData.form_page_code = 'LeaveRequestForm'
-        stateData.curdCreateEdit.curdFormData.wf_commit_user_id = userStore.getUserInfo.id
-        stateData.curdCreateEdit.curdFormData.wf_commit_user_info = userStore.getUserInfo.fk_auth_organization_post_name + '/ ' + userStore.getUserInfo.real_name
-        delete stateData.curdCreateEdit.curdFormData['created_at']  // 去除更新无关的字段
-        delete stateData.curdCreateEdit.curdFormData['updated_at']
-        delete stateData.curdCreateEdit.curdFormData['type_name']
-        // 表单界面所需的单条数据由 create_edit_form.vue 中的 fGetOneItem > getOne 统一加载
       } else {
-        return
+        //2、针对直接从空白表单创建 + 提交，一次性创建的流程，走当前逻辑
+        stateData.curdCreateEdit.curdFormData.id = 0
+        stateData.curdCreateEdit.curdFormData.form_id_uuid = ''
+        stateData.curdCreateEdit.curdFormData.type = 1
       }
 
+      // 去除更新无关的字段
+      delete stateData.curdCreateEdit.curdFormData['created_at']
+      delete stateData.curdCreateEdit.curdFormData['updated_at']
+      delete stateData.curdCreateEdit.curdFormData['type_name']
+
+
+      stateData.curdCreateEdit.curdFormData.form_page_code = 'LeaveRequestForm'
+      stateData.curdCreateEdit.curdFormData.wf_commit_user_id = userStore.getUserInfo.id
+      stateData.curdCreateEdit.curdFormData.wf_commit_user_info = userStore.getUserInfo.fk_auth_organization_post_name + '/ ' + userStore.getUserInfo.real_name
       stateData.curdCreateEdit.curdFormData.action = "approve"
       stateData.curdCreateEdit.drawerTitle = "请假流程审批"
       stateData.curdCreateEdit.isShowForWf = true

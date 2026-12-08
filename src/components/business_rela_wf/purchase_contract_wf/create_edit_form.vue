@@ -450,7 +450,10 @@ export default {
             case 'approve': // 工作流审批操作
               // 审批操作 - 首先对表单进行基本更新
               edit(propCreateEdit.value.curdFormData).then(res => {
-                if (res.data.code === 200) {
+                // 对于审批表单，需要判断两个关键参数值：code=200 +  id>0 ,才能确保表单curd + 审批流程逻辑严谨
+                if (res.data.code === 200 && res.data.data.id > 0) {
+                  propCreateEdit.value.curdFormData.id = res.data.data.id
+                  propCreateEdit.value.curdFormData.form_id_uuid = String(res.data.data.id)
                   // 表单界面数据更新成功以后 - 继续调用工作流审批相关函数
                   context.emit('fWfApproveHandler', wfAction)
                 }
