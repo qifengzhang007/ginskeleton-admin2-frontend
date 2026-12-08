@@ -30,7 +30,7 @@
                   <el-button icon="Search" @click="fSelectUser" />
                 </template>
               </el-input>
-              <el-input type="hidden" clearable v-model="propCreateEdit.curdFormData.fk_users_id_draft" />
+              <!-- <el-input type="hidden" clearable v-model="propCreateEdit.curdFormData.fk_users_id_draft" /> -->
             </el-form-item>
           </el-col>
         </el-row>

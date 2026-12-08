@@ -38,7 +38,7 @@
       <!-- 右侧：已选用户区域，占比 15%，翻页、重新搜索不影响此处的最终选中 -->
       <div class="right-area">
         <div class="selectedBanner">
-          <span>已选用户</span>
+          <span>已选用户</span> /<span> 选择模式:{{ propSelect.mode === 'one' ? '单选' : '多选' }}</span>
           <el-tag size="small" type="primary" round>{{ selectedUsers.length }}</el-tag>
         </div>
         <div v-if="selectedUsers.length < 1" class="selectedEmpty">暂无选中</div>
@@ -66,7 +66,7 @@
 
 <script>
 import commonFunc from '@/libs/common_func'
-import { nextTick, reactive, toRefs } from 'vue'
+import { nextTick, reactive, toRefs, watch } from 'vue'
 import TableHeader1 from './table_header1.vue'
 import TableHeader2 from './table_header2.vue'
 import Paging from '@/components/common/paging.vue'
@@ -216,9 +216,14 @@ export default {
       //   commonFunc.objInit(propSelect.value)
       // }, 200)
     }
+    watch(() => propSelect.value.isShow, (newVal) => {
+      if (newVal) {
+        //默认执行一次查询
+        fSearch()
+      }
+    }, { immediate: true })
 
-    //默认执行一次查询
-    fSearch()
+
 
     return {
       ...toRefs(stateData),
