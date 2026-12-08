@@ -373,9 +373,11 @@ export default {
     const fDebounceForGetOneItem = debounce(val => {
       fGetOneItem()
     }, 200)
-    // 工作流审批界面弹出/显示时加载子表数据
-    // 注意：表单组件在 drawer 打开后才挂载，挂载时 isShowForWf 已是 true，
-    // 普通 watch 捕捉不到变化，必须 immediate 立即执行一次
+
+    // 工作流审批界面弹出/显示时加载表单数据
+    // 注意：
+    //1、如果表单只有主表数据，无需加载子表数据,那么设置 immediate: false
+    //2、如果表单有主表数据+子表数据,那么设置 immediate: true
     watch(() => propCreateEdit?.value?.isShowForWf, (newVal) => {
       if (newVal) {
         fDebounceForGetOneItem()
