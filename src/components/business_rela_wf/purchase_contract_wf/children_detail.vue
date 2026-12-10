@@ -75,7 +75,6 @@ export default {
             stateData.tableList.total = 0
           }
         }).catch(errResp => {
-          console.log("查询合同标的明细——无数据：", errResp)
           stateData.tableList.data = []
           stateData.tableList.total = 0
         })
