@@ -67,8 +67,8 @@ export default {
         // 查询主表、子表数据，界面只展示子表数据即可
         getOne(sendParams).then(res => {
           const list = res.data.data.data || []
-          if (list.length >= 1) {
-            stateData.tableList.data = list[0].children || []
+          if (Object.keys(list).length >= 1) {
+            stateData.tableList.data = list.children || []
             stateData.tableList.total = stateData.tableList.data.length
           } else {
             stateData.tableList.data = []
