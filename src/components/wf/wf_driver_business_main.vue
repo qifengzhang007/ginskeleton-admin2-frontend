@@ -407,17 +407,23 @@ export default {
         rows.forEach(item => {
           propFormPage.value.curdFormData.addition_user_ids += item.id + ','
         })
-        // 提交加签(前置) 操作
-        wfDriverBusinessGraphRef.value.fWfAction('wfBeforeNext')
-        wfFinishClosePage()
+        // 调用表单确认提交函数 - 保存流程嵌套的表单页面数据 + 表单页面会从底层回调到上层触发函数：wfDriverBusinessGraphRef.value.fWfAction
+        if (createEditFormRef.value && createEditFormRef.value.fConfirm) {
+          createEditFormRef.value.fConfirm('wfBeforeNext')
+        } else {
+          console.warn('业务表单页面 -不存在或fConfirm函数未定义')
+        }
+
 
       } else if (stateData.selectUserForScene === 3) {
         rows.forEach(item => {
           propFormPage.value.curdFormData.addition_user_ids += item.id + ','
         })
-        // 提交加签(后置) 操作
-        wfDriverBusinessGraphRef.value.fWfAction('wfNextAfter')
-        wfFinishClosePage()
+        if (createEditFormRef.value && createEditFormRef.value.fConfirm) {
+          createEditFormRef.value.fConfirm('wfNextAfter')
+        } else {
+          console.warn('业务表单页面 -不存在或fConfirm函数未定义')
+        }
       }
 
     }
@@ -771,7 +777,6 @@ export default {
       // 使js表达式修改的表单字段值能随edit接口一并落库；
       // 预执行是当前节点绑定js的唯一一次真执行(执行结果缓存到驱动类preExecEventResMap)，
       // 正式推进时命中缓存直接回放结果、不再执行js，js副作用(表单赋值、日志等)单次生效
-      wfDriverBusinessGraphRef.value.fWfPreExecEvents(wfAction)
       if (createEditFormRef.value && createEditFormRef.value.fConfirm) {
         createEditFormRef.value.fConfirm(wfAction)
       } else {
@@ -785,6 +790,7 @@ export default {
     // 1.节点——设置通过、正在工作中状态
     // 2.连接线——设置已经通过状态、退回状态，不能设置正在通过中(避免引发歧义)
     const fWfApproveHandler = async (wfAction) => {
+      await wfDriverBusinessGraphRef.value.fWfPreExecEvents(wfAction)
       await wfDriverBusinessGraphRef.value.fWfAction(wfAction)
       stateData.isSubmitting = false
       // 每一次渲染流程图后，都需要控制节点元素的动态显示、编辑性

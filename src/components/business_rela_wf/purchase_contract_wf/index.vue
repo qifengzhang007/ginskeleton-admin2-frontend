@@ -259,7 +259,7 @@ export default {
 
     // 启动审批 -  传递参数，弹出相关的审批页面即可
     const fStartApprove = (row = {}) => {
-      if (Object.keys(row).length >= 1) {
+      if (row.id) {
         // 1、创建流程 + 保存后，启动流程时走当前逻辑
         stateData.curdCreateEdit.curdFormData = Object.assign({}, stateData.curdCreateEdit.curdFormData, row)
         stateData.curdCreateEdit.curdFormData.form_id_uuid = String(stateData.curdCreateEdit.curdFormData.id)

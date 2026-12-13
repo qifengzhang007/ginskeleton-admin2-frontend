@@ -9,6 +9,7 @@
  *  4. 状态更新与提交：节点/连线状态记录与渲染同步、后端提交
  *  5. 图渲染与数据导出：流程图渲染、图形数据解析导出
  *  6. 审批动作入口：wfAction 递归包装器 + 各动作处理方法
+ *  7. SQL 参数加解密：提交前递归编码 sqlCode/sqlCodeReplaced，sqlDecode 仅用于前端自测
  */
 import WfNodeLineStatus from './wf_node_line_status.js'
 import { WfHandlerAction, WfSave, WfRecall, WfAddApproveUser } from '@/api/wf/approve_action'
@@ -21,6 +22,10 @@ const SQL_EVENT_TYPES = {
     wfNext: ['wfNext', 'wfLeave'],                      // 下一步（不含 wfNextAfter）
     wfBack: ['wfBack'],                                 // 上一步
 }
+
+// 提交参数中需要加密的sql键：sql_expr 快照里的 sqlCode/sqlCodeReplaced；
+// sql_code 是 WfSave/WfAddApproveUser 直接提交的明文sql字段，同样需要编码
+const SQL_ENCODE_KEYS = ['sqlCode', 'sqlCodeReplaced', 'sql_code']
 
 // 工作流 - 业务渲染以及操作处理类
 export default class WfBusinesRenderOperate {
@@ -299,7 +304,8 @@ export default class WfBusinesRenderOperate {
     // 提交工作流。注意：此处不清空 nodeLineChangeParams —— 分支场景一次动作会递归提交多次，
     // 若每次清空，后续分支提交时会丢失前序分支的状态；改为整条调用链累积，由最外层 wfAction 统一清空(F8/F3)
     commitWf(finalSendParams) {
-        return WfHandlerAction(finalSendParams).then(res => {
+        // 提交前对参数中的sqlCode/sqlCodeReplaced明文sql编码（含sql_expr数组内的快照项）
+        return WfHandlerAction(this.sqlEncode(finalSendParams)).then(res => {
             if (res.data.code === 200) {
                 commonFunc.Curd.SuccessTips('流程提交成功')
                 this.propFormPage.value.curdFormData.mention_user_ids = ''
@@ -697,6 +703,7 @@ export default class WfBusinesRenderOperate {
             mention_user_ids: formData.mention_user_ids,
             sql_code: this.getCurNodeBindSql('wfSave', [{ type: curNodeItem.type, id: curNodeItem.type + curNodeItem.id }]),
         }
+        this.sqlEncode(saveParams)
         WfSave(saveParams).then(res => {
             if (res.data.code === 200) {
                 commonFunc.Curd.SuccessTips('保存工作流成功')
@@ -716,6 +723,7 @@ export default class WfBusinesRenderOperate {
             wf_approve_ideas: formData.approve_ideas,
             sql_code: this.getCurNodeBindSql('wfBeforeNext', [{ type: curNodeItem.type, id: curNodeItem.type + curNodeItem.id }]),
         }
+        this.sqlEncode(addApproveUserParams)
         WfAddApproveUser(addApproveUserParams).then(res => {
             if (res.data.code === 200) {
                 commonFunc.Curd.SuccessTips('流程加签(前置) 成功，已经自动调整流程审批顺序')
@@ -863,6 +871,7 @@ export default class WfBusinesRenderOperate {
         }
         const successTips = backTo === 0 ? '退回到发起节点成功' : '工作流撤回成功'
         const failTips = backTo === 0 ? '退回到发起节点失败：' : '撤回操作失败：'
+        this.sqlEncode(params)
         WfRecall(params).then(res => {
             if (res.data.code === 200) {
                 commonFunc.Curd.SuccessTips(successTips)
@@ -875,4 +884,90 @@ export default class WfBusinesRenderOperate {
             if (backTo === 0) this.propFormPage.value.curdFormData.mention_user_ids = ''
         })
     }
+
+    /* ==================== 7. SQL 参数加解密 ==================== */
+    // 字符串级编码：
+    // UTF-16 码元 -> 逗号分隔的数字文本 -> btoa 标准 base64 -> base64url（去掉 = 填充）
+    sqlEncodeString(sqlExpr = '') {
+        if (typeof sqlExpr !== 'string' || sqlExpr === '') return sqlExpr
+
+        const codeUnits = []
+        for (let i = 0; i < sqlExpr.length; i++) {
+            // charCodeAt 取的是 UTF-16 码元，中文、emoji 都能覆盖
+            codeUnits.push(sqlExpr.charCodeAt(i))
+        }
+
+        // btoa 只接受 Latin1；这里传入的是纯数字和逗号，不会触发非 ASCII 异常。
+        // 转成 base64url 后只保留 [A-Za-z0-9_-]，
+        // 彻底避开 form-urlencoded 中 + 被解析成空格的问题。
+        return btoa(codeUnits.join(','))
+            .replace(/\+/g, '-')
+            .replace(/\//g, '_')
+            .replace(/=+$/g, '')
+    }
+
+    // 解码还原 sql：仅用于前端测试编码/解码是否正确，业务流程不依赖本方法。
+    // 同时兼容 base64url 和标准 base64。
+    sqlDecode(encodedSqlExpr = '') {
+        if (typeof encodedSqlExpr !== 'string' || encodedSqlExpr === '') {
+            return encodedSqlExpr
+        }
+
+        let base64 = encodedSqlExpr.replace(/-/g, '+').replace(/_/g, '/')
+        const remainder = base64.length % 4
+        if (remainder === 1) {
+            throw new Error('sqlDecode: 非法的 base64/base64url 编码')
+        }
+        if (remainder > 0) {
+            base64 += '='.repeat(4 - remainder)
+        }
+
+        const asciiText = atob(base64)
+        if (asciiText === '') return ''
+
+        const chars = []
+        for (const codeText of asciiText.split(',')) {
+            if (!/^\d+$/.test(codeText)) {
+                throw new Error('sqlDecode: 非法的字符码')
+            }
+            const code = Number(codeText)
+            if (code < 0 || code > 0xFFFF) {
+                throw new Error('sqlDecode: 字符码超出 UTF-16 范围')
+            }
+            chars.push(String.fromCharCode(code))
+        }
+        return chars.join('')
+    }
+
+    // 提交参数编码入口：递归遍历对象/数组，把 sqlCode、sqlCodeReplaced、sql_code
+    // 对应的明文 sql 就地替换为编码后的字符串。
+    // 只遍历对象键，不解析 wf_graph/wf_node_set 等 JSON 字符串。
+    sqlEncode(finalSendParams) {
+        const encodeSqlKeys = (target, seen) => {
+            if (!target || typeof target !== 'object') return
+            if (seen.has(target)) return
+            seen.add(target)
+
+            if (Array.isArray(target)) {
+                for (const item of target) {
+                    encodeSqlKeys(item, seen)
+                }
+                return
+            }
+
+            for (const key of Object.keys(target)) {
+                const value = target[key]
+                if (SQL_ENCODE_KEYS.includes(key) && typeof value === 'string' && value !== '') {
+                    target[key] = this.sqlEncodeString(value)
+                } else if (value && typeof value === 'object') {
+                    encodeSqlKeys(value, seen)
+                }
+            }
+        }
+
+        encodeSqlKeys(finalSendParams, new WeakSet())
+        return finalSendParams
+    }
+
+    
 }
