@@ -38,12 +38,12 @@
       <!-- 右侧：已选用户区域，占比 15%，翻页、重新搜索不影响此处的最终选中 -->
       <div class="right-area">
         <div class="selectedBanner">
-          <span>已选用户</span> /<span> 选择模式:{{ propSelect.mode === 'one' ? '单选' : '多选' }}</span>
+          <span>已选用户</span> /<span> 选择模式:{{ propSelect.mode === 'one' ? '单选' : '多选' }} / 支持拖动排序</span>
           <el-tag size="small" type="primary" round>{{ selectedUsers.length }}</el-tag>
         </div>
         <div v-if="selectedUsers.length < 1" class="selectedEmpty">暂无选中</div>
         <div v-else class="selectedList">
-          <div v-for="item in selectedUsers" :key="item.id" class="selectedItem">
+          <div v-for="item in sortedSelectedUsers" :key="item.id" class="selectedItem" :class="{ 'is-drag-over': dragOverId === item.id && draggingId !== item.id, 'can-drag': propSelect.mode === 'more' }" :draggable="propSelect.mode === 'more'" @dragstart="fDragStart(item, $event)" @dragover.prevent="fDragOver(item)" @drop.prevent="fDrop(item)" @dragend="fDragEnd">
             <div class="selectedInfo">
               <div class="selectedName" :title="item.user_name">{{ item.user_name }}</div>
               <div class="selectedRealName" :title="item.real_name">{{ item.real_name }}</div>
@@ -66,7 +66,7 @@
 
 <script>
 import commonFunc from '@/libs/common_func'
-import { nextTick, reactive, toRefs, watch } from 'vue'
+import { computed, nextTick, reactive, toRefs, watch } from 'vue'
 import TableHeader1 from './table_header1.vue'
 import TableHeader2 from './table_header2.vue'
 import Paging from '@/components/common/paging.vue'
@@ -90,6 +90,8 @@ export default {
       tableRef: {},
       selectedUsers: [],   // 最终选中的用户列表（跨页、跨搜索保持，右侧区域展示的数据来源）
       isDataRefreshing: false,   // 数据刷新中标志：翻页/搜索刷新 data 导致的 selection-change 不参与同步
+      draggingId: null,   // 正在拖动的已选用户 id
+      dragOverId: null,   // 拖动过程中当前悬停的目标行 id
       tableList: {
         // 查询相关的关键词
         searchKeyWords: {
@@ -196,6 +198,46 @@ export default {
       }
     }
 
+    // 右侧已选列表按 wf_priority 降序展示（值相同时保持原有相对顺序）
+    const sortedSelectedUsers = computed(() => {
+      return [...stateData.selectedUsers].sort((a, b) => {
+        return (Number(b.wf_priority) || 0) - (Number(a.wf_priority) || 0)
+      })
+    })
+
+    // 拖动排序：只修改被拖动行的 wf_priority，其他行不动
+    const fDragStart = (item, event) => {
+      stateData.draggingId = item.id
+      // 火狐等浏览器要求 dragstart 必须设置 dataTransfer 数据，否则拖动不会启动
+      if (event && event.dataTransfer) {
+        event.dataTransfer.effectAllowed = 'move'
+        event.dataTransfer.setData('text/plain', String(item.id))
+      }
+    }
+    const fDragOver = (item) => {
+      stateData.dragOverId = item.id
+    }
+    const fDragEnd = () => {
+      stateData.draggingId = null
+      stateData.dragOverId = null
+    }
+    const fDrop = (target) => {
+      const draggedId = stateData.draggingId
+      fDragEnd()
+      if (draggedId === null || draggedId === target.id) {
+        return
+      }
+      const list = sortedSelectedUsers.value
+      const fromIndex = list.findIndex(item => item.id === draggedId)
+      const toIndex = list.findIndex(item => item.id === target.id)
+      if (fromIndex < 0 || toIndex < 0) {
+        return
+      }
+      const targetPriority = Number(target.wf_priority) || 0
+      // 下方行拖到目标行上方：优先级 = 目标行 + 1；上方行拖到目标行下方：优先级 = 目标行 - 1
+      list[fromIndex].wf_priority = fromIndex > toIndex ? targetPriority + 1 : targetPriority - 1
+    }
+
     const fSelected = () => {
       if (stateData.selectedUsers.length < 1) {
         commonFunc.Curd.FailTips("请至少选中一条才能确认")
@@ -231,6 +273,11 @@ export default {
       fTableRowClick,
       fSelectionChange,
       fRemoveSelected,
+      sortedSelectedUsers,
+      fDragStart,
+      fDragOver,
+      fDragEnd,
+      fDrop,
 
       propSelect,
       fSelected,
@@ -261,11 +308,11 @@ export default {
 }
 
 .left-area {
-  width: 80%;
+  width: 75%;
 }
 
 .right-area {
-  width: 20%;
+  width: 25%;
   height: 500px;
   margin-left: 8px;
   padding-left: 8px;
@@ -303,6 +350,15 @@ export default {
   border: 1px solid #D4D7DE;
   border-radius: 2px;
   background-color: #E6E8EB;
+}
+
+.selectedItem.can-drag {
+  cursor: move;
+}
+
+.selectedItem.is-drag-over {
+  border-color: #409EFF;
+  background-color: #D9ECFF;
 }
 
 .selectedInfo {

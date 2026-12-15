@@ -385,6 +385,8 @@ export default {
     // 用户模块公共对象选择结果回调
     // 水平表格：如果是单选模式（one），返回一行对象类型的数据，如果是多选模式（more），返回一个对象数组
     const fSelectedUserCallback = (rows) => {
+      console.log("选择用户回调：", rows)
+      console.log("选择用户回调-selectUserForScene：", stateData.selectUserForScene)
       if (!rows || rows.length === 0) {
         return
       }
@@ -404,9 +406,7 @@ export default {
         propFormPage.value.curdFormData.mention_user_ids = stateData.wfMentionUserIds.join(',')
       } else if (stateData.selectUserForScene === 2) {
         // 2=加签(前置) 场景处理业务
-        rows.forEach(item => {
-          propFormPage.value.curdFormData.addition_user_ids += item.id + ','
-        })
+        propFormPage.value.curdFormData.addition_user_ids = rows.map(item => item.id + '|' + item.wf_priority).join(',')
         // 调用表单确认提交函数 - 保存流程嵌套的表单页面数据 + 表单页面会从底层回调到上层触发函数：wfDriverBusinessGraphRef.value.fWfAction
         if (createEditFormRef.value && createEditFormRef.value.fConfirm) {
           createEditFormRef.value.fConfirm('wfBeforeNext')
@@ -414,11 +414,8 @@ export default {
           console.warn('业务表单页面 -不存在或fConfirm函数未定义')
         }
 
-
       } else if (stateData.selectUserForScene === 3) {
-        rows.forEach(item => {
-          propFormPage.value.curdFormData.addition_user_ids += item.id + ','
-        })
+        propFormPage.value.curdFormData.addition_user_ids = rows.map(item => item.id + '|' + item.wf_priority).join(',')
         if (createEditFormRef.value && createEditFormRef.value.fConfirm) {
           createEditFormRef.value.fConfirm('wfNextAfter')
         } else {
