@@ -1053,7 +1053,7 @@ export default {
       }
       WfFinishNotify(sendParams).then(res => {
         if (res.data.code === 200) {
-          commonFunc.Curd.SuccessTips('抄送流程成功')
+          commonFunc.Curd.SuccessTips('抄送流程成功', 1500)
         } else {
           commonFunc.Curd.FailTips(res.data.msg || '抄送流程失败')
         }

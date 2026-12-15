@@ -216,65 +216,62 @@ export default {
     const fTabClick = (tab, event) => {
       if (tab.index == 1) {
         //第二个页签,当切换到页面元素设置时，需要加载表单出现部分新增的字段到已有的流程模板
-        fLoadCurNodeViewSet(stateData.wfNodeSet.curSelectedNodeId, stateData.wfBaseInfoSet.pageCode)
+        // nodeViewSet 的 key 是「节点类型 + 节点ID」，必须与点击节点、保存配置时的口径一致，
+        // 否则取不到后端已保存的配置，会用前端表单默认配置整体覆盖后端已保存的值
+        const curNodeId = stateData.wfNodeSet.curSelectedNodeId
+        if (curNodeId && stateData.wfNodeSet.nodeType !== 'polyline') {
+          fLoadCurNodeViewSet(stateData.wfNodeSet.nodeType + curNodeId, stateData.wfBaseInfoSet.pageCode)
+        }
       }
     }
     // 如果被加载的业务表单组件切换了，那么子组件从下游组件也会调用该函数重新加载业务增量字段
     const fFormPageChange = (pageCode) => {
       const curNodeId = stateData.wfNodeSet.curSelectedNodeId
-      if (curNodeId && pageCode) {
-        fLoadCurNodeViewSet(curNodeId, pageCode)
+      if (curNodeId && pageCode && stateData.wfNodeSet.nodeType !== 'polyline') {
+        fLoadCurNodeViewSet(stateData.wfNodeSet.nodeType + curNodeId, pageCode)
       }
     }
 
     // ↓↓↓ ##** 节点相关的页面可视化、只读性数据状态控制 **##   ↓↓↓
-    // 同步当前节点视图配置与原始页面配置
+    // 同步当前节点视图配置与原始页面配置（增量合并，不覆盖后端已保存的值）
+    // 规则：
+    // 1、后端模板已保存的字段一律保留（含前端表单已删除的字段），由开发者自行在界面删除，不能被前端默认配置覆盖
+    // 2、前端表单新增、后端模板不存在的字段（含子表新增列），以增量方式补充到配置中
+    // 3、字段名相同（顶层字段名、子表列 field）时，保留后端已保存的值
     const fSyncNodeViewSet = (curNodeViewSet, originFormFieldsConfigForWF) => {
-      // 创建一个新对象来存储同步后的数据
+      // 以已保存的配置为基准（深拷贝，避免加载过程直接修改 Map 中已保存的数据）
       const syncedNodeViewSet = {};
+      for (const fieldKey in curNodeViewSet) {
+        if (Object.prototype.hasOwnProperty.call(curNodeViewSet, fieldKey)) {
+          syncedNodeViewSet[fieldKey] = JSON.parse(JSON.stringify(curNodeViewSet[fieldKey]));
+        }
+      }
 
-      // 遍历原始配置中的每个字段
+      // 遍历前端表单字段配置，只增量补充后端模板中不存在的字段
       for (const fieldKey in originFormFieldsConfigForWF) {
-        if (originFormFieldsConfigForWF.hasOwnProperty(fieldKey)) {
-          const originField = originFormFieldsConfigForWF[fieldKey];
-          const currentField = curNodeViewSet[fieldKey];
-
-          // 如果当前配置中存在该字段
-          if (currentField) {
-            // 创建字段副本
-            syncedNodeViewSet[fieldKey] = { ...currentField };
-
-            // 如果字段有children属性，需要同步children
-            if (originField.children && Array.isArray(originField.children)) {
-              if (currentField.children && Array.isArray(currentField.children)) {
-                // 同步children字段
-                const syncedChildren = [];
-                const originChildrenMap = new Map();
-
-                // 创建原始children的映射，按field字段索引
-                originField.children.forEach(child => {
-                  if (child.field) {
-                    originChildrenMap.set(child.field, child);
-                  }
-                });
-
-                // 同步当前children
-                currentField.children.forEach(currentChild => {
-                  if (currentChild.field && originChildrenMap.has(currentChild.field)) {
-                    syncedChildren.push(currentChild);
-                  }
-                });
-
-                syncedNodeViewSet[fieldKey].children = syncedChildren;
-              } else {
-                // 如果当前字段没有children，使用原始配置的children
-                syncedNodeViewSet[fieldKey].children = originField.children;
-              }
+        if (!Object.prototype.hasOwnProperty.call(originFormFieldsConfigForWF, fieldKey)) {
+          continue;
+        }
+        const originField = originFormFieldsConfigForWF[fieldKey];
+        if (!originField) {
+          continue;
+        }
+        const savedField = syncedNodeViewSet[fieldKey];
+        if (!savedField) {
+          // 后端模板不存在该字段：增量新增（深拷贝，避免与表单默认配置共享引用）
+          syncedNodeViewSet[fieldKey] = JSON.parse(JSON.stringify(originField));
+          continue;
+        }
+        // 字段名相同：保留后端已保存的值，仅增量补充子表中新增的列
+        if (Array.isArray(originField.children)) {
+          const savedChildren = Array.isArray(savedField.children) ? savedField.children : [];
+          const savedChildFields = new Set(savedChildren.filter(item => item && item.field).map(item => item.field));
+          originField.children.forEach(originChild => {
+            if (originChild && originChild.field && !savedChildFields.has(originChild.field)) {
+              savedChildren.push(JSON.parse(JSON.stringify(originChild)));
             }
-          } else {
-            // 如果当前配置中不存在该字段，使用原始配置
-            syncedNodeViewSet[fieldKey] = { ...originField };
-          }
+          });
+          savedField.children = savedChildren;
         }
       }
 
@@ -304,7 +301,7 @@ export default {
             // 如果节点没有保存过配置，直接使用原始配置
             stateData.wfNodeSet.curNodeViewSet = originFormFieldsConfigForWF
           } else {
-            // 同步配置：删除不存在的字段，保留存在的字段
+            // 增量同步配置：保留后端已保存字段的值，只补充前端表单新增的字段
             stateData.wfNodeSet.curNodeViewSet = fSyncNodeViewSet(
               stateData.wfNodeSet.curNodeViewSet,
               originFormFieldsConfigForWF
