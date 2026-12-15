@@ -18,6 +18,8 @@
 
 
 ####  更新日志
+> 本版本需要搭配 **[gin-skeleton-admin2-backend](https://gitee.com/daitougege/gin-skeleton-admin2-backend)** ≥ v2.3.00 .
+
 **v2.3.00  2026-12-15**
 - 1、为Ai时代全面打造的“全栈开发、垂直开发，前后端0成本互通的企业级项目骨架” 。
 - 2、超级多新功能，等你体验。
