@@ -187,7 +187,7 @@ export default {
                   context.emit('fCreateEditCallback')
                 }
               }).catch(errResponse => {
-                commonFunc.Curd.FailTips(errResponse.response.data.msg)
+                commonFunc.Curd.FailTips(errResponse.response.data.msg+', \n'+errResponse.response.data.data.tips)
               })
               break;
             case 'update':
@@ -200,7 +200,7 @@ export default {
                   propCreateEdit.value.isShow = false
                 }
               }).catch(errResponse => {
-                commonFunc.Curd.FailTips(errResponse.response.data.msg)
+                commonFunc.Curd.FailTips(errResponse.response.data.msg+', \n'+errResponse.response.data.data.tips)
               })
               break;
           }
