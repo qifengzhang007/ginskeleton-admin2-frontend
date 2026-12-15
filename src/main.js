@@ -2,8 +2,10 @@ import {createApp,h} from 'vue'
 import App from './App.vue'
 import router from './router/index'
 import * as ElementPlusIconsVue from '@element-plus/icons-vue'
+import './styles/theme.css'
 import './index.css'
 import store from "./store/system-setting/index";
+import { useThemeStore } from './store/system-setting/theme'
 import ElementPlus from 'element-plus'
 import zhCn from 'element-plus/es/locale/lang/zh-cn'
 // import 'default-passive-events'
@@ -21,6 +23,8 @@ const ElementLabelLine = getElementLabelLine(h);
 app.component(ElementLabelLine.name, ElementLabelLine);
 
 app.use(store)
+// 应用持久化的颜色主题（须在挂载前执行，避免首屏主题闪烁）
+useThemeStore().applyTheme()
 app.use(router)
 app.use(ElementPlus, {
     locale: zhCn,

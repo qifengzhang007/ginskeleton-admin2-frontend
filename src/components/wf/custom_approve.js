@@ -1,17 +1,17 @@
 // 修改导入方式，使用命名导入
-import {RectNode, RectNodeModel, h} from "@logicflow/core";
-import userIcon from '@/assets/wf-icon/user.png' 
+import { RectNode, RectNodeModel, h } from "@logicflow/core";
+import userIcon from '@/assets/wf-icon/user.png'
 
 class CustomRectView extends RectNode {
     // 自定义图标形状，将图标放置在矩形左上角
     getIconShape() {
-        const {model} = this.props;
-        const {x, y, width, height} = model;
-        const iconSize = 25; // 图标大小
+        const { model } = this.props;
+        const { x, y, width, height } = model;
+        const iconSize = 20; // 图标大小
 
         return h('image', {
-            x: x - width / 2+5, // 矩形左上角 x 坐标
-            y: y - height / 2+5, // 矩形左上角 y 坐标
+            x: x - width / 2 + 5, // 矩形左上角 x 坐标
+            y: y - height / 2 + 5, // 矩形左上角 y 坐标
             width: iconSize,
             height: iconSize,
             href: userIcon,
@@ -22,8 +22,8 @@ class CustomRectView extends RectNode {
 
     // 自定义节点外观
     getShape() {
-        const {model} = this.props;
-        const {x, y, width, height} = model;
+        const { model } = this.props;
+        const { x, y, width, height, radius } = model;
         const style = model.getNodeStyle();
         return h('g', {}, [
             h('rect', {
@@ -31,7 +31,9 @@ class CustomRectView extends RectNode {
                 x: x - width / 2,
                 y: y - height / 2,
                 width,
-                height
+                height,
+                rx: radius,
+                ry: radius
             }),
             this.getIconShape()
         ]);
@@ -52,26 +54,26 @@ class CustomRectModel extends RectNodeModel {
         data.properties = {
             // 业务类型标识
             bizType: 'approve',
-            // 当前审批人
-            approvers: ["123","456"],
-            // 审批方式 (0=拒绝、1:=同意、2=会签、3=通知(告知) 4 = 自动通过、5=等待审批
-            approveType: 1,
-            //  表单只读字段列表
-            readonlyFields: [],
-            //表单可编辑字段列表
-            editableFields: [],
-            //  表单隐藏字段列表
-            hiddenFields: [],
-
+            // 节点前、后的连线，节点前、后的节点
+            linesPre: [],
+            linesNext: [],
+            nodesPre: [],
+            nodesNext: [],
+             // default(未通过),passed(未通过)、passing(审批中)、back(退回)
+            status: 'default',
+            style: {
+                stroke: '#535353',
+            },
             // 自定义业务数据
-            ...data.properties // 保留外部传入的属性
+            ...data.properties, // 保留外部传入的属性
         };
         // 只传递 data 参数
         super(data, graphModel);
 
         // 宽度和高度：控制矩形大小
-        this.width = 120;
-        this.height = 80;
+        this.width = 130;
+        this.height = 70;
+        this.radius = 0;
     }
 }
 

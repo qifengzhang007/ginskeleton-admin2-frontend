@@ -1,8 +1,8 @@
 import {defineStore} from 'pinia'
 
 export const useHeaderBannerStore = defineStore(
+    'useHeaderBannerStore',
     {
-        id: 'useHeaderBannerStore',
         state: () => {
             return {
                 headerBanner: {

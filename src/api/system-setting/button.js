@@ -16,6 +16,6 @@ export const edit = (data) => {
 }
 
 // 删除
-export const destroy = (id) => {
-  return axios.post('/button/destroy', {id: id})
+export const destroy = (ids) => {
+  return axios.post('/button/destroy', {ids: ids})
 }

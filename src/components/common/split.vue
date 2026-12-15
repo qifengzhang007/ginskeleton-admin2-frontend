@@ -37,13 +37,13 @@ export default {
         verticalAlign:'top',
         display: 'inline-block',
         width: `calc(${splitRatio.value}%)`,
-        height: '100vh'
+        height: '94vh'
       },
       splitRightArea: {
         verticalAlign:'top',
         display: 'inline-block',
         width: `calc(${100 - splitRatio.value - 1}%)`,
-        height: '100vh',
+        height: '94vh',
         paddingLeft:'6px',
       }
     })
@@ -71,22 +71,26 @@ export default {
         document.onmousemove = (event2) => {
           // let x2 = event2.clientX
           let xOffset = event2.clientX - x1
-          leftDom.style.width = (leftDomWidth + xOffset) + 'px'
-          rightDom.style.width = (rightDomWidth - xOffset) + 'px'
+          let newLeftWidth = leftDomWidth + xOffset
+          let newRightWidth = rightDomWidth - xOffset
 
           // 限制左侧最小宽度为50px
-          if (leftDom.offsetWidth < 50) {
-            leftDom.style.width = '50px'
-            rightDom.style.width = (leftRightTotalWidth-50)+'px'
+          if (newLeftWidth < 50) {
+            newLeftWidth = 50
+            newRightWidth = leftRightTotalWidth - 50
             document.onmouseup()
           }
           // 限制右侧最小宽度为50px
-          if (rightDom.offsetWidth < 50) {
-            rightDom.style.width = '50px'
-            leftDom.style.width = (leftRightTotalWidth-50)+'px'
+          if (newRightWidth < 50) {
+            newRightWidth = 50
+            newLeftWidth = leftRightTotalWidth - 50
             document.onmouseup()
           }
 
+          // 必须更新响应式状态而不是直接操作DOM
+          // 否则父组件重渲染(例如切换tab)时，:style绑定会重新应用初始的百分比宽度，导致拖拽结果被重置
+          stateData.splitLeftArea.width = newLeftWidth + 'px'
+          stateData.splitRightArea.width = newRightWidth + 'px'
         }
       })
 
@@ -107,7 +111,7 @@ export default {
   width: 6px;
   border-left: 1px solid #e1e1e1;
   border-right: 1px solid #e1e1e1;
-  height: calc(100vh - 140px);
+  height: calc(100vh - 120px);
   cursor: w-resize;
 }
 

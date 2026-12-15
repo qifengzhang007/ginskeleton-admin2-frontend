@@ -21,6 +21,7 @@ yarn-error.log*
 
 # Editor directories and files
 .idea
+.openidea
 .vscode
 *.suo
 *.ntvs*
@@ -29,3 +30,4 @@ yarn-error.log*
 *.sw*
 
 build/env.js
+yarn.lock

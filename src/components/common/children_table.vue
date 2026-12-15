@@ -6,27 +6,24 @@
     </div>
     <!--  渲染 表头-->
     <el-row class="children-table-header" :gutter="6">
-      <el-col v-for="(item,index) in propChildrenTable.rowFieldFormat" :span="item.width?item.width:4" :key="index">
+      <el-col v-for="(item, index) in propChildrenTable.rowFieldFormat" :span="item.width ? item.width : 3" :key="index">
         <div v-show="item.isShow">{{ item.name }}</div>
       </el-col>
     </el-row>
 
-    <el-row :gutter="4" v-for="(dataRow,dataRowIndex)  in propChildrenTable.allRows" :key="dataRowIndex" class="children-table-body">
-      <template v-for="(rowFieldFormat,rowFieldIndex)  in propChildrenTable.rowFieldFormat">
-        <template v-for="(dataFieldValue,dataFieldKey) in dataRow">
-          <template v-if="dataFieldKey===rowFieldFormat.field">
+    <el-row :gutter="4" v-for="(dataRow, dataRowIndex) in propChildrenTable.allRows" :key="dataRowIndex" class="children-table-body">
+      <template v-for="(rowFieldFormat, rowFieldIndex) in propChildrenTable.rowFieldFormat">
+        <template v-for="(dataFieldValue, dataFieldKey) in dataRow">
+          <template v-if="dataFieldKey === rowFieldFormat.field">
             <!--  渲染 text input 框-->
-            <template v-if="rowFieldFormat.type==='string'  ||  rowFieldFormat.type==='text'  ">
+            <template v-if="rowFieldFormat.type === 'string' || rowFieldFormat.type === 'text'">
               <el-col :span="rowFieldFormat.width">
-                <template v-if="typeof rowFieldFormat.formatter =='function'">
-                  <el-input type="text" size="small" clearable v-model="propChildrenTable.allRows[dataRowIndex][rowFieldFormat.field]" placeholder=""
-                            :readonly="rowFieldFormat.readonly" v-show="rowFieldFormat.isShow"
-                            :formatter="rowFieldFormat.formatter(propChildrenTable.allRows[dataRowIndex])"/>
+                <template v-if="typeof rowFieldFormat.formatter == 'function'">
+                  <el-input type="text" size="small" clearable v-model="propChildrenTable.allRows[dataRowIndex][rowFieldFormat.field]" placeholder="" :readonly="rowFieldFormat.readonly" v-show="rowFieldFormat.isShow" :formatter="rowFieldFormat.formatter(propChildrenTable.allRows[dataRowIndex])" />
 
                 </template>
                 <template v-else>
-                  <el-input type="text" size="small" clearable v-model="propChildrenTable.allRows[dataRowIndex][rowFieldFormat.field]" placeholder=""
-                            :readonly="rowFieldFormat.readonly" v-show="rowFieldFormat.isShow"/>
+                  <el-input type="text" size="small" clearable v-model="propChildrenTable.allRows[dataRowIndex][rowFieldFormat.field]" placeholder="" :readonly="rowFieldFormat.readonly" v-show="rowFieldFormat.isShow" />
 
                 </template>
 
@@ -34,76 +31,61 @@
             </template>
 
             <!--  渲染 number input 框-->
-            <template v-if="rowFieldFormat.type==='number' ">
+            <template v-if="rowFieldFormat.type === 'number'">
               <el-col :span="rowFieldFormat.width">
-                <template v-if="typeof rowFieldFormat.formatter =='function'">
-                  <el-input-number   controls-position="right" size="small" clearable v-model.number="propChildrenTable.allRows[dataRowIndex][rowFieldFormat.field]"
-                            :readonly="rowFieldFormat.readonly" v-show="rowFieldFormat.isShow" style="max-width:140px"
-                            :formatter="rowFieldFormat.formatter(propChildrenTable.allRows[dataRowIndex])"
-                  />
+                <template v-if="typeof rowFieldFormat.formatter == 'function'">
+                  <el-input-number controls-position="right" size="small" clearable v-model.number="propChildrenTable.allRows[dataRowIndex][rowFieldFormat.field]" :readonly="rowFieldFormat.readonly" v-show="rowFieldFormat.isShow" style="max-width:140px" :formatter="rowFieldFormat.formatter(propChildrenTable.allRows[dataRowIndex])" />
                 </template>
                 <template v-else>
-                  <el-input-number   controls-position="right" size="small" clearable v-model.number="propChildrenTable.allRows[dataRowIndex][rowFieldFormat.field]" placeholder=""
-                            :readonly="rowFieldFormat.readonly" v-show="rowFieldFormat.isShow" style="max-width:140px"/>
+                  <el-input-number controls-position="right" size="small" clearable v-model.number="propChildrenTable.allRows[dataRowIndex][rowFieldFormat.field]" placeholder="" :readonly="rowFieldFormat.readonly" v-show="rowFieldFormat.isShow" style="max-width:140px" />
                 </template>
 
               </el-col>
             </template>
 
             <!--  渲染 date 框-->
-            <template v-if="rowFieldFormat.type==='date' ">
+            <template v-if="rowFieldFormat.type === 'date'">
               <div v-show="rowFieldFormat.isShow">
                 <el-col :span="rowFieldFormat.width">
-                  <el-date-picker type="date" size="small" clearable v-model="propChildrenTable.allRows[dataRowIndex][rowFieldFormat.field]" placeholder=""
-                                  :readonly="rowFieldFormat.readonly" @change="fDateChange($event,dataRowIndex,rowFieldFormat.field)"
-                                  style="max-width:144px"/>
+                  <el-date-picker type="date" size="small" clearable v-model="propChildrenTable.allRows[dataRowIndex][rowFieldFormat.field]" placeholder="" :readonly="rowFieldFormat.readonly" @change="fDateChange($event, dataRowIndex, rowFieldFormat.field)" style="max-width:144px" />
                 </el-col>
               </div>
             </template>
 
             <!--  渲染 select-option 框-->
-            <template v-if="rowFieldFormat.type==='selectOption' ">
+            <template v-if="rowFieldFormat.type === 'selectOption'">
               <el-col :span="rowFieldFormat.width">
-                <el-select class="m-2" placeholder="" size="small" v-model="propChildrenTable.allRows[dataRowIndex][rowFieldFormat.field]"
-                           :readonly="rowFieldFormat.readonly" v-show="rowFieldFormat.isShow">
+                <el-select class="m-2" placeholder="" size="small" v-model="propChildrenTable.allRows[dataRowIndex][rowFieldFormat.field]" :readonly="rowFieldFormat.readonly" v-show="rowFieldFormat.isShow">
 
-                  <el-option
-                      v-for="option in rowFieldFormat.options"
-                      :key="option.value"
-                      :label="option.label"
-                      :value="option.value"
-                  />
+                  <el-option v-for="option in rowFieldFormat.options" :key="option.value" :label="option.label" :value="option.value" />
                 </el-select>
               </el-col>
             </template>
 
             <!--  渲染 dialog  框-->
-            <template v-if="rowFieldFormat.type==='dialog' ">
+            <template v-if="rowFieldFormat.type === 'dialog'">
               <el-col :span="rowFieldFormat.width">
-                <el-input type="text" size="small" readonly v-model="propChildrenTable.allRows[dataRowIndex][rowFieldFormat.field]"
-                          :readonly="rowFieldFormat.readonly" v-show="rowFieldFormat.isShow">
+                <el-input type="text" size="small" readonly v-model="propChildrenTable.allRows[dataRowIndex][rowFieldFormat.field]" :readonly="rowFieldFormat.readonly" v-show="rowFieldFormat.isShow">
 
                   <template #append>
-                    <el-button icon="Search" size="small" @click="fSelectComponent(dataRowIndex,rowFieldFormat.field,rowFieldFormat.componentPath)"/>
+                    <el-button icon="Search" size="small" @click="fSelectComponent(dataRowIndex, rowFieldFormat.field, rowFieldFormat.componentPath)" />
                   </template>
                 </el-input>
               </el-col>
             </template>
 
             <!--  渲染 uploadFile  框-->
-            <template v-if="rowFieldFormat.type==='upload' ">
+            <template v-if="rowFieldFormat.type === 'upload'">
               <el-col :span="rowFieldFormat.width">
-                <el-input type="text" size="small" readonly clearable v-model="propChildrenTable.allRows[dataRowIndex][rowFieldFormat.field]"
-                          :readonly="rowFieldFormat.readonly" v-show="rowFieldFormat.isShow">
+                <el-input type="text" size="small" readonly clearable v-model="propChildrenTable.allRows[dataRowIndex][rowFieldFormat.field]" :readonly="rowFieldFormat.readonly" v-show="rowFieldFormat.isShow">
                   <template #append>
                     <el-upload :show-file-list="false" :action="actionUrl" :headers="headers" :on-success="fSuccess" :on-error="fError">
                       <template #trigger>
-                        <Upload style="width: 16px; height: 16px;" @click="fUpdateUploadField(dataRowIndex,rowFieldFormat.field)"/>
+                        <Upload style="width: 16px; height: 16px;" @click="fUpdateUploadField(dataRowIndex, rowFieldFormat.field)" />
                       </template>
                       <span style="display: inline-block;width: 10px"></span>
-                      <el-link :underline="false" download="" target="_blank" title="点击下载文件"
-                               :href="fGetFileFullPath(propChildrenTable.allRows[dataRowIndex][rowFieldFormat.field])">
-                        <ArrowDown style="width: 14px; height: 14px;"/>
+                      <el-link :underline="false" download="" target="_blank" title="点击下载文件" :href="fGetFileFullPath(propChildrenTable.allRows[dataRowIndex][rowFieldFormat.field])">
+                        <ArrowDown style="width: 14px; height: 14px;" />
                       </el-link>
                     </el-upload>
                   </template>
@@ -120,17 +102,17 @@
       </template>
       <!--最后一列渲染一个按钮-->
       <el-col :span="1">
-        <el-button icon="Close" size="small" @click="fDelete(dataRowIndex)"/>
+        <el-button icon="Close" size="small" @click="fDelete(dataRowIndex)" />
       </el-col>
     </el-row>
 
     <!--求和行  -->
-    <el-row :gutter="6" v-for="(dataRow,dataRowIndex)  in childrenTableLastItem" :key="dataRowIndex" class="children-table-body-sum">
-      <template v-for="(rowFieldFormat,rowFieldIndex)  in propChildrenTable.rowFieldFormat">
-        <template v-for="(dataFieldValue,dataFieldKey) in dataRow">
-          <template v-if="dataFieldKey===rowFieldFormat.field">
+    <el-row :gutter="6" v-for="(dataRow, dataRowIndex) in childrenTableLastItem" :key="dataRowIndex" class="children-table-body-sum">
+      <template v-for="(rowFieldFormat, rowFieldIndex) in propChildrenTable.rowFieldFormat">
+        <template v-for="(dataFieldValue, dataFieldKey) in dataRow">
+          <template v-if="dataFieldKey === rowFieldFormat.field">
             <!--  渲染 number input 框-->
-            <template v-if="rowFieldFormat.rowSum && rowFieldFormat.rowSum.calcSum ">
+            <template v-if="rowFieldFormat.rowSum && rowFieldFormat.rowSum.calcSum">
               <el-col :span="rowFieldFormat.width">
                 <span style="margin-left: 6px">{{ rowFieldFormat.rowSum.label }}{{ fSum(rowFieldFormat, propChildrenTable.allRows) }}</span>
               </el-col>
@@ -156,8 +138,8 @@
 </template>
 
 <script>
-import {defineAsyncComponent, reactive, shallowRef, toRefs, watch} from "vue";
-import {getToken} from '@/libs/util'
+import { defineAsyncComponent, reactive, shallowRef, toRefs, watch } from "vue";
+import { getToken } from '@/libs/util'
 import commonFunc from '@/libs/common_func'
 
 export default {
@@ -169,7 +151,7 @@ export default {
     propChildrenTable: Object
   },
   setup(props, context) {
-    const {propChildrenTable} = toRefs(props)
+    const { propChildrenTable } = toRefs(props)
 
     let dynamicComponent = shallowRef(null)
 
@@ -217,7 +199,7 @@ export default {
       } else {
         stateData.childrenTableLastItem = []
       }
-    }, {deep: true, immediate: true})
+    }, { deep: true, immediate: true })
 
     // 新增一行事件
     const fCreate = () => {
@@ -246,7 +228,7 @@ export default {
       propChildrenTable.value.allRows.splice(dataRowIndex, 1)
     }
 
-// dialog 对话框选择事件
+    // dialog 对话框选择事件
     const fSelectComponent = (dataRowIndex, selectedField, componentPath) => {
       stateData.selectedRowIndex = dataRowIndex
       stateData.selectedRowField = selectedField
@@ -337,7 +319,8 @@ export default {
   margin-top: 10px;
   border: #dcdfe6 1px solid;
   border-radius: 2px;
-  padding: 10px 10px
+  padding: 10px 10px;
+  background-color: #f8f8f8cb;
 }
 
 .children-tool-bar {
@@ -353,7 +336,7 @@ export default {
   justify-content: start;
   align-items: center;
   height: 28px;
-  background-color: #f5f7fa;
+  background-color: #d9e1ee;
 }
 
 .children-table-body {
@@ -365,5 +348,4 @@ export default {
   font-family: 'Microsoft YaHei UI Light', system-ui, sans-serif;
   font-weight: bold;
 }
-
 </style>

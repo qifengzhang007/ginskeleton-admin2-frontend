@@ -1,5 +1,13 @@
+html,
+body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+}
+
 /*elementPlus 需要全局重写的样式可以在这里统一定义覆盖*/
-body, * {
+body,
+* {
     padding: 0;
     margin: 0;
     box-sizing: border-box;
@@ -14,11 +22,11 @@ body, * {
 
 /*各个子菜单之间的分割线颜色*/
 .el-sub-menu:not(.menu-level2) {
-    border-top: 1px solid #404141;
+    border-top: 1px solid var(--cms-menu-border);
 }
 
 .el-sub-menu:last-child:not(.menu-level2) {
-    border-bottom: 1px solid #404141;
+    border-bottom: 1px solid var(--cms-menu-border);
 }
 
 .el-sub-menu .el-sub-menu__icon-arrow {
@@ -32,7 +40,7 @@ body, * {
     height: 40px !important;
     line-height: 40px !important;
     vertical-align: middle !important;
-    color: #f3f6fb !important;
+    color: var(--cms-menu-title-text) !important;
 }
 
 /*菜单item的样式：最底层可被点击打开的菜单样式*/
@@ -41,17 +49,18 @@ li.el-menu-item:not(.menu-level1) {
     height: 34px !important;
     line-height: 34px !important;
     vertical-align: middle !important;
-    background-color: #292a2d;
+    background-color: var(--cms-menu-item-bg);
+    color: var(--cms-menu-item-text);
 }
 
 /*菜单item的样式: 当只有一级菜单时在最外层的样式*/
 li.el-menu-item.menu-level1 {
-    font-size: 13px !important;;
+    font-size: 13px !important;
     height: 40px !important;
     line-height: 40px !important;
     vertical-align: middle !important;
-    background-color: #1d1e23;
-    border-top: solid 1px #404141;
+    background-color: var(--cms-menu-level1-bg);
+    border-top: solid 1px var(--cms-menu-border);
 }
 
 .el-sub-menu [class^="el-icon-"] {
@@ -60,38 +69,38 @@ li.el-menu-item.menu-level1 {
 
 /*二级子菜单的背景样式*/
 li.el-sub-menu.menu-level2 div {
-    background-color: #232427 !important;
+    background-color: var(--cms-menu-submenu-bg) !important;
 }
 
 /*二级背景鼠标热点样式*/
 div.el-sub-menu__title:hover {
-    background-color: #20242a !important;
-    color: #d0d0d6 !important;
+    background-color: var(--cms-menu-hover-bg) !important;
+    color: var(--cms-menu-hover-text) !important;
 }
 
 /*一级背景鼠标热点样式*/
 li.el-sub-menu.menu-level2 div:hover {
-    background-color: #20242a !important;
+    background-color: var(--cms-menu-hover-bg) !important;
 }
 
 li.el-sub-menu.menu-level2 div {
-    border-top: #404141 solid 1px;
+    border-top: var(--cms-menu-border) solid 1px;
 }
 
 /*菜单选中样式*/
 li .is-active {
-    background-color: #2d8cf0 !important;
-    color: white;
+    background-color: var(--cms-menu-active-bg) !important;
+    color: var(--cms-menu-active-text);
 }
 
 /*菜单热点背景颜色  */
 li.el-menu-item:hover {
-    background-color: #38404a;
+    background-color: var(--cms-menu-item-hover-bg);
 }
 
 
 /*所有的table表头统一加一个淡淡的灰色背景*/
-table.el-table__header > thead > tr > th.el-table__cell {
+table.el-table__header>thead>tr>th.el-table__cell {
     background-color: #f8f8f9 !important;
 }
 
@@ -179,7 +188,19 @@ div.el-dialog__body {
 .toolBanner {
     display: flex;
     align-items: center;
+    /*小尺寸屏幕下查询参数、操作按钮区域自动换成多行展示*/
+    flex-wrap: wrap;
+    row-gap: 6px;
     padding: 2px 0 6px 2px;
+}
+
+/*换行时各项保持自身宽度，避免被挤压变形*/
+.toolBanner .el-input,
+.toolBanner .el-select,
+.toolBanner .el-date-editor,
+.toolBanner .el-checkbox-group,
+.toolBanner .el-button-group {
+    flex: 0 0 auto;
 }
 
 /*分页样式全部底部居中*/
@@ -210,7 +231,8 @@ span.el-tree__empty-text {
 }
 
 /*表单尾部追加的图标确保均匀分布*/
-div.el-input-group__append, div.el-input-group__prepend {
+div.el-input-group__append,
+div.el-input-group__prepend {
     display: flex;
     justify-content: space-around;
     padding: 0 10px;
@@ -236,20 +258,37 @@ div.el-drawer div.el-drawer__body {
     overflow-x: hidden;
 }
 
-.el-input-number {
-    width: 98% !important;
+div.el-input__wrapper {
+    width: 99% !important;
 }
-input.el-input__inner{
+
+.el-input-number {
+    width: 99% !important;
+}
+
+div.el-input-number {
+    width: 99% !important;
+}
+
+input.el-input__inner {
     text-align: left !important;
 }
 
 /*表单标签宽度统一加宽 20px*/
-.el-form-item__label{
-    width:140px !important;
+.el-form-item__label {
+    width: 140px !important;
 }
 
 /* 工作流拖拽面板样式*/
 .lf-dnd-item:not(:last-child) {
     margin-bottom: 10px !important;
     border-bottom: dashed 1px rgb(130, 130, 130) !important;
+}
+
+.el-select__wrapper.is-disabled {
+    background-color: #ffffff !important;
+}
+
+.el-select__wrapper.is-disabled .el-select__selected-item {
+    color: #3d3d3d !important;
 }

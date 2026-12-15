@@ -2,8 +2,7 @@
   <Split>
     <template v-slot:left>
       <el-scrollbar :style="leftTreeContainerFixHeight" :height="leftTreeContainerFixHeight.height">
-        <el-tree :expand-on-click-node="false" node-key="id" :default-expanded-keys="[1]" :current-node-key="1"
-                 :props="leftTree.props" :load="fASyncData" lazy :highlight-current="true" @node-click="fLeftTreeCurrentChange"/>
+        <el-tree :expand-on-click-node="false" node-key="id" :default-expanded-keys="[1]" :current-node-key="1" :props="leftTree.props" :load="fASyncData" lazy :highlight-current="true" @node-click="fLeftTreeCurrentChange" />
       </el-scrollbar>
     </template>
 
@@ -12,23 +11,22 @@
         <template v-slot:left>
           <div class="auth-list-title">已分配权限列表</div>
           <el-scrollbar :style="leftTreeContainerFixHeight" :height="leftTreeContainerFixHeight.height">
-            <el-tree :expand-on-click-node="false" :highlight-current="true" node-key="auto_key" :current-node-key="1" show-checkbox empty-text="暂无数据"
-                     ref="assignedAuthRef" :props="leftTree.props" :data="assignedAuth.data" :default-expanded-keys="assignedAuth.needExpandedKeys">
+            <el-tree :expand-on-click-node="false" :highlight-current="true" node-key="auto_key" :current-node-key="1" show-checkbox empty-text="暂无数据" ref="assignedAuthRef" :props="leftTree.props" :data="assignedAuth.data" :default-expanded-keys="assignedAuth.needExpandedKeys">
               <template v-slot:default="{ node, data }">
-                <element-tree-line  :node="node"    :showLabelLine="false" >
+                <element-tree-line :node="node" :showLabelLine="false">
                   <template v-slot:node-label>
-                          <span class="tree-node">
-                          <template v-if="data.node_type==='dept'">
-                             <OfficeBuilding style="width: 15px; height: 15px; color: #1178e2"/>
-                          </template>
-                           <template v-else-if="data.node_type==='menu'">
-                             <Menu style="width: 15px; height: 15px; color: #54a1f6"/>
-                          </template>
-                            <template v-else-if="data.node_type==='button'">
-                             <SetUp style="width: 15px; height: 15px; color:#045bb4"/>
-                          </template>
-                          <span class="tree-node-title">  {{ node.label }}</span>
-                          </span>
+                    <span class="tree-node">
+                      <template v-if="data.node_type === 'dept'">
+                        <OfficeBuilding style="width: 15px; height: 15px; color: #1178e2" />
+                      </template>
+                      <template v-else-if="data.node_type === 'menu'">
+                        <Menu style="width: 15px; height: 15px; color: #54a1f6" />
+                      </template>
+                      <template v-else-if="data.node_type === 'button'">
+                        <SetUp style="width: 15px; height: 15px; color:#045bb4" />
+                      </template>
+                      <span class="tree-node-title"> {{ node.label }}</span>
+                    </span>
                   </template>
                 </element-tree-line>
               </template>
@@ -41,34 +39,33 @@
           <Split :splitRatio="15">
             <template v-slot:left>
               <el-scrollbar :style="leftTreeContainerFixHeight" :height="leftTreeContainerFixHeight.height">
-              <span v-show="assignAuthEle.buttonWarp" :style="assignAuthEle.style">
-                    <el-button type="primary" @click="fAssignAuth" icon="ArrowLeft" v-if="assignAuthEle.buttonList.insert">分配</el-button>
-                     <div style="height: 10px"></div>
-                    <el-button type="danger" @click="fDestroyAuth" icon="ArrowRight" v-if="assignAuthEle.buttonList.delete">删除</el-button>
-              </span>
+                <span v-show="assignAuthEle.buttonWarp" :style="assignAuthEle.style">
+                  <el-button type="primary" @click="fAssignAuth" icon="ArrowLeft" v-if="assignAuthEle.buttonList.insert">分配</el-button>
+                  <div style="height: 10px"></div>
+                  <el-button type="danger" @click="fDestroyAuth" icon="ArrowRight" v-if="assignAuthEle.buttonList.delete">删除</el-button>
+                </span>
               </el-scrollbar>
             </template>
 
             <template v-slot:right>
               <div class="auth-list-title">待分配权限列表</div>
               <el-scrollbar :style="leftTreeContainerFixHeight" :height="leftTreeContainerFixHeight.height">
-                <el-tree :expand-on-click-node="false" :highlight-current="true" node-key="auto_key" :current-node-key="1" show-checkbox empty-text="暂无数据"
-                         ref="allAuthRef" :props="leftTree.props" :data="allAuth.data" :default-expanded-keys="allAuth.needExpandedKeys">
+                <el-tree :expand-on-click-node="false" :highlight-current="true" node-key="auto_key" :current-node-key="1" show-checkbox empty-text="暂无数据" ref="allAuthRef" :props="leftTree.props" :data="allAuth.data" :default-expanded-keys="allAuth.needExpandedKeys">
                   <template v-slot:default="{ node, data }">
-                    <element-tree-line  :node="node"    :showLabelLine="false" >
+                    <element-tree-line :node="node" :showLabelLine="false">
                       <template v-slot:node-label>
-                          <span class="tree-node">
-                          <template v-if="data.node_type==='dept'">
-                             <OfficeBuilding style="width: 15px; height: 15px; color: #1178e2"/>
+                        <span class="tree-node">
+                          <template v-if="data.node_type === 'dept'">
+                            <OfficeBuilding style="width: 15px; height: 15px; color: #1178e2" />
                           </template>
-                           <template v-else-if="data.node_type==='menu'">
-                             <Menu style="width: 15px; height: 15px; color: #54a1f6"/>
+                          <template v-else-if="data.node_type === 'menu'">
+                            <Menu style="width: 15px; height: 15px; color: #54a1f6" />
                           </template>
-                            <template v-else-if="data.node_type==='button'">
-                             <SetUp style="width: 15px; height: 15px; color:#045bb4"/>
+                          <template v-else-if="data.node_type === 'button'">
+                            <SetUp style="width: 15px; height: 15px; color:#045bb4" />
                           </template>
-                          <span class="tree-node-title">  {{ node.label }}</span>
-                          </span>
+                          <span class="tree-node-title"> {{ node.label }}</span>
+                        </span>
                       </template>
                     </element-tree-line>
                   </template>
@@ -92,12 +89,12 @@
 <script>
 import Split from '@/components/common/split.vue'
 import commonFunc from '@/libs/common_func'
-import {reactive, toRefs, watch} from "vue";
-import {getAllSystemMenuTree, getAssignedSystemMenuTree, show_button, view_button_list} from '@/api/system-setting/auth'
+import { reactive, toRefs, watch } from "vue";
+import { getAllSystemMenuTree, getAssignedSystemMenuTree, show_button, view_button_list } from '@/api/system-setting/auth'
 import Paging from '@/components/common/paging.vue'
-import {useRouter} from "vue-router";
-import {getSubListByFid} from '@/api/system-setting/organization'
-import {assignMenuToOrg, delMenuAuthFromOrg} from "../../../api/system-setting/auth";
+import { useRouter } from "vue-router";
+import { getSubListByFid } from '@/api/system-setting/organization'
+import { assignMenuToOrg, delMenuAuthFromOrg } from "../../../api/system-setting/auth";
 
 export default {
   name: "AuthAssignmentIndex",
@@ -111,7 +108,7 @@ export default {
       // 左侧树形列表相关的变量
       leftTreeContainerFixHeight: {
         overflowX: "hidden",
-        height: (commonFunc.GetBrowserHeight() - 140) + 'px',
+        height: (commonFunc.GetBrowserHeight() - 160) + 'px',
         marginTop: "6px"
       },
       leftTree: {
@@ -151,7 +148,7 @@ export default {
 
     })
 
-// 树形列表异步加载数据
+    // 树形列表异步加载数据
     const fASyncData = (node, resolve) => {
       let curNodeId = node.level === 0 ? 0 : node.data.id
       // 左侧树数据初始化
@@ -162,7 +159,7 @@ export default {
           stateData.leftTree.curItemTitle = (stateData.leftTree.data[0]).title
         }
         return resolve(
-            stateData.leftTree.data
+          stateData.leftTree.data
         )
       }).catch(errRes => {
         return resolve([])
@@ -181,7 +178,7 @@ export default {
       if (newItemId > 0 && oldItemId !== undefined) {
         getAssignedAuthList(newItemId)
       }
-    }, {deep: true, immediate: true})
+    }, { deep: true, immediate: true })
 
     // 右侧内容区域
     //界面元素鉴权后显示
@@ -231,12 +228,12 @@ export default {
       checkedNodes.every((item, index) => {
         if (item.node_type === 'menu') {
           if (!menuList.some((item2, index) => item2.system_menu_button_id === item.system_menu_button_id)) {
-            menuList.push({node_type: 'menu', org_post_id: stateData.leftTree.curItemId, system_menu_button_id: item.system_menu_button_id, system_menu_fid: -1})
+            menuList.push({ node_type: 'menu', org_post_id: stateData.leftTree.curItemId, system_menu_button_id: item.system_menu_button_id, system_menu_fid: -1 })
           }
         } else if (item.node_type === 'button') {
-          buttonList.push({node_type: 'button', org_post_id: stateData.leftTree.curItemId, system_menu_button_id: item.system_menu_button_id, system_menu_fid: item.system_menu_fid})
+          buttonList.push({ node_type: 'button', org_post_id: stateData.leftTree.curItemId, system_menu_button_id: item.system_menu_button_id, system_menu_fid: item.system_menu_fid, title: item.title })
           if (!menuList.some((item3, index) => item3.system_menu_button_id === item.system_menu_fid)) {
-            menuList.push({node_type: 'menu', org_post_id: stateData.leftTree.curItemId, system_menu_button_id: item.system_menu_fid, system_menu_fid: -1})
+            menuList.push({ node_type: 'menu', org_post_id: stateData.leftTree.curItemId, system_menu_button_id: item.system_menu_fid, system_menu_fid: -1 })
           }
         }
         return true
@@ -304,7 +301,6 @@ export default {
 </script>
 
 <style scoped>
-
 .tableList-area {
   padding-left: 4px;
 }
@@ -326,5 +322,4 @@ export default {
   margin-left: 4px;
   margin-right: 10px;
 }
-
 </style>

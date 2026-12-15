@@ -11,8 +11,8 @@ import router from '@/router/index'
  */
 
 export const useReloadStore = defineStore(
+    'useReloadStore',
     {
-        id: 'useReloadStore',
         state: () => {
             return {
                 user: {

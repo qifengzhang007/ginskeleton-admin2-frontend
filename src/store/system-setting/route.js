@@ -1,8 +1,7 @@
 import {defineStore} from 'pinia'
 import defaultRouter from '@/router/index'
 
-export const useRouteStore = defineStore({
-    id: 'useRouteStore',
+export const useRouteStore = defineStore('useRouteStore', {
     state: () => {
         return {
             // 全局路由对象

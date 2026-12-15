@@ -1,31 +1,35 @@
 <template>
   <Split :splitRatio="26">
     <template v-slot:left>
-      <div :style="{height:bodyHeight}">
+      <div ref="rootRef" :style="{ height: bodyHeight }">
         <div class="tableList-area">
           <div class="toolBanner">
             用户姓名:
-            <el-input clearable v-model="tableList.searchKeyWords.title" placeholder="关键词" class="keyWordsInput"/>
+            <el-input clearable v-model="tableList.searchKeyWords.real_name" placeholder="关键词" class="keyWordsInput" />
             <el-button-group v-if="tableList.buttonGroupIsShow">
               <el-button type="primary" @click="fSearch" icon="Search" v-if="tableList.buttonList.select">查询</el-button>
             </el-button-group>
           </div>
 
           <el-table :highlight-current-row="true" :style="tableList.style" :height="tableList.style.height" :data="tableList.data" ref="tableRef" @row-click="fTableRowClick">
-            <el-table-column prop="id" label="id" width="100" sortable fixed/>
+            <!--            <el-table-column prop="id" label="id" width="160" sortable fixed/>-->
             <!--    ↓↓↓↓   业务字段  ↓↓↓↓   -->
 
-            <el-table-column prop="real_name" label="用户姓名" sortable show-overflow-tooltip>
+            <el-table-column prop="real_name" label="用户姓名" sortable show-overflow-tooltip align="center">
               <template #default="scope">
-                <span style="display:block;">{{ scope.row.real_name }}</span>
-                <span class="sub-title">{{ scope.row.post_name }}</span>
+
+                <span style="display:block;">{{ scope.row.real_name }}
+                  <el-badge value="模拟该用户" :offset="[40, 0]" @click.stop="fAdminMocOtherUser(scope.row.id)" class="moc_user_style">
+                  </el-badge>
+                </span>
+                <span class="sub-title" v-html="scope.row.post_name"></span>
               </template>
             </el-table-column>
             <!--     ↑↑↑↑   业务字段  ↑↑↑↑   -->
           </el-table>
         </div>
         <div class="paging-area">
-          <Paging :propPage="tableList" @fPageCallback="fPageCallback"/>
+          <Paging :propPage="tableList" @fPageCallback="fPageCallback" />
         </div>
 
       </div>
@@ -34,25 +38,20 @@
     <template v-slot:right>
       <el-scrollbar :style="leftTreeContainerFixHeight" :height="leftTreeContainerFixHeight.height">
         <div class="auth-list-title">已分配权限列表</div>
-        <el-tree :expand-on-click-node="false" :highlight-current="true" node-key="id" :current-node-key="1" empty-text="暂无数据"
-                 :props="rightTree.props" :data="rightTree.data" :default-expanded-keys="rightTree.needExpandedKeys">
-          <template v-slot:default="{ node, data }">
-            <element-tree-line  :node="node"    :showLabelLine="false" >
-              <template v-slot:node-label>
-                  <span class="tree-node">
-                  <template v-if="data.node_type==='dept'">
-                     <OfficeBuilding style="width: 15px; height: 15px; color: #1178e2"/>
-                  </template>
-                   <template v-else-if="data.node_type==='menu'">
-                     <Menu style="width: 15px; height: 15px; color: #54a1f6"/>
-                  </template>
-                    <template v-else-if="data.node_type==='button'">
-                     <SetUp style="width: 15px; height: 15px; color:#045bb4"/>
-                  </template>
-                  <span class="tree-node-title">  {{ node.label }}</span>
-                  </span>
+        <el-tree :expand-on-click-node="false" :highlight-current="true" node-key="id" :current-node-key="1" empty-text="暂无数据" :props="rightTree.props" :data="rightTree.data" :default-expanded-keys="rightTree.needExpandedKeys">
+          <template #default="{ node, data }">
+            <span class="tree-node">
+              <template v-if="data.node_type === 'dept'">
+                <OfficeBuilding style="width: 15px; height: 15px; color: #1178e2" />
               </template>
-            </element-tree-line>
+              <template v-else-if="data.node_type === 'menu'">
+                <Menu style="width: 15px; height: 15px; color: #54a1f6" />
+              </template>
+              <template v-else-if="data.node_type === 'button'">
+                <SetUp style="width: 15px; height: 15px; color:#045bb4" />
+              </template>
+              <span class="tree-node-title"> {{ node.label }}</span>
+            </span>
           </template>
         </el-tree>
       </el-scrollbar>
@@ -65,10 +64,14 @@
 <script>
 import Split from '@/components/common/split.vue'
 import commonFunc from '@/libs/common_func'
-import {reactive, toRefs} from "vue";
-import {has_auth_list, show_button, user_list_with_post, view_button_list} from '@/api/system-setting/auth'
+import { reactive, toRefs, onMounted } from "vue";
+import useTableLayout from '@/libs/use_table_layout'
+import { has_auth_list, user_with_vertical_post_name, show_button, user_list_with_post, view_button_list, moc_other_user } from '@/api/system-setting/auth'
 import Paging from '@/components/common/paging.vue'
-import {useRouter} from "vue-router";
+import { useRouter } from "vue-router";
+import { getToken, setToken } from '@/libs/util'
+import config from '@/config/index'
+import { useUserStore } from "@/store/system-setting/user";
 
 export default {
   name: "AuthAnalysisIndex",
@@ -77,6 +80,7 @@ export default {
     Paging,
   },
   setup() {
+    let userStore = useUserStore()
     const router = useRouter()
     const stateData = reactive({
       // 左侧树形列表相关的变量
@@ -119,12 +123,15 @@ export default {
           select: 'select',
         },
         style: {
-          width: `calc(100% - 20px)`,
+          width: `calc(100% - 10px)`,
           height: commonFunc.TableHeight(),
         }
       },
     })
 
+
+    // 页面布局自适应：工具栏小屏换行、表格高度按剩余区域自动重算
+    const { rootRef } = useTableLayout(stateData)
 
     // 右侧内容区域
     //界面元素鉴权后显示
@@ -132,7 +139,6 @@ export default {
       view_button_list(router.currentRoute.value.meta.id).then(res => {
         show_button(res.data.data, stateData.tableList.buttonList)
         stateData.tableList.buttonGroupIsShow = true
-        fSearch()
       }).catch(res => {
       })
     }
@@ -145,7 +151,7 @@ export default {
         stateData.tableList.total = res.data.data.count
         if (stateData.tableList.data.length > 0) {
           stateData.tableRef.setCurrentRow(stateData.tableList.data[0])
-          showUserHasAuthList((stateData.tableList.data[0]).id)
+          showUserHasAuthList((stateData.tableList.data[0]))
         }
 
       }).catch(res => {
@@ -159,31 +165,67 @@ export default {
     }
 
     const fTableRowClick = (row, column, event) => {
-      showUserHasAuthList(row.id)
+      showUserHasAuthList(row)
     }
-    const showUserHasAuthList = (userId) => {
-      has_auth_list(userId).then(res => {
+
+    const showUserHasAuthList = (item) => {
+      // item.id = userUuid
+      has_auth_list(item.id).then(res => {
         stateData.rightTree.data = res.data.data
         commonFunc.getNeedExpandTreeNodeForAnalysis(res.data.data, stateData.rightTree.needExpandedKeys)
+        // 二次更新用户挂接的垂直岗位名称
+        user_with_vertical_post_name({ user_id: item.id, org_path_info: item.org_path_info }).then(res => {
+          stateData.tableList.data.map((item, index) => {
+            if (item.id === res.data.data.data.user_id) {
+              // console.log((res.data.data.data.vertical_post).replace('|',`\n`))
+              stateData.tableList.data[index].post_name = (res.data.data.data.vertical_post).replace('|', `<br/>`)
+            }
+          })
+
+        }).catch(errRes => {
+          console.log("获取用户的垂直岗位请求异常：", errRes)
+        })
+
       }).catch(res => {
         stateData.rightTree.data = []
       })
     }
 
+    // 模拟普通用户
+    const fAdminMocOtherUser = (targetUserId) => {
+      moc_other_user(targetUserId).then(res => {
+        if (res.data.code === 200 && res.data.data) {
+          // 设置用户处于模拟状态
+          userStore.setUserMocStatus(1, getToken())
+          setToken(res.data.data.token)
+          window.location.href = config.defaultRoute.loginDefaultRouterName
+        }
+
+      }).catch(errResp => {
+        console.log("模拟普通用户失败：", errResp)
+      })
+    }
+
+
+    onMounted(() => {
+      fSearch()
+    })
+
 
     return {
       ...toRefs(stateData),
+      rootRef,
 
       fSearch,
       fPageCallback,
-      fTableRowClick
+      fTableRowClick,
+      fAdminMocOtherUser
     }
   }
 }
 </script>
 
 <style scoped>
-
 .tableList-area {
   padding-left: 4px;
 }
@@ -201,7 +243,7 @@ export default {
 }
 
 .keyWordsInput {
-  width: 250px;
+  width: 200px;
   margin-left: 4px;
   margin-right: 10px;
 }
@@ -211,4 +253,7 @@ export default {
   color: #94989f;
 }
 
+.moc_user_style {
+  cursor: pointer;
+}
 </style>

@@ -13,10 +13,15 @@ export const edit = (data) => {
 }
 
 export const destroy = (id) => {
-    return axios.post('/organization/destroy', {id: parseInt(id)})
+    return axios.post('/organization/destroy', { id: parseInt(id) })
 }
 
 // 左侧数据获取接口
 export const getSubListByFid = (id) => {
-    return axios.get('/organization/get_by_fid', {fid: id})
+    return axios.get('/organization/get_by_fid', { fid: id })
+}
+
+// 织机构接口 - 通过关键词查询
+export const getOrgListByNames = (orgName = '') => {
+    return axios.get('/organization/get_org_list_by_names', { org_name: orgName })
 }

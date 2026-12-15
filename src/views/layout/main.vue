@@ -77,7 +77,7 @@ export default {
         display: 'inline-block',
         minHeight: '100vh',
         width: `${layoutStore.getLeftMenuWidth > 0 ? layoutStore.getLeftMenuWidth + 'px' : 0} !important`,
-        backgroundColor: '#1d1e23'
+        backgroundColor: 'var(--cms-layout-left-bg)'
       },
       layoutRight: {
         float: 'right',
@@ -211,6 +211,6 @@ export default {
   display: block;
   padding: 4px;
   overflow: hidden;
-  height: calc(100vh - 108px);
+  height: calc(99vh - 108px);
 }
 </style>

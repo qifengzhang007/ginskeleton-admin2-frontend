@@ -5,8 +5,7 @@ import commonFunc from '@/libs/common_func'
 
 //点击 菜单时 与 tabs 实现联动
 
-export const useTabStore = defineStore({
-    id: 'useTabStore',
+export const useTabStore = defineStore('useTabStore', {
     state: () => {
         return {
             tabs: {

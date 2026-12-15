@@ -5,9 +5,18 @@ import config from '@/config/index'
 
 export default {
     name: 'commonFunc',
-    // 获取当前环境名称：dev=开发环境；pro=编译后环境
+    /*
+    getEnvName
+    获取当前环境名称：直接返回 import.meta.env.MODE 的值
+    npm run dev        => 'dev'
+    npm run build:dev  => 'dev'
+    npm run build:test => 'test'
+    npm run build      => 'pro'
+    注意：不要用 process.env.NODE_ENV 判断环境——它在 vite build 时固定被替换为 'production'，
+    无法区分 dev / test / pro 三种打包产物
+    */
     getEnvName() {
-        return process.env.NODE_ENV === 'development' ? 'dev' : 'pro'
+        return import.meta.env.MODE
     },
     // 获取配置项中的服务器ip（也可能是域名）
     getServerIp() {
@@ -31,27 +40,28 @@ export default {
     },
     // 获取菜单点击后渲染的内容区域高度
     BodyHeight() {
-        return (document.body.clientHeight - 110) + 'px'
+        return (document.body.clientHeight - 190) + 'px'
     },
     // 获取菜单点击后渲染的内容区域中 table 表格容器的高度
     TableHeight() {
-        return (document.body.clientHeight - 185) + 'px'
+        return (document.body.clientHeight - 190) + 'px'
     },
     // 组件select options 使用
     SelectStatus: [
-        {value: 1, label: '启用'},
-        {value: 0, label: '禁用'}
+        { value: 1, label: '启用' },
+        { value: 0, label: '禁用' }
     ],
     // 组件是否为=需要渲染外部页面
     IsOutPageStatus: [
-        {value: 1, label: '是'},
-        {value: 0, label: '否'}
+        { value: 1, label: '是' },
+        { value: 0, label: '否' }
     ],
     // 组件是否为=需要渲染外部页面
     IsOutPageStatusMap: {
         0: '否',
         1: '是'
     },
+    YesOrNoList: [{ value: 1, label: '是' }, { value: 0, label: '否' }],
     // table数据中 status 为 0、1 映射为中文
     StatusMap: {
         0: '禁用',
@@ -62,7 +72,9 @@ export default {
         insert: '新增',
         insert_by_copy: '新增(通过复制)',
         update: '修改',
-        delete: '删除'
+        delete: '删除',
+        wf_insert: '创建流程',
+        wf_update: '编辑流程',
     },
     // 全局统一分页配置
     PageSizeOptions: [5, 20, 50, 100, 200, 500],
@@ -82,7 +94,7 @@ export default {
                     duration: duration,
                     center: true,
                     customClass: "elMessageStyle",
-                    offset:30
+                    offset: 30
                 })
                 return false
             }
@@ -95,7 +107,7 @@ export default {
         @condition 修改数据时的验证条件，如果不满足条件就提示
         @duration  提示文本持续毫秒
         */
-        EditCheck(condition, duration = 2000,message='请选中一条数据进行修改！') {
+        EditCheck(condition, duration = 2000, message = '请选中一条数据进行修改！') {
             if (!condition) {
                 ElMessage({
                     message: message,
@@ -104,7 +116,7 @@ export default {
                     duration: duration,
                     center: true,
                     customClass: "elMessageStyle",
-                    offset:30
+                    offset: 30
                 })
                 return false
             }
@@ -125,7 +137,7 @@ export default {
                     duration: duration,
                     center: true,
                     customClass: "elMessageStyle",
-                    offset:30
+                    offset: 30
                 })
                 return false
             }
@@ -145,7 +157,7 @@ export default {
                     duration: duration,
                     center: true,
                     customClass: "elMessageStyle",
-                    offset:30
+                    offset: 30
                 })
                 return false
             }
@@ -165,7 +177,7 @@ export default {
                 duration: duration,
                 center: true,
                 customClass: "elMessageStyle",
-                offset:30
+                offset: 30
             })
         },
 
@@ -182,7 +194,7 @@ export default {
                 duration: duration,
                 center: true,
                 customClass: "elMessageStyle",
-                offset:30
+                offset: 30
             })
         },
 
@@ -331,6 +343,33 @@ export default {
 
         // 格式化为yyyy-mm-dd H:i:s格式
         return date.toLocaleString('zh-CN', options).replace(/\//g, '-');
-    }
+    },
+    /*
+    将 组织机构数据中的 is_leaf 转换为  bool 类型，element就可以识别节点是否为叶子节点
+    */
+    OrgListConv(orgList) {
+        for (let i in orgList) {
+            orgList[i].is_leaf = !!orgList[i].is_leaf;
+        }
+        return orgList
+    },
+
+    /*
+    * 对象拷贝函数，根据场景，拷贝对象，避免浅拷贝
+    * @obj 要拷贝的对象
+    * @return 拷贝后的对象
+    */
+    DeepCopy(obj) {
+        if (obj === null || typeof obj !== 'object') {
+            return obj;
+        }
+        let copy = Array.isArray(obj) ? [] : {};
+        for (let attr in obj) {
+            if (obj.hasOwnProperty(attr)) {
+                copy[attr] = this.DeepCopy(obj[attr]);
+            }
+        }
+        return copy;
+    },
 
 }

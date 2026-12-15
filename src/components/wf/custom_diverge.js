@@ -5,9 +5,9 @@ import panelDivergeIcon from '@/assets/wf-icon/panel-diverge-icon-small.png'
 class CustomDiamondView extends DiamondNode {
     // 自定义图标形状，将图标放置在菱形左上角
     getIconShape() {
-        const {model} = this.props;
-        const {x, y, width, height} = model;
-        const iconSize = 25; // 图标大小
+        const { model } = this.props;
+        const { x, y, width, height } = model;
+        const iconSize = 20; // 图标大小
 
         // 计算图标居中时的 x 和 y 坐标
         const iconX = x - iconSize / 2; // 使图标在 x 轴上居中
@@ -26,8 +26,8 @@ class CustomDiamondView extends DiamondNode {
 
     // 自定义节点外观
     getShape() {
-        const {model} = this.props;
-        const {x, y, width, height} = model;
+        const { model } = this.props;
+        const { x, y, width, height } = model;
         const style = model.getNodeStyle();
         // 计算菱形的四个顶点坐标
         const points = [
@@ -55,31 +55,40 @@ class CustomDiamondModel extends DiamondNodeModel {
             // 自定义文本坐标：向下移动 40px
             value: textValue,
             x: data.x,
-            y: data.y
+            y: data.y + 60
         };
-        // 给 data 添加 width 和 height 属性
-        data.width = 120;
-        data.height = 80;
         // 自定义业务需要的属性字段
         data.properties = {
             // 业务类型标识
             bizType: 'diverge',
-            // 当前审批人
-            approvers: [],
-            // 审批方式 (0=拒绝、1:=同意、2=会签、3=通知(告知) 4 = 自动通过 、5=等待审批
-            approveType: 4,
-            //  表单只读字段列表
-            readonlyFields: [],
-            //表单可编辑字段列表
-            editableFields: [],
-            //  表单隐藏字段列表
-            hiddenFields: [],
-
+            // 节点前、后的连线，节点前、后的节点
+            linesPre: [],
+            linesNext: [],
+            nodesPre: [],
+            nodesNext: [],
+            status: 'default',  // default(未通过),passed(未通过)、passing(审批中)、back(退回)
+            style: {
+                stroke: '#535353',
+            },
             // 自定义业务数据
             ...data.properties // 保留外部传入的属性
         };
         // 只传递 data 参数
         super(data, graphModel);
+        // 设置菱形的宽度、高度
+        this.rx = 40
+        this.ry = 50
+        // 添加校验规则：分支节点(custom-diverge)的出线不能直接连接到分支节点和合并节点
+        // 分支为无条件全量分叉，其出线需一次性批量提交到真实审批节点；
+        // 若出线直接指向分支/合并节点(自动节点)，将无法并入批量提交，故在设计模板时即禁止
+        const noConnectToSpecialNodes = {
+            message: '分支节点的出线不能连接到 [分支节点] 或 [合并节点]',
+            validate: (sourceNode, targetNode) => {
+                // 当目标节点是分支节点或合并节点时返回false，禁止连接
+                return !(targetNode.type === 'custom-diverge' || targetNode.type === 'custom-merge');
+            }
+        };
+        this.sourceRules.push(noConnectToSpecialNodes);
     }
 }
 
