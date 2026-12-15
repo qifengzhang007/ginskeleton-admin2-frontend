@@ -44,7 +44,7 @@
         <el-col :span="22">
           <el-form-item label="是否发布" prop="status">
             <el-select v-model="propWfBaseInfoSet.status" style="width: calc(100% - 2px)">
-              <el-option v-for="item in [{ label: '是', value: 1 }, { label: '否(流程不生效)', value: 0 }]" :key="item.value" :label="item.label" :value="item.value" />
+              <el-option v-for="item in [{ label: '是', value: 1 }, { label: '否(不生效)', value: 0 }]" :key="item.value" :label="item.label" :value="item.value" />
             </el-select>
           </el-form-item>
 

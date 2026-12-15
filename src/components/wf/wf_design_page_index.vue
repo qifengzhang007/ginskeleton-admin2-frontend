@@ -30,7 +30,7 @@
         <el-table-column prop="status" label="状态" sortable show-overflow-tooltip>
           <template #default="scope">
             <el-tag :type="scope.row.status == 1 ? 'primary' : 'danger'">
-              {{ scope.row.status == 1 ? '已发布' : '未发布(未生效)' }}
+              {{ scope.row.status == 1 ? '已发布' : '未生效' }}
             </el-tag>
           </template>
         </el-table-column>
