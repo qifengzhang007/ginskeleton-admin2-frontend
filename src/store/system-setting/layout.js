@@ -2,8 +2,8 @@ import {defineStore} from 'pinia'
 import config from '@/config/index'
 
 export const useLayoutStore = defineStore(
+    'useLayoutStore',
     {
-        id: 'useLayoutStore',
         persist: {
             enabled: true,
             strategies: [

@@ -1,8 +1,7 @@
 import { defineStore } from 'pinia'
 
 
-export const useMenuStore = defineStore({
-    id: 'useMenuStore',
+export const useMenuStore = defineStore('useMenuStore', {
     state: () => {
         return {
             menu: {

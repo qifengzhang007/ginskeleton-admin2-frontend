@@ -5,8 +5,8 @@ import { useTabStore } from '@/store/system-setting/tabs'
 import config from '@/config/index'
 
 export const useUserStore = defineStore(
+    'useUserStore',
     {
-        id: 'useUserStore',
         persist: {
             enabled: true,
             strategies: [

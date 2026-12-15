@@ -2,8 +2,8 @@ import {defineStore} from 'pinia'
 import config from '@/config/index'
 
 export const useThemeStore = defineStore(
+    'useThemeStore',
     {
-        id: 'useThemeStore',
         persist: {
             enabled: true,
             strategies: [
