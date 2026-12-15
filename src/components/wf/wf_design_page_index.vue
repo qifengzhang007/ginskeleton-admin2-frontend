@@ -3,28 +3,21 @@
     <div class="tableList-area">
       <div class="toolBanner">
         工作流编号/名称:
-        <el-input clearable v-model="tableList.searchKeyWords.wf_no_or_name" placeholder="工作流编号或名称"
-          class="keyWordsInput" />
+        <el-input clearable v-model="tableList.searchKeyWords.wf_no_or_name" placeholder="工作流编号或名称" class="keyWordsInput" />
         页面名称/编码:
-        <el-input clearable v-model="tableList.searchKeyWords.page_name_or_code" placeholder="页面名称或编码"
-          class="keyWordsInput" />
+        <el-input clearable v-model="tableList.searchKeyWords.page_name_or_code" placeholder="页面名称或编码" class="keyWordsInput" />
         工作流版本:
         <el-input clearable v-model="tableList.searchKeyWords.wf_version" placeholder="工作流版本" class="keyWordsInput" />
         <el-button-group v-if="tableList.buttonGroupIsShow">
           <el-button type="primary" @click="fSearch" icon="Search" v-if="tableList.buttonList.select">查询</el-button>
-          <el-button type="success" @click="fCreateEdit('wf_insert')" icon="Plus"
-            v-if="tableList.buttonList.insert">创建流程</el-button>
-          <el-button type="primary" @click="fCreateEdit('wf_update')" icon="Edit"
-            v-if="tableList.buttonList.update">编辑流程</el-button>
-          <el-button type="warning" @click="fCreateEdit('wf_copy')" icon="CopyDocument"
-            v-if="tableList.buttonList.wf_copy">复制流程</el-button>
-          <el-button type="danger" @click="fDelete('delete')" icon="Delete"
-            v-if="tableList.buttonList.delete">批量删除</el-button>
+          <el-button type="success" @click="fCreateEdit('wf_insert')" icon="Plus" v-if="tableList.buttonList.insert">创建流程</el-button>
+          <el-button type="primary" @click="fCreateEdit('wf_update')" icon="Edit" v-if="tableList.buttonList.update">编辑流程</el-button>
+          <el-button type="warning" @click="fCreateEdit('wf_copy')" icon="CopyDocument" v-if="tableList.buttonList.wf_copy">复制流程</el-button>
+          <el-button type="danger" @click="fDelete('delete')" icon="Delete" v-if="tableList.buttonList.delete">批量删除</el-button>
         </el-button-group>
       </div>
 
-      <el-table border :highlight-current-row="true" :style="tableList.style" :height="tableList.style.height"
-        :data="tableList.data" ref="tableRef" @row-click="fTableRowClick">
+      <el-table border :highlight-current-row="true" :style="tableList.style" :height="tableList.style.height" :data="tableList.data" ref="tableRef" @row-click="fTableRowClick">
         <TableHeader1 />
         <!--    ↓↓↓↓   业务字段  ↓↓↓↓   -->
 
@@ -37,7 +30,7 @@
         <el-table-column prop="status" label="状态" sortable show-overflow-tooltip>
           <template #default="scope">
             <el-tag :type="scope.row.status == 1 ? 'primary' : 'danger'">
-              {{ scope.row.status == 1 ? '已发布' : '未发布' }}
+              {{ scope.row.status == 1 ? '已发布' : '未发布(未生效)' }}
             </el-tag>
           </template>
         </el-table-column>

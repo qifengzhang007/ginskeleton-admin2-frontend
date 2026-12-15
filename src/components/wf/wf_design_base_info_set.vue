@@ -1,7 +1,6 @@
 <template>
   <div id="wf-base-info">
-    <el-form ref="wfBaseInfoRef" :inline-message="true" :model="propWfBaseInfoSet" :rules="wfBaseInfoRules"
-      label-position="left" label-width="110px">
+    <el-form ref="wfBaseInfoRef" :inline-message="true" :model="propWfBaseInfoSet" :rules="wfBaseInfoRules" label-position="left" label-width="110px">
       <el-row justify="space-between">
         <el-col :span="22">
           <el-form-item label="流程编号" prop="wfNo">
@@ -19,8 +18,7 @@
       <el-row justify="space-between">
         <el-col :span="22">
           <el-form-item label="绑定表单" prop="pageName">
-            <el-select v-model="propWfBaseInfoSet.pageName" placeholder="请绑定表单页面" style="width: calc(100% - 2px)"
-              @change="fSelectFormPage">
+            <el-select v-model="propWfBaseInfoSet.pageName" placeholder="请绑定表单页面" style="width: calc(100% - 2px)" @change="fSelectFormPage">
               <el-option v-for="item in definedPages" :key="item.code" :label="item.name" :value="item.code" />
             </el-select>
           </el-form-item>
@@ -46,8 +44,7 @@
         <el-col :span="22">
           <el-form-item label="是否发布" prop="status">
             <el-select v-model="propWfBaseInfoSet.status" style="width: calc(100% - 2px)">
-              <el-option v-for="item in [{ label: '是', value: 1 }, { label: '否', value: 0 }]" :key="item.value"
-                :label="item.label" :value="item.value" />
+              <el-option v-for="item in [{ label: '是', value: 1 }, { label: '否(流程不生效)', value: 0 }]" :key="item.value" :label="item.label" :value="item.value" />
             </el-select>
           </el-form-item>
 
@@ -81,8 +78,7 @@
               {{ propWfBaseInfoSet.action === 'wf_update' ? '保存流程' : '新建流程' }}
             </el-button>
             <span style="display: inline-block;height:20px;width:50px" </span>
-              <el-checkbox v-model="propWfBaseInfoSet.isUpdateExecutingWfTpl"
-                v-if="propWfBaseInfoSet.action === 'wf_update'" label="同时更新在途流程模板" size="large" />
+              <el-checkbox v-model="propWfBaseInfoSet.isUpdateExecutingWfTpl" v-if="propWfBaseInfoSet.action === 'wf_update'" label="同时更新在途流程模板" size="large" />
           </el-form-item>
         </el-col>
       </el-row>
