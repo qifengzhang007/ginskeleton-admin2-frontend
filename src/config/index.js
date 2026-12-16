@@ -12,7 +12,7 @@ export default {
      */
     loginTitle: '企业项目开发骨架',  // 登陆背景显示的标题
     cmsTitle: '后台管理系统', // 登录后显示的标题
-    release: '版本及发布日期: v2.0.0 2026-07-30', // 版本与发布日期
+    release: '版本及发布日期: v2.3.00 2026-12-15', // 版本与发布日期
     copyRight: 'Copyright © 2022 www.ginskeleton.com, All rights reserved.',
     loginParams: {
         userName: 'admin',
