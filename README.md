@@ -9,7 +9,7 @@
 ```role
 前端开发者  ——> 发送开发业务模块XXX的指令——> AI IDE（例如：TRAE） ——> 通过MCP自动查询后端接口详情，实现业务模块的前端界面操作功能。
 ```
-![frontend-dev-guide](docs/gs-mcp-api.png)   
+![frontend-dev-guide](docs/gs-mcp-api.jpg)   
 
 
 
