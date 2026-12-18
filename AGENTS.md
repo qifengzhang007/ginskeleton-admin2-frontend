@@ -20,7 +20,7 @@
 |       |── components    // 页面需要的组件开发、存储目录
 |                └── .....
 |       |── config   // 配置文件目录
-|               └──  index.js
+|               └──  index.js  // 该文件定义了对接后端接口的 mcp-api 参数、后端接口地址等信息.
 |       |── libs   // 系统基础逻辑需要的函数封装
 |                └── axios.js  // axios 封装,提供全局统一http客户端创建、请求函数、响应拦截等。
 |                └── api_request.js  // 基于 axios.js 继续封装get、post、post_raw等业务请求函数。

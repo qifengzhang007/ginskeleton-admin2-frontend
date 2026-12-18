@@ -5,7 +5,7 @@ description: 当用户需要开发前端页面或者修改、升级页面，都�
 # 前端页面组件开发、编写
 
 ## 后端接口mcp(gs2-admin-mcp-api) 介绍  
->  真正的后端接口mcp名称请查询 `/src/config/index.js` 中的 `McpNameForApi` 配置项，以此为准,默认值为 `gs2-admin-mcp-api`。  
+>  真正的后端接口 mcp-api 参数请查询 `/src/config/index.js` 中的 `Entry`: "web"(默认值),  `McpNameForApi`: "gs2-admin-mcp-api"(默认值)。
 
 `gs2-admin-mcp-api` 是 trae 中需要手动添加的 mcp 服务，该服务可以用于后端生成整套api接口文档，也可以提供接口路由组、接口列表、接口详情等信息查询。
 
